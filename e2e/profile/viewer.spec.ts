@@ -82,7 +82,10 @@ test.describe('Profile Page (/profile.php)', () => {
 		// Check that first row has mission location and completion count
 		const firstRow = rows[0];
 		const locationCell = await firstRow.locator('td').first().textContent();
-		const completionsCell = await firstRow.locator('td').nth(1).textContent();
+		const completionsColumn = await page.locator('#missions thead th', {hasText: 'Completions'}).evaluate(
+			th => [...th.parentElement!.children].indexOf(th),
+		);
+		const completionsCell = await firstRow.locator('td').nth(completionsColumn).textContent();
 
 		expect(locationCell).toBeTruthy();
 		expect(locationCell?.length).toBeGreaterThan(0);

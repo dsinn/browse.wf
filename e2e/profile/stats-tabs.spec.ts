@@ -45,6 +45,15 @@ async function waitForSortableTable(page: Page, bodySelector: string): Promise<v
 	await expect(page.locator(`table:has(${bodySelector})`)).toHaveClass(/table-processed/u);
 }
 
+// The number in each Missions row's cell in a column, in the order shown: its sort value, or else its text
+async function readMissionColumn(page: Page, header: string): Promise<number[]> {
+	return page.evaluate(name => {
+		const index = [...document.querySelectorAll('#missions thead th')].findIndex(th => th.textContent === name);
+		return [...document.querySelectorAll<HTMLTableRowElement>('#missions tbody tr')]
+			.map(tr => Number(tr.cells[index].dataset.sort ?? tr.cells[index].textContent?.replaceAll(',', '')));
+	}, header);
+}
+
 // The ability table's rows, with each one's rank, casts, Warframe and slot
 async function readAbilityRows(page: Page) {
 	return page.evaluate(() =>
@@ -204,15 +213,46 @@ test.describe('Profile Stats sub-tabs and extra tabs', () => {
 
 		await page.click('a[data-tab="missions"]');
 		await expect(page.locator('#missions thead th', {hasText: 'High Score'})).toBeVisible();
-		const scores = await page.evaluate(() =>
-			[...document.querySelectorAll<HTMLTableRowElement>('#missions tbody tr')].map(tr => tr.cells[3].textContent));
-		expect(scores.some(score => (score ?? '') !== '')).toBe(true);
+		const scores = await readMissionColumn(page, 'High Score');
+		expect(scores.some(score => score > 0)).toBe(true);
 
 		await page.click('a[data-tab="syndicates"]');
 		const cap = (16_000 + (500 * profileData.Results[0].PlayerLevel)).toLocaleString();
 		await expect(page.locator('#syndicates .card', {hasText: 'The Holdfasts'})).toContainText(`Daily standing left: 0 / ${cap}`);
 		await expect(page.locator('#syndicates .card', {hasText: 'Cavia'}))
 			.toContainText(`Daily standing left: ${(13_500).toLocaleString()} / ${cap}`);
+	});
+
+	test.describe('Missions', () => {
+		test.beforeEach(async ({page}) => {
+			await page.click('a[data-tab="missions"]');
+			await expect(page.locator('#missions table')).toHaveClass(/table-processed/u);
+		});
+
+		test('sorts by a column, with the largest values first for a number', async ({page}) => {
+			const rowCount = await page.locator('#missions tbody tr').count();
+
+			await page.locator('#missions th', {hasText: 'Mastery Exp'}).click();
+
+			const masteryExp = await readMissionColumn(page, 'Mastery Exp');
+			expect(masteryExp).toHaveLength(rowCount);
+			expect(masteryExp[0]).toBeGreaterThan(0);
+			expect(masteryExp).toEqual([...masteryExp].sort((a, b) => b - a));
+		});
+
+		test('sorts by a name from A to Z', async ({page}) => {
+			await page.locator('#missions th', {hasText: 'Node'}).click();
+
+			const names = await page.locator('#missions tbody tr td:first-child').allTextContents();
+			expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, undefined, {numeric: true, ignorePunctuation: true})));
+		});
+
+		test('shows what a Dark Sector node gives as tooltips on its icons, even after sorting', async ({page}) => {
+			await page.locator('#missions th', {hasText: 'Dark Sector'}).click();
+
+			await page.locator('#missions tbody tr').first().locator('img.dark-sector-icon').first().hover();
+			await expect(page.getByRole('tooltip')).toHaveText(/^Resource drop chance \+\d+%$/u);
+		});
 	});
 
 	test.describe('Aggregate tables', () => {

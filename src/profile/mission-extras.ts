@@ -1,11 +1,60 @@
 /**
- Extras for the Missions tab rows: a high score column, and teletype for tags without a known node
- (such as the old raid keys).
+ Extras for the Missions tab rows. Upstream renders each row as location | completions | steel path | note, and this
+ turns that into node | system | faction | mission type | level | mastery exp | tileset | dark sector | completions |
+ steel path | high score | note, so that every column can be sorted. It also shows teletype for tags without a known
+ node (such as the old raid keys).
 
  Called via (window as any).augmentMissionRow() for each row rendered by profile.ts.
  */
 
+import type {IRegion} from 'warframe-public-export-plus';
+import {lastPathSegment} from '../helpers/path-helpers.js';
+import {formatTileset, getTileset} from '../helpers/tileset-helpers.js';
+import {createTooltip} from '../tooltip.js';
 import {renderInternalName, enableInternalNameTooltips} from './internal-name.js';
+import {NO_VALUE_SORT, NO_VALUE_TEXT} from './no-value.js';
+import {EQUIPMENT_CATEGORIES} from './stats-filters.js';
+
+// Sorts text below every real one when ascending (the usual first click), like NO_VALUE_SORT does for numbers
+const NO_VALUE_TEXT_SORT = '￿';
+
+const PVP_MISSION_TYPE = 'MT_PVP';
+// Systems that the location text left the system name out for, or the faction
+const SANCTUARY_SYSTEM_INDEX = 19;
+const ZARIMAN_SYSTEM_INDEX = 21;
+
+const BOOSTER_ICON_FOLDER = '/Lotus/Interface/Icons/StoreIcons/Boosters';
+
+type BonusTier = {maxPercent: number; resourceIcon: string; affinityIcon: string};
+
+// The booster icons of a bonus get better with its size: the first tier whose maximum covers it. Both bonuses share
+// the same tiers, so that a percentage looks the same for either, and the ranges split their percentages across the
+// nodes about evenly. There are three because the resource drop chance booster (the blue one; the orange one is for
+// resource amount) has no Legendary icon.
+const BONUS_TIERS: BonusTier[] = [
+	{
+		maxPercent: 15,
+		resourceIcon: `${BOOSTER_ICON_FOLDER}/ResourceBoosterBlueBronze.png`,
+		affinityIcon: `${BOOSTER_ICON_FOLDER}/AffinityBoosterBronze.png`,
+	},
+	{
+		maxPercent: 23,
+		resourceIcon: `${BOOSTER_ICON_FOLDER}/ResourceBoosterBlueSilver.png`,
+		affinityIcon: `${BOOSTER_ICON_FOLDER}/AffinityBoosterSilver.png`,
+	},
+	{
+		maxPercent: Infinity,
+		resourceIcon: `${BOOSTER_ICON_FOLDER}/ResourceBoosterBlueGold.png`,
+		affinityIcon: `${BOOSTER_ICON_FOLDER}/AffinityBoosterGold.png`,
+	},
+];
+const WEAPON_BONUS: Record<string, {label: string; icon: string}> = {
+	Melee: {label: 'Melee', icon: EQUIPMENT_CATEGORIES.Melee.icon},
+	Rifles: {label: 'Rifle', icon: EQUIPMENT_CATEGORIES.LongGuns.icon},
+	Pistols: {label: 'Pistol', icon: EQUIPMENT_CATEGORIES.Pistols.icon},
+	Shotguns: {label: 'Shotgun', icon: '/Lotus/Interface/Icons/StoreIcons/Weapons/PrimaryWeapons/Weapons/Strun.png'},
+};
+const DARK_SECTOR_ICON_CLASS = 'dark-sector-icon';
 
 let highScoreCache: {source: unknown; scores: Map<string, number>} | undefined;
 
@@ -27,23 +76,185 @@ function getHighScores(): Map<string, number> {
 }
 
 /**
- Inserts a high score cell before the last (note) cell of an upstream-rendered mission row.
+ A cell that table-sort-js sorts by its data-sort value. A cell with nothing to show looks empty but holds hidden
+ placeholder text, because table-sort-js mishandles cells whose text is empty (it lists a row twice).
  */
-export function augmentMissionRow(tr: HTMLTableRowElement, mission: {Tag: string}): void {
-	const highScoreCell = document.createElement('td');
-	const highScore = getHighScores().get(mission.Tag);
-	if (highScore !== undefined) {
-		highScoreCell.textContent = highScore.toLocaleString();
+function createSortCell(sortValue: number | string, content?: string | Node): HTMLTableCellElement {
+	const cell = document.createElement('td');
+	cell.dataset.sort = String(sortValue);
+	if (content === undefined) {
+		const placeholder = document.createElement('span');
+		placeholder.className = 'visually-hidden';
+		placeholder.textContent = NO_VALUE_TEXT;
+		cell.append(placeholder);
+	} else {
+		cell.append(content);
 	}
 
-	tr.cells[tr.cells.length - 1].before(highScoreCell);
+	return cell;
+}
 
-	const regions: Record<string, unknown> = (window as any).ExportRegions ?? {};
-	if (Object.hasOwn(regions, mission.Tag)) {
+const createTextCell = (text: string | undefined): HTMLTableCellElement =>
+	text ? createSortCell(text, text) : createSortCell(NO_VALUE_TEXT_SORT);
+
+const createNumberCell = (value: number, text?: string): HTMLTableCellElement =>
+	value > 0 ? createSortCell(value, text ?? value.toLocaleString()) : createSortCell(NO_VALUE_SORT);
+
+function alignCell(cell: HTMLTableCellElement, alignment: 'center' | 'end'): HTMLTableCellElement {
+	cell.classList.add(`text-${alignment}`);
+	return cell;
+}
+
+function translate(key: string): string {
+	return (window as any).dict?.[key] ?? key;
+}
+
+function getFactionName(node: IRegion): string | undefined {
+	if (!node.faction || node.systemIndex === ZARIMAN_SYSTEM_INDEX) {
+		return undefined;
+	}
+
+	const nameKey = window.ExportFactions?.[node.faction]?.name;
+	return nameKey ? window.toTitleCase(translate(nameKey)) : undefined;
+}
+
+function getLevelText(node: IRegion): string | undefined {
+	if (node.maxEnemyLevel <= 0) {
+		return undefined;
+	}
+
+	return node.minEnemyLevel === node.maxEnemyLevel
+		? String(node.maxEnemyLevel)
+		: `${node.minEnemyLevel}–${node.maxEnemyLevel}`;
+}
+
+function createDarkSectorIcon(icon: string, tooltip: string): HTMLImageElement {
+	const image = document.createElement('img');
+	image.className = DARK_SECTOR_ICON_CLASS;
+	image.alt = tooltip;
+	image.dataset.bsToggle = 'tooltip';
+	image.dataset.bsTitle = tooltip;
+	window.setImageSource?.(image, icon);
+	return image;
+}
+
+/**
+ The Dark Sector cell: one icon for each bonus the node gives (resource drop chance, affinity, and weapon affinity),
+ each with its amount as a tooltip (and the first two in a tier of booster to match the amount). It sorts by the
+ affinity bonus.
+ */
+function createDarkSectorCell(node: IRegion): HTMLTableCellElement {
+	const data = node.darkSectorData;
+	if (!data) {
+		return createSortCell(NO_VALUE_SORT);
+	}
+
+	const toPercent = (fraction: number): number => Math.round(fraction * 100);
+	const percent = (fraction: number): string => `+${toPercent(fraction)}%`;
+	const tierOf = (fraction: number): BonusTier => BONUS_TIERS.find(tier => toPercent(fraction) <= tier.maxPercent)!;
+	const icons = [
+		createDarkSectorIcon(
+			tierOf(data.resourceBonus).resourceIcon,
+			`Resource drop chance ${percent(data.resourceBonus)}`,
+		),
+		createDarkSectorIcon(tierOf(data.xpBonus).affinityIcon, `Affinity ${percent(data.xpBonus)}`),
+	];
+	const weapon = WEAPON_BONUS[data.weaponXpBonusFor];
+	if (weapon) {
+		icons.push(createDarkSectorIcon(weapon.icon, `${weapon.label} affinity ${percent(data.weaponXpBonusVal)}`));
+	}
+
+	// Hidden text keeps the cell from counting as empty for table-sort-js, and names the column for screen readers
+	const label = document.createElement('span');
+	label.className = 'visually-hidden';
+	label.textContent = 'Dark Sector';
+	const cell = createSortCell(Math.round(data.xpBonus * 100), label);
+	cell.append(...icons);
+	return cell;
+}
+
+/**
+ Makes the Dark Sector icons in the table show their tooltip, including ones re-created when the table is sorted
+ (table-sort-js rebuilds rows from HTML, which would drop tooltips made on the icons themselves). Safe to call
+ repeatedly for the same table.
+ */
+function enableDarkSectorTooltips(table: Element | undefined): void {
+	if (!(table instanceof HTMLElement) || table.dataset.darkSectorTooltips) {
 		return;
 	}
 
-	renderInternalName(tr.cells[0], mission.Tag);
+	table.dataset.darkSectorTooltips = 'true';
+	createTooltip(table, {selector: `.${DARK_SECTOR_ICON_CLASS}`});
+}
+
+type NodeDetails = {system?: string; faction?: string; missionType?: string; tileset?: string};
+
+/**
+ The text details of a node that have columns of their own. Each is left out
+ where the location text left it out: the system for the Sanctuary, and the mission type for PvP.
+ */
+function describeNode(node: IRegion): NodeDetails {
+	const hasSystem = Boolean(node.systemName) && node.systemIndex !== SANCTUARY_SYSTEM_INDEX;
+	const faction = getFactionName(node);
+	return {
+		system: hasSystem ? translate(node.systemName) : undefined,
+		faction,
+		missionType: node.missionType === PVP_MISSION_TYPE ? undefined : window.toTitleCase(translate(node.missionName)),
+		tileset: formatTileset(getTileset(node)) || undefined,
+	};
+}
+
+/**
+ The cells of a node's columns that follow its name: system, faction, etc.
+ They are empty without a node.
+ */
+function createNodeCells(node: IRegion | undefined, details: NodeDetails): HTMLTableCellElement[] {
+	return [
+		alignCell(
+			node && details.system
+				? createSortCell(node.systemIndex, details.system)
+				: createSortCell(Number.MAX_SAFE_INTEGER),
+			'center',
+		),
+		alignCell(createTextCell(details.faction), 'center'),
+		alignCell(createTextCell(details.missionType), 'center'),
+		alignCell(node ? createNumberCell(node.maxEnemyLevel, getLevelText(node)) : createNumberCell(0), 'center'),
+		alignCell(createNumberCell(node?.masteryExp ?? 0), 'end'),
+		createTextCell(details.tileset),
+		alignCell(node ? createDarkSectorCell(node) : createSortCell(NO_VALUE_SORT), 'center'),
+	];
+}
+
+/**
+ Splits the upstream-rendered location cell of a mission row into the node columns, inserts a high score cell before
+ its last (note) cell, and makes tags without a known node show in teletype.
+ */
+export function augmentMissionRow(tr: HTMLTableRowElement, mission: {Tag: string}): void {
+	const [nameCell, completionsCell, steelPathCell] = tr.cells;
+	alignCell(completionsCell, 'end');
+	alignCell(steelPathCell, 'center');
+
+	const highScore = getHighScores().get(mission.Tag);
+	const highScoreCell = highScore === undefined
+		? createSortCell(NO_VALUE_SORT)
+		: createSortCell(highScore, highScore.toLocaleString());
+	tr.cells[tr.cells.length - 1].before(alignCell(highScoreCell, 'end'));
+
+	const regions: Record<string, IRegion> = window.ExportRegions ?? {};
+	const node = Object.hasOwn(regions, mission.Tag) ? regions[mission.Tag] : undefined;
+	const details = node ? describeNode(node) : {};
+	nameCell.after(...createNodeCells(node, details));
+	if (node) {
+		const nodeName = translate(node.name);
+		nameCell.replaceChildren(nodeName);
+		nameCell.dataset.sort = nodeName;
+		enableDarkSectorTooltips(document.querySelector('#missions') ?? undefined);
+		return;
+	}
+
+	// Nothing is known about the tag, so it is shown (and sorted) by the end of its path
+	nameCell.dataset.sort = lastPathSegment(mission.Tag);
+	renderInternalName(nameCell, mission.Tag);
 	enableInternalNameTooltips(document.querySelector('#missions tbody') ?? undefined);
 }
 

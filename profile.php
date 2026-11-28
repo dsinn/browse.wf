@@ -54,18 +54,7 @@
 		<div id="syndicates" class="tab row p-2 d-none"></div>
 		<div id="achievements" class="tab row p-2 d-none"></div>
 		<div id="missions" class="tab pt-2 d-none">
-			<table class="table table-hover sticky-header">
-				<thead>
-					<tr>
-						<th>Location</th>
-						<th>Completions</th>
-						<th>Steel Path</th>
-						<th>High Score</th>
-						<th>Note</th>
-					</tr>
-				</thead>
-				<tbody></tbody>
-			</table>
+			<?php require "components/profile-missions.php"; ?>
 		</div>
 		<div id="fashion" class="tab row pt-2 d-none">
 			<div class="col-md-6">

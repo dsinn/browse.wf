@@ -56,12 +56,13 @@ A rewrite of the upstream calculator (`/rivencalc` now redirects to `/riven-calc
   - **Equipment and enemy tables**:
     - Totals by category/faction above the entries
     - Sortable columns
-    - Category/faction filter bar, a rank column that follows the sort.
-    - Untranslated items normally hidden can be displayed by checking the "Show unnamed" box.
-    - Used %, Fired, and Hit % columns for equipment.
+    - Category/faction filter bar, a rank column that follows the sort
+    - Untranslated items normally hidden can be displayed by checking the "Show unnamed" box
+    - Used %, Fired, and Hit % columns for equipment
   - **Abilities**: Per-ability cast counts, sortable by column and filterable by category
   - **Races**: K-Drive race high scores.
   - **Quality of life improvements**: Sticky headers, increased precision for certain stats, tooltips with exact numbers, etc.
+- **Missions tab**: Sortable columns, with each node's system, faction, mission type, level, mastery exp, tileset, and Dark Sector bonuses (with icons by size)
 - **Syndicate progress bars**: Visual standing progress bars on each syndicate card
 
 #### Other pages

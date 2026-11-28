@@ -20,22 +20,6 @@
     width: 100%;
 }
 
-#missions table {
-    width: auto;
-}
-
-#missions tr > :nth-child(2) {
-    text-align: right;
-}
-
-#missions tr > :nth-child(3) {
-    text-align: center;
-}
-
-#missions tr > :nth-child(4) {
-    text-align: right;
-}
-
 #equipment-stats td:not(:nth-child(2)),
 #enemy-stats td:not(:nth-child(2)),
 #equipment-aggregate-rows td:not(:nth-child(2)),
@@ -235,4 +219,9 @@ table:has(> #race-stats) th:nth-child(3) {
     margin-right: 0.25em;
     vertical-align: text-bottom;
     width: 1.25em;
+}
+
+.dark-sector-icon {
+    height: 1.5em;
+    margin-right: 0.125em;
 }

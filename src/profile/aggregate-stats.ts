@@ -219,7 +219,7 @@ export function buildEnemyAggregateRows(enemies: any[], categories: string[], sc
 	return rows;
 }
 
-function createRow(cells: AggregateRow): HTMLTableRowElement {
+export function createRow(cells: AggregateRow): HTMLTableRowElement {
 	const row = document.createElement('tr');
 	for (const cell of cells) {
 		const element = document.createElement('td');

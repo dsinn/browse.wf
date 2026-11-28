@@ -225,3 +225,9 @@ table:has(> #race-stats) th:nth-child(3) {
     height: 1.5em;
     margin-right: 0.125em;
 }
+
+.steel-path-icon {
+    height: 1.25em;
+    margin: 0 0.125em;
+    vertical-align: text-bottom;
+}

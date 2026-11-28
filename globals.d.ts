@@ -299,7 +299,7 @@ interface Window {
 	augmentEquipmentStats?: (profile: any) => Promise<void>;
 
 	// src/profile/mission-extras.ts
-	augmentMissionRow?: (tr: HTMLTableRowElement, mission: {Tag: string}) => void;
+	augmentMissionRow?: (tr: HTMLTableRowElement, mission: {Tag: string; Completes?: number; Tier?: number}) => void;
 
 	// src/profile/profile-extras.ts
 	renderProfileExtras?: (profile: any) => Promise<void>;

@@ -1,11 +1,11 @@
 /**
- Sub-navigation for the profile Stats tab (Overview, Equipment, Enemies, Abilities, Races).
+ Sub-navigation for the profile Stats tab.
 
  Panels carry the `stats-panel` class and an id of `stats-<name>`; the nav links carry `data-subtab="<name>"`.
  The selected sub-tab is mirrored to the URL hash as `sub=<name>` (alongside `tab=stats`) for deep links.
  */
 
-export const STATS_SUBTABS = ['overview', 'equipment', 'enemies', 'abilities', 'races'];
+export const STATS_SUBTABS = ['overview', 'equipment', 'enemies', 'abilities', 'missions', 'races'];
 const DEFAULT_SUBTAB = 'overview';
 
 export function activateStatsSubtab(id: string): void {

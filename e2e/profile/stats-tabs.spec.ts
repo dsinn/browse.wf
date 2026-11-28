@@ -110,11 +110,11 @@ test.describe('Profile Stats sub-tabs and extra tabs', () => {
 
 		test('open on the overview, and show only the panel of the link that is clicked', async ({page}) => {
 			await expect(page.locator('#stats-overview')).toBeVisible();
-			for (const panel of ['equipment', 'enemies', 'abilities', 'races']) {
+			for (const panel of ['equipment', 'enemies', 'abilities', 'missions', 'races']) {
 				await expect(page.locator(`#stats-${panel}`)).toBeHidden();
 			}
 
-			for (const subtab of ['equipment', 'enemies', 'abilities', 'races', 'overview']) {
+			for (const subtab of ['equipment', 'enemies', 'abilities', 'missions', 'races', 'overview']) {
 				await page.click(`a[data-subtab="${subtab}"]`);
 
 				await expect(page.locator(`#stats-${subtab}`)).toBeVisible();
@@ -238,6 +238,24 @@ test.describe('Profile Stats sub-tabs and extra tabs', () => {
 			expect(masteryExp).toHaveLength(rowCount);
 			expect(masteryExp[0]).toBeGreaterThan(0);
 			expect(masteryExp).toEqual([...masteryExp].sort((a, b) => b - a));
+		});
+
+		test('totals the completions by each grouping, adding up to the completions in the table', async ({page}) => {
+			const completions = await readMissionColumn(page, 'Completions');
+			const total = completions.reduce((sum, value) => sum + value, 0);
+			expect(total).toBeGreaterThan(0);
+
+			await page.click('a[data-tab="stats"]');
+			await page.click('a[data-subtab="missions"]');
+			for (const grouping of ['System', 'Faction', 'Mission Type', 'Tileset']) {
+				await page.locator('#mission-aggregate-nav a', {hasText: grouping}).click();
+				await expect(page.locator('#mission-aggregate-group')).toHaveText(grouping);
+
+				const groupTotals = await page.locator('#mission-aggregate-rows tr td:nth-child(2)').allTextContents();
+				expect(groupTotals.length, grouping).toBeGreaterThan(0);
+				expect(groupTotals.reduce((sum, text) => sum + Number(text.replaceAll(',', '')), 0), grouping).toBe(total);
+				await expect(page.locator('#mission-aggregate-total td:nth-child(2)')).toHaveText(total.toLocaleString());
+			}
 		});
 
 		test('sorts by a name from A to Z', async ({page}) => {

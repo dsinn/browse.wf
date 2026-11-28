@@ -7,6 +7,7 @@
 import {logger} from '../logger.js';
 import {renderAbilityStats} from './ability-stats.js';
 import {renderDeathMarks} from './death-marks.js';
+import {renderMissionAggregates} from './mission-aggregates.js';
 import {renderRaceStats} from './race-stats.js';
 import {renderStatsOverview} from './stats-overview.js';
 import {initStatsSubtabs} from './stats-subtabs.js';
@@ -27,6 +28,9 @@ export async function renderProfileExtras(profile: any): Promise<void> {
 	await Promise.all([
 		attempt('death marks', () => {
 			renderDeathMarks(profile);
+		}),
+		attempt('mission aggregates', () => {
+			renderMissionAggregates();
 		}),
 		attempt('stats sub-tabs', () => {
 			initStatsSubtabs(window.__profileParams);

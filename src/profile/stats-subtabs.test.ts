@@ -14,6 +14,7 @@ function setupDOM() {
 			<li><a href="#" data-subtab="equipment">Equipment</a></li>
 			<li><a href="#" data-subtab="enemies">Enemies</a></li>
 			<li><a href="#" data-subtab="abilities">Abilities</a></li>
+			<li><a href="#" data-subtab="missions">Missions</a></li>
 			<li><a href="#" data-subtab="races">Races</a></li>
 		</ul>
 		<div id="stats-overview" class="stats-panel"></div>
@@ -21,6 +22,7 @@ function setupDOM() {
 		<div id="stats-enemies" class="stats-panel d-none"></div>
 		<div id="stats-abilities" class="stats-panel d-none"></div>
 		<div id="stats-races" class="stats-panel d-none"></div>
+		<div id="stats-missions" class="stats-panel d-none"></div>
 	`;
 }
 
@@ -51,6 +53,12 @@ describe('stats sub-tabs', () => {
 			activateStatsSubtab('races');
 
 			expect(visiblePanels()).toEqual(['stats-races']);
+		});
+
+		it('includes the missions sub-tab', () => {
+			activateStatsSubtab('missions');
+
+			expect(visiblePanels()).toEqual(['stats-missions']);
 		});
 
 		it('falls back to the overview for an unknown sub-tab', () => {

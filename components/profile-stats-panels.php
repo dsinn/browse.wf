@@ -1,7 +1,7 @@
 <?php
-// The Equipment, Enemies, Abilities and Races panels of the profile Stats tab. The Overview panel is in profile.php,
-// since it holds the stat lines that profile.ts fills in. The tables here are filled in by src/profile/*.ts, and are
-// written out in full (not built in JS) so that table-sort-js picks them up when the page loads.
+// All panels of the profile Stats tab except for Overview, which is in profile.php since it holds the stat lines that
+// profile.ts fills in. The tables here are filled in by src/profile/*.ts, and are written out in full (not built in JS)
+// so that table-sort-js picks them up when the page loads.
 ?>
 <div id="stats-equipment" class="stats-panel d-none">
 	<div id="equipment-unnamed-toggle" class="mb-3"></div>
@@ -107,4 +107,7 @@
 		</thead>
 		<tbody id="race-stats"></tbody>
 	</table></div>
+</div>
+<div id="stats-missions" class="stats-panel d-none">
+	<?php require "components/profile-mission-aggregates.php"; ?>
 </div>

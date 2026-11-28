@@ -4,6 +4,9 @@
  steel path | high score | note, so that every column can be sorted. It also shows teletype for tags without a known
  node (such as the old raid keys).
 
+ Each row is tagged with data attributes (completions, steel path, and the system, faction, mission type and tileset of
+ its node) for mission-aggregates.ts to total.
+
  Called via (window as any).augmentMissionRow() for each row rendered by profile.ts.
  */
 
@@ -190,7 +193,7 @@ function enableDarkSectorTooltips(table: Element | undefined): void {
 type NodeDetails = {system?: string; faction?: string; missionType?: string; tileset?: string};
 
 /**
- The text details of a node that have columns of their own. Each is left out
+ The text details of a node that have columns of their own (and groups in the aggregate table). Each is left out
  where the location text left it out: the system for the Sanctuary, and the mission type for PvP.
  */
 function describeNode(node: IRegion): NodeDetails {
@@ -226,10 +229,45 @@ function createNodeCells(node: IRegion | undefined, details: NodeDetails): HTMLT
 }
 
 /**
+ Tags a row with what mission-aggregates.ts totals it by. A detail the node doesn't have is left off, and so falls
+ in that group's catch-all.
+ */
+function tagRow(
+	tr: HTMLTableRowElement,
+	mission: {Completes?: number; Tier?: number},
+	details: NodeDetails,
+): void {
+	tr.dataset.completions = String(mission.Completes ?? 0);
+	if (mission.Tier) {
+		tr.dataset.steelPath = 'true';
+	}
+
+	const {system, faction, missionType, tileset} = details;
+	if (system) {
+		tr.dataset.system = system;
+	}
+
+	if (faction) {
+		tr.dataset.faction = faction;
+	}
+
+	if (missionType) {
+		tr.dataset.missionType = missionType;
+	}
+
+	if (tileset) {
+		tr.dataset.tileset = tileset;
+	}
+}
+
+/**
  Splits the upstream-rendered location cell of a mission row into the node columns, inserts a high score cell before
  its last (note) cell, and makes tags without a known node show in teletype.
  */
-export function augmentMissionRow(tr: HTMLTableRowElement, mission: {Tag: string}): void {
+export function augmentMissionRow(
+	tr: HTMLTableRowElement,
+	mission: {Tag: string; Completes?: number; Tier?: number},
+): void {
 	const [nameCell, completionsCell, steelPathCell] = tr.cells;
 	alignCell(completionsCell, 'end');
 	alignCell(steelPathCell, 'center');
@@ -244,6 +282,7 @@ export function augmentMissionRow(tr: HTMLTableRowElement, mission: {Tag: string
 	const node = Object.hasOwn(regions, mission.Tag) ? regions[mission.Tag] : undefined;
 	const details = node ? describeNode(node) : {};
 	nameCell.after(...createNodeCells(node, details));
+	tagRow(tr, mission, details);
 	if (node) {
 		const nodeName = translate(node.name);
 		nameCell.replaceChildren(nodeName);

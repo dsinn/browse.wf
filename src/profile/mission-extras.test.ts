@@ -132,6 +132,13 @@ describe('augmentMissionRow', () => {
 		});
 	});
 
+	it('tags the row with its faction', () => {
+		const row = makeRow('Cytherean');
+		augmentMissionRow(row, {Tag: 'SolNode23'});
+
+		expect(row.dataset.faction).toBe('Grineer');
+	});
+
 	it('sorts the system by its place on the star chart, and the level by its maximum', () => {
 		const row = makeRow('Cytherean');
 		augmentMissionRow(row, {Tag: 'SolNode23'});

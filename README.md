@@ -51,7 +51,7 @@ A rewrite of the upstream calculator (`/rivencalc` now redirects to `/riven-calc
 
 - **Single-click fetch**: Logged-in users can fetch their profile with a single click via the front proxy
 - **Guided workflow**: Step-by-step instructions for retrieving profile data, including how to look up your user ID on warframe.com
-- **Expanded stats**: The Stats tab is split into Overview, Equipment, Enemies, Abilities, and Races
+- **Expanded stats**: The Stats tab is split into Overview, Equipment, Enemies, Abilities, Missions, and Races
   - **Overview**: Added Eidolon captures and kills, event scores, minigame scores, Trial completions, and more.
   - **Equipment and enemy tables**:
     - Totals by category/faction above the entries
@@ -60,6 +60,7 @@ A rewrite of the upstream calculator (`/rivencalc` now redirects to `/riven-calc
     - Untranslated items normally hidden can be displayed by checking the "Show unnamed" box
     - Used %, Fired, and Hit % columns for equipment
   - **Abilities**: Per-ability cast counts, sortable by column and filterable by category
+  - **Missions**: Completions totalled by system, faction, mission type, or tileset, with each group's share of all completions and its Node Clears (nodes completed, and how many of those on the Steel Path, out of all nodes)
   - **Races**: K-Drive race high scores.
   - **Quality of life improvements**: Sticky headers, increased precision for certain stats, tooltips with exact numbers, etc.
 - **Missions tab**: Sortable columns, with each node's system, faction, mission type, level, mastery exp, tileset, and Dark Sector bonuses (with icons by size)

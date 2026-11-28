@@ -7,5 +7,6 @@
 	<li class="nav-item"><a class="nav-link" href="#" data-subtab="equipment">Equipment</a></li>
 	<li class="nav-item"><a class="nav-link" href="#" data-subtab="enemies">Enemies</a></li>
 	<li class="nav-item"><a class="nav-link" href="#" data-subtab="abilities">Abilities</a></li>
+	<li class="nav-item"><a class="nav-link" href="#" data-subtab="missions">Missions</a></li>
 	<li class="nav-item"><a class="nav-link" href="#" data-subtab="races">Races</a></li>
 </ul>

@@ -200,6 +200,16 @@ describe('profile-stats-filters', () => {
 			expect(allBtn!.classList.contains('active')).toBe(true);
 		});
 
+		it('disposes the tooltips of the buttons it replaces when run again, so that none is left showing', () => {
+			initStatsFilterBar(filterBar, tbody, entries);
+			const oldButton = filterBar.querySelector('button')!;
+			expect(window.bootstrap.Tooltip.getInstance(oldButton)).toBeTruthy();
+
+			initStatsFilterBar(filterBar, tbody, entries);
+
+			expect(window.bootstrap.Tooltip.getInstance(oldButton)).toBeUndefined();
+		});
+
 		it('every button has a Bootstrap tooltip', () => {
 			initStatsFilterBar(filterBar, tbody, entries);
 			for (const btn of filterBar.querySelectorAll('button')) {

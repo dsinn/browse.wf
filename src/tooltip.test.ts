@@ -6,7 +6,7 @@ import {
 	afterEach,
 } from 'vitest';
 import {mockBootstrapTooltip} from '@test/helpers/dom-helpers';
-import {addTooltip} from './tooltip';
+import {addTooltip, disposeTooltips} from './tooltip';
 
 describe('tooltip', () => {
 	beforeEach(() => {
@@ -37,5 +37,19 @@ describe('tooltip', () => {
 		const elm = document.createElement('span');
 		addTooltip(elm, 'Hello');
 		expect((globalThis as any).bootstrap.Tooltip.getInstance(elm)).toBeTruthy();
+	});
+
+	it('disposes the tooltips inside a container, and leaves the ones outside it', () => {
+		const container = document.createElement('div');
+		const inside = document.createElement('span');
+		const outside = document.createElement('span');
+		container.append(inside);
+		addTooltip(inside, 'Inside');
+		addTooltip(outside, 'Outside');
+
+		disposeTooltips(container);
+
+		expect((globalThis as any).bootstrap.Tooltip.getInstance(inside)).toBeUndefined();
+		expect((globalThis as any).bootstrap.Tooltip.getInstance(outside)).toBeTruthy();
 	});
 });

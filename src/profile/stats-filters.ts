@@ -5,7 +5,7 @@
  the same CDN lookup as setImageSource() in common.js.
  */
 
-import {addTooltip} from '../tooltip.js';
+import {addTooltip, disposeTooltips} from '../tooltip.js';
 import {getFactionIconPath} from '../faction-icons.js';
 
 /**
@@ -163,6 +163,7 @@ export function initStatsFilterBar(
 		presentKeys.add(tr.dataset.category);
 	}
 
+	disposeTooltips(filterBar);
 	filterBar.replaceChildren();
 	delete tbody.dataset.filter;
 

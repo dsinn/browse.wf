@@ -15,4 +15,15 @@ export function addTooltip(elm: HTMLElement, title: string): void {
 	createTooltip(elm);
 }
 
+/**
+Disposes the Bootstrap tooltips of the elements inside a container that have them (see addTooltip), for use before the
+container's content is replaced. A tooltip that is showing is removed with its element, rather than staying on screen
+with nothing to dismiss it, and the instances don't pile up in Bootstrap's registry.
+*/
+export function disposeTooltips(container: Element): void {
+	for (const elm of container.querySelectorAll('[data-bs-toggle="tooltip"]')) {
+		window.bootstrap.Tooltip.getInstance(elm)?.dispose();
+	}
+}
+
 window.addTooltip = addTooltip;

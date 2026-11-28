@@ -310,6 +310,12 @@ table:has(> #race-stats) th:nth-child(3) {
     min-width: 7rem;
 }
 
+.dropdown-search {
+    background: var(--bs-dropdown-bg);
+    position: sticky;
+    top: 0;
+}
+
 .mission-filter-menu {
     max-height: 20rem;
     overflow-y: auto;

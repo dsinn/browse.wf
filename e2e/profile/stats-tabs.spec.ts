@@ -277,6 +277,22 @@ test.describe('Profile Stats sub-tabs and extra tabs', () => {
 			await expect(page.getByText(`Showing ${total} of ${total} missions`)).toBeVisible();
 		});
 
+		test('finds a system by typing in its dropdown, and picks the first match with Enter', async ({page}) => {
+			const total = await page.locator('#missions tbody tr').count();
+			const items = await page.locator('.dropdown-item[data-filter="system"]').allTextContents();
+			const systems = items.slice(1);
+			const query = systems.at(-1)!.toLowerCase();
+			const expected = systems.find(system => system.toLowerCase().includes(query))!;
+
+			await page.getByRole('button', {name: /^Filters/u}).click();
+			await page.locator('[data-toggle-for="system"]').click();
+			await page.getByRole('searchbox', {name: 'Search system'}).fill(query);
+			await page.keyboard.press('Enter');
+
+			await expect(page.locator('[data-toggle-for="system"]')).toHaveText(expected);
+			await expect(page.getByText(/^Showing \d+ of \d+ missions$/u)).not.toHaveText(`Showing ${total} of ${total} missions`);
+		});
+
 		test('totals the completions by each grouping, adding up to the completions in the table', async ({page}) => {
 			const completions = await readMissionColumn(page, 'Completions');
 			const total = completions.reduce((sum, value) => sum + value, 0);

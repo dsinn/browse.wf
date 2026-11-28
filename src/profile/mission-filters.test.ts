@@ -129,6 +129,18 @@ describe('renderMissionFilters', () => {
 			.toEqual(MISSION_FILTERS.map(({label}) => label));
 	});
 
+	it('picks the first match of a dropdown search with Enter, which filters the missions', () => {
+		const systemDropdown = document.querySelector('[data-toggle-for="system"]')!.closest('.dropdown')!;
+		const input = systemDropdown.querySelector<HTMLInputElement>('[data-role="search"]')!;
+		// The "a" is in "All" as well, which is not a match
+		input.value = 'a';
+		input.dispatchEvent(new Event('input', {bubbles: true}));
+		input.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
+
+		expect(shownNames()).toEqual(['C', 'D']);
+		expect(document.querySelector('[data-toggle-for="system"]')!.textContent).toBe('Mars');
+	});
+
 	it('keeps the panel open when it is rendered again, and shows how many filters are picked on the Filters button', () => {
 		document.querySelector('#mission-filter-panel')!.classList.add('show');
 		pick('faction', 'Grineer');

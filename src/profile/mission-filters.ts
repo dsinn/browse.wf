@@ -1,7 +1,7 @@
 /**
  Filters for the Missions tab table: a row of buttons/icons of which one is picked at a time, and "All" to pick none.
  There is a group for each filter, in a panel that is collapsed until opened. A filter with many values
- (system, mission type, tileset) is a dropdown list instead,
+ (system, mission type, tileset) is a dropdown list instead, with a search box (see dropdown-search.ts),
  and one with a yes or no (completed, Steel Path, Dark Sector) has a ✔ and a ❌ button.
 
  A mission shows when it has the picked value of every filter that has one picked.
@@ -15,6 +15,7 @@
 import type {TFaction} from 'warframe-public-export-plus';
 import {FACTION_ICON_PATHS} from '../faction-icons.js';
 import {addTooltip, disposeTooltips} from '../tooltip.js';
+import {bindDropdownSearch, createDropdownSearch, createNoMatches} from './dropdown-search.js';
 import {MISSION_GROUPS} from './mission-aggregates.js';
 
 type FilterKind = 'buttons' | 'yesNo' | 'dropdown';
@@ -191,12 +192,16 @@ function createDropdown(filter: MissionFilter, choices: Choice[]): HTMLElement {
 	const items = [ALL, ...choices.map(({value}) => value)].map(value => {
 		const item = createButton(filter, value, 'dropdown-item');
 		item.textContent = value === ALL ? 'All' : value;
+		if (value === ALL) {
+			item.dataset.searchSkip = 'true';
+		}
+
 		return item;
 	});
 
 	const menu = document.createElement('div');
 	menu.className = 'dropdown-menu mission-filter-menu';
-	menu.append(...items);
+	menu.append(createDropdownSearch(filter.label), ...items, createNoMatches());
 
 	const dropdown = document.createElement('div');
 	dropdown.className = 'dropdown';
@@ -294,6 +299,7 @@ function bindControls(bar: HTMLElement): void {
 	}
 
 	bar.dataset.bound = 'true';
+	bindDropdownSearch(bar);
 	bar.addEventListener('click', event => {
 		const picked = pickedFrom(bar);
 		const target = event.target as Element;

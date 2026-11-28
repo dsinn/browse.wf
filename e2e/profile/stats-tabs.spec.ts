@@ -54,6 +54,16 @@ async function readMissionColumn(page: Page, header: string): Promise<number[]> 
 	}, header);
 }
 
+// The completions of the Missions rows that are not hidden, by a filter for instance
+async function readShownMissionCompletions(page: Page): Promise<number[]> {
+	return page.evaluate(() => {
+		const headers = [...document.querySelectorAll('#missions thead th')];
+		const index = headers.findIndex(th => th.textContent === 'Completions');
+		const rows = [...document.querySelectorAll<HTMLTableRowElement>('#missions tbody tr:not([hidden])')];
+		return rows.map(tr => Number((tr.cells[index].textContent ?? '').replaceAll(',', '')));
+	});
+}
+
 // The ability table's rows, with each one's rank, casts, Warframe and slot
 async function readAbilityRows(page: Page) {
 	return page.evaluate(() =>
@@ -238,6 +248,33 @@ test.describe('Profile Stats sub-tabs and extra tabs', () => {
 			expect(masteryExp).toHaveLength(rowCount);
 			expect(masteryExp[0]).toBeGreaterThan(0);
 			expect(masteryExp).toEqual([...masteryExp].sort((a, b) => b - a));
+		});
+
+		test('shows only the missions that pass the filters, which a sort and clearing the filters respect', async ({page}) => {
+			const rows = page.locator('#missions tbody tr');
+			const total = await rows.count();
+			const shownCompletions = async () => readShownMissionCompletions(page);
+
+			await expect(page.getByRole('button', {name: 'Completed', exact: true})).toBeHidden();
+			await page.getByRole('button', {name: /^Filters/u}).click();
+			await page.getByRole('button', {name: 'Completed', exact: true}).click();
+
+			const completed = await shownCompletions();
+			expect(completed.length).toBeGreaterThan(0);
+			expect(completed.length).toBeLessThan(total);
+			expect(completed.every(completions => completions > 0)).toBe(true);
+
+			await page.locator('#missions th', {hasText: 'Mastery Exp'}).click();
+			expect(await shownCompletions()).toHaveLength(completed.length);
+
+			await page.getByRole('button', {name: 'Not Completed', exact: true}).click();
+
+			const notCompleted = await shownCompletions();
+			expect(notCompleted.length).toBe(total - completed.length);
+			expect(notCompleted.every(completions => completions === 0)).toBe(true);
+
+			await page.getByRole('button', {name: 'Clear filters'}).click();
+			await expect(page.getByText(`Showing ${total} of ${total} missions`)).toBeVisible();
 		});
 
 		test('totals the completions by each grouping, adding up to the completions in the table', async ({page}) => {

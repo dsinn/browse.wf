@@ -4,8 +4,9 @@
  steel path | high score | note, so that every column can be sorted. It also shows teletype for tags without a known
  node (such as the old raid keys).
 
- Each row is tagged with data attributes (completions, steel path, and the system, faction, mission type and tileset of
- its node) for mission-aggregates.ts to total.
+ Each row is tagged with data attributes (completions, steel path, and the system, faction, mission type, tileset and
+ Dark Sector of its node) for mission-aggregates.ts to total and mission-filters.ts to filter by. The faction's key
+ (such as FC_GRINEER) is there too, for its icon.
 
  Called via (window as any).augmentMissionRow() for each row rendered by profile.ts.
  */
@@ -190,7 +191,7 @@ function enableDarkSectorTooltips(table: Element | undefined): void {
 	createTooltip(table, {selector: `.${DARK_SECTOR_ICON_CLASS}`});
 }
 
-type NodeDetails = {system?: string; faction?: string; missionType?: string; tileset?: string};
+type NodeDetails = {system?: string; faction?: string; factionKey?: string; missionType?: string; tileset?: string};
 
 /**
  The text details of a node that have columns of their own (and groups in the aggregate table). Each is left out
@@ -202,6 +203,7 @@ function describeNode(node: IRegion): NodeDetails {
 	return {
 		system: hasSystem ? translate(node.systemName) : undefined,
 		faction,
+		factionKey: faction ? node.faction : undefined,
 		missionType: node.missionType === PVP_MISSION_TYPE ? undefined : window.toTitleCase(translate(node.missionName)),
 		tileset: formatTileset(getTileset(node)) || undefined,
 	};
@@ -229,26 +231,28 @@ function createNodeCells(node: IRegion | undefined, details: NodeDetails): HTMLT
 }
 
 /**
- Tags a row with what mission-aggregates.ts totals it by. A detail the node doesn't have is left off, and so falls
- in that group's catch-all.
+ Tags a row with what mission-aggregates.ts totals it by and mission-filters.ts filters it by. A detail the node
+ doesn't have is left off, and so falls in that group's or filter's catch-all.
  */
 function tagRow(
 	tr: HTMLTableRowElement,
 	mission: {Completes?: number; Tier?: number},
 	details: NodeDetails,
+	node: IRegion | undefined,
 ): void {
 	tr.dataset.completions = String(mission.Completes ?? 0);
 	if (mission.Tier) {
 		tr.dataset.steelPath = 'true';
 	}
 
-	const {system, faction, missionType, tileset} = details;
+	const {system, faction, factionKey, missionType, tileset} = details;
 	if (system) {
 		tr.dataset.system = system;
 	}
 
-	if (faction) {
+	if (faction && factionKey) {
 		tr.dataset.faction = faction;
+		tr.dataset.factionKey = factionKey;
 	}
 
 	if (missionType) {
@@ -257,6 +261,10 @@ function tagRow(
 
 	if (tileset) {
 		tr.dataset.tileset = tileset;
+	}
+
+	if (node?.darkSectorData) {
+		tr.dataset.darkSector = 'true';
 	}
 }
 
@@ -282,7 +290,7 @@ export function augmentMissionRow(
 	const node = Object.hasOwn(regions, mission.Tag) ? regions[mission.Tag] : undefined;
 	const details = node ? describeNode(node) : {};
 	nameCell.after(...createNodeCells(node, details));
-	tagRow(tr, mission, details);
+	tagRow(tr, mission, details, node);
 	if (node) {
 		const nodeName = translate(node.name);
 		nameCell.replaceChildren(nodeName);

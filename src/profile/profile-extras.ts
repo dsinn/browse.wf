@@ -8,6 +8,7 @@ import {logger} from '../logger.js';
 import {renderAbilityStats} from './ability-stats.js';
 import {renderDeathMarks} from './death-marks.js';
 import {renderMissionAggregates} from './mission-aggregates.js';
+import {renderMissionFilters} from './mission-filters.js';
 import {renderRaceStats} from './race-stats.js';
 import {renderStatsOverview} from './stats-overview.js';
 import {initStatsSubtabs} from './stats-subtabs.js';
@@ -31,6 +32,9 @@ export async function renderProfileExtras(profile: any): Promise<void> {
 		}),
 		attempt('mission aggregates', () => {
 			renderMissionAggregates();
+		}),
+		attempt('mission filters', () => {
+			renderMissionFilters();
 		}),
 		attempt('stats sub-tabs', () => {
 			initStatsSubtabs(window.__profileParams);

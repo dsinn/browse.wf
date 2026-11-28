@@ -1,8 +1,10 @@
 <?php
-// The Missions tab of the profile page: a table with a row for each node. profile.ts and `mission-extras.ts` fill in
-// the rows. The columns up to Dark Sector are the node's details, and the ones after them are the profile's.
+// The Missions tab of the profile page: the filters, then a table with a row for each node. `mission-filters.ts`
+// fills in the filters, and profile.ts and `mission-extras.ts` the rows. The columns up to Dark Sector are the node's
+// details, and the ones after them are the profile's.
 ?>
-	<div class="table-responsive-lg">
+	<div id="mission-filters" class="mb-2 d-none"></div>
+	<div class="table-responsive-lg mission-table-wrapper">
 		<table class="table table-hover table-sort sticky-header">
 			<thead>
 				<tr>

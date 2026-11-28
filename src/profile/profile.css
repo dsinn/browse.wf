@@ -189,6 +189,25 @@ table:has(> #race-stats) th:nth-child(3) {
 	filter: saturate(1.69);
 }
 
+/* The ✔ of a yes/no filter is a vivid green, darker on the light theme and brighter on the dark one so that it stays
+   readable on both. It is moderately muted until picked or hovered over (the other icons are muted more, and a
+   pale green would turn grey), and picked it is boosted. The text form of the character is asked for since the
+   colour emoji form ignores the colour. */
+.stats-filter-btn .filter-yes {
+	color: #198754;
+	filter: grayscale(0.45);
+	font-variant-emoji: text;
+}
+
+[data-bs-theme="dark"] .stats-filter-btn .filter-yes {
+	color: #3ddc7d;
+}
+
+.stats-filter-btn.active .filter-yes,
+.stats-filter-btn:hover .filter-yes {
+	filter: saturate(2);
+}
+
 /* Sticky headers for the big tables. They stick below the navbar, which is fixed to the top by default; sticky-offset.ts
    sets --profile-sticky-top to the navbar's real height, and the values here are what it starts from.
    The wrappers of these tables are only scroll containers (table-responsive-lg) below the lg breakpoint,
@@ -230,4 +249,68 @@ table:has(> #race-stats) th:nth-child(3) {
     height: 1.25em;
     margin: 0 0.125em;
     vertical-align: text-bottom;
+}
+
+.stats-filter-btn .filter-text {
+    line-height: 32px;
+}
+
+.mission-filter-toggle {
+    min-width: 7.5rem;
+}
+
+/* The dropdowns are about as wide as the three buttons of a yes/no filter. The value is centred, and the caret stays
+   at the right edge, with room kept for it on both sides so that a long value doesn't run into it. */
+.mission-filter-select {
+    justify-content: center;
+    min-width: 10rem;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+    position: relative;
+    text-align: center;
+}
+
+.mission-filter-select::after {
+    margin: -0.15em 0 0;
+    position: absolute;
+    right: 0.75rem;
+    top: 50%;
+}
+
+.mission-filter-toggle::after {
+    border-bottom: 2px solid currentcolor;
+    border-right: 2px solid currentcolor;
+    content: "";
+    display: inline-block;
+    height: 0.45em;
+    margin-left: 0.6em;
+    transform: translateY(-0.15em) rotate(45deg);
+    transition: transform 0.15s;
+    width: 0.45em;
+}
+
+.mission-filter-toggle[aria-expanded="true"]::after {
+    transform: translateY(0.1em) rotate(-135deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mission-filter-toggle::after {
+        transition: none;
+    }
+}
+
+/* Filtering the missions down to a few rows would make the page shorter than the scroll position plus the window, and
+   the browser would then scroll up, moving everything the user is looking at. Keeping the table at least as tall as the
+   window prevents that, at the cost of some blank space below a short result. */
+.mission-table-wrapper {
+    min-height: 100dvh;
+}
+
+.mission-filter-label {
+    min-width: 7rem;
+}
+
+.mission-filter-menu {
+    max-height: 20rem;
+    overflow-y: auto;
 }

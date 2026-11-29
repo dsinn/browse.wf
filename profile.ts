@@ -116,6 +116,7 @@ function makeSyndicateLogoElement(syndicate: ISyndicate): HTMLDivElement
 	div.style.backgroundColor /* [sic] */ = peColourToHex(syndicate.backgroundColour);
 	{
 		const img = document.createElement("img");
+		img.loading = "lazy";
 		img.src = "https://browse.wf" + syndicate.icon;
 		img.style.filter = makeColourFilter(syndicate.colour);
 		div.appendChild(img);
@@ -615,6 +616,8 @@ function renderProfile(): void
 	}
 
 	document.getElementById("equipment-stats").innerHTML = "";
+	// Built when its Stats sub-tab is shown or the browser is idle; see src/profile/deferred-render.ts
+	((window as any).deferStatsPanel ?? ((_name: string, render: () => void) => render()))("equipment", () => {
 	if (profile.Stats && profile.Stats.Weapons)
 	{
 		profile.Stats.Weapons
@@ -657,8 +660,10 @@ function renderProfile(): void
 		});
 	}
 	(window as any).augmentEquipmentStats?.(profile);
+	});
 
 	document.getElementById("enemy-stats").innerHTML = "";
+	((window as any).deferStatsPanel ?? ((_name: string, render: () => void) => render()))("enemies", () => {
 	if (profile.Stats && profile.Stats.Enemies)
 	{
 		profile.Stats.Enemies
@@ -707,6 +712,7 @@ function renderProfile(): void
 		});
 	}
 	(window as any).augmentEnemyStats?.(profile);
+	});
 	(window as any).renderProfileExtras?.(profile);
 
 	updateProfileAge();

@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {test, expect, type Page} from '@playwright/test';
 import {setupMockRoutes} from '../helpers/api-mocks';
 import {simulateLoggedIn} from '../helpers/cloud-sync-mocks';
+import {showStatsTable} from '../helpers/stats-tables';
 import {TEST_FRONT_PROXY_BASE_URL} from '../../test/helpers/test-constants';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -329,7 +330,7 @@ test.describe('Profile Stats sub-tabs and extra tabs', () => {
 	test.describe('Aggregate tables', () => {
 		const tables = [
 			{
-				name: 'equipment',
+				name: 'equipment' as const,
 				container: '#equipment-aggregates',
 				entries: '#equipment-stats',
 				rows: '#equipment-aggregate-rows',
@@ -339,7 +340,7 @@ test.describe('Profile Stats sub-tabs and extra tabs', () => {
 				entryHeadings: ['#', 'Item', 'Used', 'Hours', 'Kills', 'Assists', 'Headshots', 'Fired', 'Hit %', 'Affinity'],
 			},
 			{
-				name: 'enemies',
+				name: 'enemies' as const,
 				container: '#enemy-aggregates',
 				entries: '#enemy-stats',
 				rows: '#enemy-aggregate-rows',
@@ -354,7 +355,7 @@ test.describe('Profile Stats sub-tabs and extra tabs', () => {
 			test.describe(table.name, () => {
 				test.beforeEach(async ({page}) => {
 					await page.click('a[data-tab="stats"]');
-					await page.click(`a[data-subtab="${table.name}"]`);
+					await showStatsTable(page, table.name, profileData);
 				});
 
 				test('has the entry table\'s headings apart from Used, ranks the groups, and totals the shown entries\' kills', async ({page}) => {

@@ -47,6 +47,7 @@ import './live/sortie.js';
 import './live/sync.js';
 import './live/weekly.js';
 import './profile/daily-standing.js';
+import './profile/deferred-render.js';
 import './profile/discriminator.js';
 import './profile/enemy-stats.js';
 import './profile/equipment-stats.js';

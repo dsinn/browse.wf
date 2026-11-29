@@ -12,6 +12,7 @@ import {renderEnemyAggregates} from './aggregate-stats.js';
 import {enableInternalNameTooltips, renderInternalName} from './internal-name.js';
 import {
 	appendUnnamedToggle,
+	clearStatsFilterBar,
 	ENEMY_FACTIONS,
 	initStatsFilterBar,
 	makeRenumber,
@@ -21,12 +22,27 @@ import {
 
 let enemyRankObserver: MutationObserver | undefined;
 
+/**
+ Empties what the fork adds around the enemy table (its totals, filter bar and unnamed toggle), for when its rows are
+ replaced, so that none of it describes the previous rows until augmentEnemyStats rebuilds it.
+ */
+export function clearEnemyStats(): void {
+	// The observer renumbers the previous rows; augmentEnemyStats makes a new one for the new rows
+	enemyRankObserver?.disconnect();
+	enemyRankObserver = undefined;
+	renderEnemyAggregates([], [], undefined);
+	document.querySelector('#enemy-unnamed-toggle')?.replaceChildren();
+	const filterBar = document.querySelector('#enemy-filter-bar');
+	if (filterBar) {
+		clearStatsFilterBar(filterBar);
+	}
+}
+
 export function augmentEnemyStats(profile: any): void {
 	const {ExportEnemies} = (globalThis as any);
-	renderEnemyAggregates([], [], undefined);
+	clearEnemyStats();
 
 	const unnamedToggle = document.querySelector<HTMLElement>('#enemy-unnamed-toggle')!;
-	unnamedToggle.replaceChildren();
 	const enemyFilterBar = document.querySelector<HTMLElement>('#enemy-filter-bar')!;
 	const enemyTbody = document.querySelector<HTMLElement>('#enemy-stats')!;
 

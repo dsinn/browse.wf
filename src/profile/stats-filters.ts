@@ -141,6 +141,14 @@ export function getEnemyFactionLabel(faction: string): string | undefined {
 }
 
 /**
+ Empties a filter bar, disposing the tooltips of its buttons first so that none is left showing.
+ */
+export function clearStatsFilterBar(filterBar: Element): void {
+	disposeTooltips(filterBar);
+	filterBar.replaceChildren();
+}
+
+/**
  Renders a filter bar and wires up filtering for a stats table.
 
  @param filterBar - The <div> that will receive the filter buttons.
@@ -163,8 +171,7 @@ export function initStatsFilterBar(
 		presentKeys.add(tr.dataset.category);
 	}
 
-	disposeTooltips(filterBar);
-	filterBar.replaceChildren();
+	clearStatsFilterBar(filterBar);
 	delete tbody.dataset.filter;
 
 	const applyFilter = (filter: string) => {

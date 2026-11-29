@@ -16,11 +16,15 @@ import {enableInternalNameTooltips, renderInternalName} from './internal-name.js
 import {NO_VALUE_SORT, NO_VALUE_TEXT} from './no-value.js';
 import {
 	appendUnnamedToggle,
+	clearStatsFilterBar,
 	EQUIPMENT_CATEGORIES,
 	initStatsFilterBar,
 	makeRenumber,
 	UNNAMED_CATEGORY,
 } from './stats-filters.js';
+
+// Shared, since toLocaleString with options builds a new formatter on every call, for each of the many rows
+const HOURS_FORMAT = new Intl.NumberFormat(undefined, {minimumFractionDigits: 1, maximumFractionDigits: 1});
 
 // Cells in the Used, Fired and Hit% columns that have no value show a placeholder that sorts last
 function createNoValueCell(): HTMLTableCellElement {
@@ -145,18 +149,28 @@ function augmentEquipmentRow(tr: HTMLTableRowElement, item: any, type: unknown, 
 	affinityCell.before(firedCell, hitRateCell);
 
 	// Reformat hours cell (now index 3) to locale string
-	hoursCell.textContent = (equipTime / 3600).toLocaleString(undefined, {minimumFractionDigits: 1, maximumFractionDigits: 1});
+	hoursCell.textContent = HOURS_FORMAT.format(equipTime / 3600);
 }
 
-export async function augmentEquipmentStats(profile: any): Promise<void> {
-	// Disconnect early so queued MutationObserver callbacks from the previous
-	// render can't fire after the await and clobber the new rows' name cells.
+/**
+ Empties what the fork adds around the Equipment table (its totals, filter bar and unnamed toggle), for when its rows
+ are replaced, so that none of it describes the previous rows until augmentEquipmentStats rebuilds it.
+ */
+export function clearEquipmentStats(): void {
 	equipmentRankObserver?.disconnect();
 	equipmentRankObserver = undefined;
 	renderEquipmentAggregates([], []);
+	document.querySelector('#equipment-unnamed-toggle')?.replaceChildren();
+	const filterBar = document.querySelector('#equipment-filter-bar');
+	if (filterBar) {
+		clearStatsFilterBar(filterBar);
+	}
+}
+
+export async function augmentEquipmentStats(profile: any): Promise<void> {
+	clearEquipmentStats();
 
 	const unnamedToggle = document.querySelector<HTMLElement>('#equipment-unnamed-toggle')!;
-	unnamedToggle.replaceChildren();
 	const equipmentFilterBar = document.querySelector<HTMLElement>('#equipment-filter-bar')!;
 	const equipmentTbody = document.querySelector<HTMLElement>('#equipment-stats')!;
 

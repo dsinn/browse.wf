@@ -289,6 +289,9 @@ interface Window {
 	// src/profile/death-marks.ts
 	renderDeathMarks?: (profile: any) => void;
 
+	// src/profile/deferred-render.ts
+	deferStatsPanel?: (name: string, render: () => void) => void;
+
 	// src/profile/discriminator.ts
 	getDiscriminator?: (name: string, platformId: number) => number | undefined;
 

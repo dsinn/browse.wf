@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {test, expect} from '@playwright/test';
 import {setupMockRoutes} from '../helpers/api-mocks';
 import {simulateLoggedIn} from '../helpers/cloud-sync-mocks';
+import {showStatsTable} from '../helpers/stats-tables';
 import {TEST_FRONT_PROXY_BASE_URL} from '../../test/helpers/test-constants';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -54,7 +55,7 @@ test.describe('Profile Stats Filters', () => {
 
 	test.describe('Equipment filter bar', () => {
 		test.beforeEach(async ({page}) => {
-			await page.click('a[data-subtab="equipment"]');
+			await showStatsTable(page, 'equipment', profileData);
 		});
 
 		test('starts on "All" with every row visible, next to a button per category', async ({page}) => {
@@ -102,7 +103,7 @@ test.describe('Profile Stats Filters', () => {
 
 	test.describe('Enemy filter bar', () => {
 		test.beforeEach(async ({page}) => {
-			await page.click('a[data-subtab="enemies"]');
+			await showStatsTable(page, 'enemies', profileData);
 		});
 
 		test('starts on "All", next to a button per faction', async ({page}) => {
@@ -148,12 +149,12 @@ test.describe('Profile Stats Filters', () => {
 			return {count: rows.length, errors};
 		}, tbodyId);
 
-	const defaultSortColumns: Record<string, string> = {
-		'#equipment-stats': 'Hours',
-		'#enemy-stats': 'Kills',
-	};
-	for (const [tbodySelector, columnHeader] of Object.entries(defaultSortColumns)) {
+	for (const [subtab, tbodySelector, columnHeader] of [
+		['equipment', '#equipment-stats', 'Hours'],
+		['enemies', '#enemy-stats', 'Kills'],
+	] as const) {
 		test(`${tbodySelector} "${columnHeader}" column is in non-increasing order by default`, async ({page}) => {
+			await showStatsTable(page, subtab, profileData);
 			const rows = await page.evaluate(([selector, header]) => {
 				const tbody = document.querySelector(selector)!;
 				const headings = [...tbody.closest('table')!.querySelectorAll<HTMLTableCellElement>(':scope thead th')];
@@ -173,7 +174,7 @@ test.describe('Profile Stats Filters', () => {
 
 	test.describe('Equipment rank column', () => {
 		test.beforeEach(async ({page}) => {
-			await page.click('a[data-subtab="equipment"]');
+			await showStatsTable(page, 'equipment', profileData);
 		});
 
 		test('stays sequential through sorting, filtering and clearing the filter', async ({page}) => {
@@ -204,7 +205,7 @@ test.describe('Profile Stats Filters', () => {
 
 	test.describe('Enemy rank column', () => {
 		test.beforeEach(async ({page}) => {
-			await page.click('a[data-subtab="enemies"]');
+			await showStatsTable(page, 'enemies', profileData);
 		});
 
 		test('is sequential, also after filtering', async ({page}) => {
@@ -231,6 +232,7 @@ test.describe('Profile Stats Filters', () => {
 		const SHARED_DENOMINATOR_CATEGORIES = new Set(['Sentinels', 'KubrowPets', 'MoaPets']);
 
 		test('"Used" cells of named items show a percentage, which sums to ~100% per category', async ({page}) => {
+			await showStatsTable(page, 'equipment', profileData);
 			const {count, invalids, categoryTotals} = await page.evaluate(() => {
 				const rows = [...document.querySelectorAll<HTMLTableRowElement>('#equipment-stats tr')];
 				const invalids: string[] = [];
@@ -277,7 +279,7 @@ test.describe('Profile Stats Filters', () => {
 			['enemies', '#enemy-stats', '#enemy-filter-bar', '#enemy-unnamed-toggle', '#enemy-aggregate-rows', 'Enemy'],
 		] as const) {
 			test(`in the ${subtab} are shown or hidden by the checkbox, and are named by their internal names`, async ({page}) => {
-				await page.click(`a[data-subtab="${subtab}"]`);
+				await showStatsTable(page, subtab, profileData);
 				const checkbox = page.locator(`${toggle} input[type="checkbox"]`);
 				const unnamedRows = page.locator(`${tbody} tr[data-category="Unnamed"]`);
 				const unnamedGroups = page.locator(`${totals} tr td:nth-child(2)`).filter({hasText: 'Unnamed'});
@@ -330,7 +332,7 @@ test.describe('Profile Stats Filters', () => {
 
 	test.describe('Sorting columns that can be blank', () => {
 		test.beforeEach(async ({page}) => {
-			await page.click('a[data-subtab="equipment"]');
+			await showStatsTable(page, 'equipment', profileData);
 			// Unnamed rows are the ones with no Used value; make them visible
 			await page.locator('#equipment-unnamed-toggle input[type="checkbox"]').check();
 			// The table-sort-js script loads asynchronously and marks a table once it can sort it
@@ -373,7 +375,7 @@ test.describe('Profile Stats Filters', () => {
 			['enemy', 'enemies', '#enemy-stats', '#enemy-filter-bar', 'Kills'],
 		] as const) {
 			test(`${name} filter still applies after sorting a column`, async ({page}) => {
-				await page.click(`a[data-subtab="${subtab}"]`);
+				await showStatsTable(page, subtab, profileData);
 				const button = page.locator(`${bar} button:not([data-filter=""])`).first();
 				const filterValue = (await button.getAttribute('data-filter'))!;
 

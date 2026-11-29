@@ -15,6 +15,7 @@ import {fileURLToPath} from 'node:url';
 import {
 	discoverPhpPages,
 	fetchHtml,
+	findFreePort,
 	generateEnvConfig,
 	renderPhpFiles,
 	startPhpServer,
@@ -25,12 +26,11 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.join(__dirname, '..');
 const OUTPUT_DIR = path.join(rootDir, 'public');
-const PHP_PORT = Number(process.env.PHP_RENDER_PORT || '62969');
+// Only this script talks to the server, so it doesn't need a fixed port unless one is asked for
+const PHP_PORT = Number(process.env.PHP_RENDER_PORT) || await findFreePort();
 
 async function renderOnce(isServerAlreadyRunning = false) {
-	if (!isServerAlreadyRunning) {
-		await startPhpServer({port: PHP_PORT, cwd: rootDir});
-	}
+	const server = isServerAlreadyRunning ? undefined : await startPhpServer({port: PHP_PORT, cwd: rootDir});
 
 	try {
 		const files = discoverPhpPages();
@@ -53,9 +53,7 @@ async function renderOnce(isServerAlreadyRunning = false) {
 
 		console.log('Done.\n');
 	} finally {
-		if (!isServerAlreadyRunning) {
-			stopPhpServer(PHP_PORT);
-		}
+		stopPhpServer(server);
 	}
 }
 
@@ -63,10 +61,10 @@ async function watchMode() {
 	const chokidar = await import('chokidar');
 
 	// Start PHP server once for watch mode
-	await startPhpServer({port: PHP_PORT, cwd: rootDir});
+	const server = await startPhpServer({port: PHP_PORT, cwd: rootDir});
 
 	const cleanup = () => {
-		stopPhpServer(PHP_PORT);
+		stopPhpServer(server);
 
 		process.exit(0);
 	};
@@ -74,8 +72,18 @@ async function watchMode() {
 	process.on('SIGINT', cleanup);
 	process.on('SIGTERM', cleanup);
 
+	// A broken page is reported and left for the next save. Exiting instead would have dev.js restart this process
+	// straight into the same failure.
+	const renderAndReport = async () => {
+		try {
+			await renderOnce(true);
+		} catch (error) {
+			console.error('Render failed:', error.message);
+		}
+	};
+
 	// Initial render (server already running)
-	await renderOnce(true);
+	await renderAndReport();
 
 	console.log('Watching for changes...\n');
 
@@ -108,7 +116,7 @@ async function watchMode() {
 				process.exit(1);
 			}
 
-			await renderOnce(true);
+			await renderAndReport();
 			console.log('Watching for changes...\n');
 		}, 300);
 	};

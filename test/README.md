@@ -279,4 +279,5 @@ Alternatively, update all test expectations to match the new data, and update th
 - The `--run` flag ensures tests run once and exit (no watch mode)
 - E2E tests use mocks for fast, deterministic testing
 - API validation tests hit real APIs to detect mock drift - run weekly, not on every commit
-- Playwright automatically starts a PHP development server on port 61969 before running tests and stops it when done (configured in `playwright.config.ts`)
+- Playwright automatically starts a Vite dev server on port 61969 (or `PLAYWRIGHT_PORT`, if set) before running tests and stops it when done (configured in `playwright.config.ts`)
+- To run e2e tests in several worktrees at once, give each its own `PLAYWRIGHT_PORT` and, if they share `node_modules`, `VITE_CACHE_DIR`. The PHP servers that render the pages pick a free port by themselves

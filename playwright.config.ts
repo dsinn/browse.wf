@@ -1,6 +1,8 @@
 import process from 'node:process';
 import {defineConfig, devices} from '@playwright/test';
 
+const port = Number(process.env.PLAYWRIGHT_PORT || 61_969);
+
 /**
  Playwright configuration for E2E tests
  */
@@ -11,7 +13,7 @@ export default defineConfig({
 	reporter: 'html',
 	globalSetup: './e2e/global-setup.ts',
 	use: {
-		baseURL: 'http://localhost:61969',
+		baseURL: `http://localhost:${port}`,
 		trace: 'on-first-retry',
 		screenshot: 'only-on-failure',
 	},
@@ -25,8 +27,8 @@ export default defineConfig({
 
 	// Run Vite dev server before tests (serves pre-rendered HTML from public/)
 	webServer: {
-		command: 'vite --config vitest.config.ts --port 61969',
-		port: 61_969,
+		command: `vite --config vitest.config.ts --port ${port}`,
+		port,
 		reuseExistingServer: !process.env.CI,
 		timeout: 42_069,
 	},

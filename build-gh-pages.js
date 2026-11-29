@@ -15,6 +15,7 @@ import process from 'node:process';
 import {fileURLToPath} from 'node:url';
 import {
 	discoverPhpPages,
+	findFreePort,
 	startPhpServer,
 	stopPhpServer,
 	fetchHtml,
@@ -25,7 +26,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const BUILD_DIR = path.join(__dirname, 'dist');
-const PHP_SERVER_PORT = 60_980; // Different port for build
+const PHP_SERVER_PORT = await findFreePort();
 const CACHE_BUSTER = process.env.GITHUB_SHA?.slice(0, 8) ?? Date.now().toString();
 
 /**
@@ -112,6 +113,7 @@ function copyDirectory(src, dest) {
 async function build() {
 	console.log('🔨 Building for GitHub Pages...\n');
 
+	let phpServer;
 	try {
 		// Clean and create build directory
 		console.log('📁 Preparing build directory...');
@@ -153,7 +155,7 @@ async function build() {
 
 		// Start PHP server for rendering
 		console.log('🚀 Starting PHP server...');
-		await startPhpServer({
+		phpServer = await startPhpServer({
 			port: PHP_SERVER_PORT,
 			cwd: __dirname,
 			startupDelay: 1500,
@@ -171,7 +173,7 @@ async function build() {
 		console.log('✓ All PHP files rendered\n');
 
 		// Stop PHP server
-		stopPhpServer(PHP_SERVER_PORT);
+		stopPhpServer(phpServer);
 		console.log('\n✓ PHP server stopped');
 
 		// Copy compiled JavaScript
@@ -235,7 +237,7 @@ async function build() {
 		console.log('\nFiles ready for deployment to gh-pages branch.');
 	} catch (error) {
 		console.error('\n❌ Build failed:', error.message);
-		stopPhpServer(PHP_SERVER_PORT);
+		stopPhpServer(phpServer);
 		process.exit(1);
 	}
 }

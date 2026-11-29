@@ -111,6 +111,9 @@ export default defineConfig({
 	publicDir: false,
 	plugins: [phpPagesPlugin()],
 
+	// Worktrees that share node_modules (e.g. by a symlink) would otherwise share Vite's dependency cache
+	cacheDir: process.env.VITE_CACHE_DIR,
+
 	optimizeDeps: {
 		exclude: ['typestripped'], // Only present after compilation
 	},

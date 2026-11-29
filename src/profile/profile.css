@@ -1,23 +1,23 @@
 .item-name-icon-wrap {
-    display: inline-block;
-    flex-shrink: 0;
-    height: 1em;
-    margin-right: 0.3em;
-    overflow: hidden;
-    width: 1em;
+	display: inline-block;
+	flex-shrink: 0;
+	height: 1em;
+	margin-right: 0.3em;
+	overflow: hidden;
+	width: 1em;
 }
 
 .item-name-wrap {
-    align-items: center;
-    display: flex;
+	align-items: center;
+	display: flex;
 }
 
 .item-name-icon {
-    display: block;
-    filter: brightness(2.69);
-    height: 100%;
-    transform: scale(1.25);
-    width: 100%;
+	display: block;
+	filter: brightness(2.69);
+	height: 100%;
+	transform: scale(1.25);
+	width: 100%;
 }
 
 #equipment-stats td:not(:nth-child(2)),
@@ -30,36 +30,36 @@ table:has(> #equipment-stats) th:not(:nth-child(2)),
 table:has(> #enemy-stats) th:not(:nth-child(2)),
 table:has(> #equipment-aggregate-rows) th:not(:nth-child(2)),
 table:has(> #enemy-aggregate-rows) th:not(:nth-child(2)) {
-    text-align: right;
+	text-align: right;
 }
 
 table:has(> #ability-stats),
 table:has(> #race-stats) {
-    width: auto;
+	width: auto;
 }
 
 #ability-stats td:nth-child(4),
 table:has(> #ability-stats) th:nth-child(4),
 #race-stats td:nth-child(3),
 table:has(> #race-stats) th:nth-child(3) {
-    text-align: right;
+	text-align: right;
 }
 
 .internal-name {
-    color: inherit;
+	color: inherit;
 }
 
 .ability-slot {
-    cursor: help;
+	cursor: help;
 }
 
 .has-tooltip {
-    cursor: help;
-    text-decoration: underline dotted;
+	cursor: help;
+	text-decoration: underline dotted;
 }
 
 #stats-subnav {
-    margin-bottom: 1rem;
+	margin-bottom: 1rem;
 }
 
 #step1-container,
@@ -67,8 +67,8 @@ table:has(> #race-stats) th:nth-child(3) {
 #step3-auto-container,
 #step3-manual-container,
 #step4-container {
-    align-items: flex-start;
-    flex-wrap: wrap;
+	align-items: flex-start;
+	flex-wrap: wrap;
 }
 
 .step-status::before { content: "❌"; }
@@ -78,13 +78,13 @@ table:has(> #race-stats) th:nth-child(3) {
 #step3-auto-container,
 #step3-manual-container,
 #step4-container {
-    display: none;
+	display: none;
 }
 #step1-container.complete + #step2-container,
 #steps:not(.manual-flow) #step2-container.complete ~ #step3-auto-container,
 #steps.manual-flow #step2-container.complete ~ #step3-manual-container,
 #steps.manual-flow #step3-manual-container.complete ~ #step4-container {
-    display: flex;
+	display: flex;
 }
 /* Row filtering: data-filter is set on the <tbody>; each <tr> carries data-category.
    One rule per known value hides non-matching rows when a filter is active. */
@@ -218,68 +218,68 @@ table:has(> #race-stats) th:nth-child(3) {
    The wrappers of these tables are only scroll containers (table-responsive-lg) below the lg breakpoint,
    since a scroll container would stop the header from sticking to the page. */
 :root {
-    --profile-sticky-top: 0px;
+	--profile-sticky-top: 0px;
 }
 
 :root:has(#main-navbar.fixed-top) {
-    --profile-sticky-top: 56px;
+	--profile-sticky-top: 56px;
 }
 
 .sticky-header {
-    border-collapse: separate;
-    border-spacing: 0;
+	border-collapse: separate;
+	border-spacing: 0;
 }
 
 .sticky-header > thead > tr > th {
-    background-color: var(--bs-body-bg);
-    border-bottom: 2px solid var(--bs-border-color);
-    position: sticky;
-    top: var(--profile-sticky-top);
-    z-index: 2;
+	background-color: var(--bs-body-bg);
+	border-bottom: 2px solid var(--bs-border-color);
+	position: sticky;
+	top: var(--profile-sticky-top);
+	z-index: 2;
 }
 
 .mark-icon {
-    height: 1.25em;
-    margin-right: 0.25em;
-    vertical-align: text-bottom;
-    width: 1.25em;
+	height: 1.25em;
+	margin-right: 0.25em;
+	vertical-align: text-bottom;
+	width: 1.25em;
 }
 
 .dark-sector-icon {
-    height: 1.5em;
-    margin-right: 0.125em;
+	height: 1.5em;
+	margin-right: 0.125em;
 }
 
 .steel-path-icon {
-    height: 1.25em;
-    margin: 0 0.125em;
-    vertical-align: text-bottom;
+	height: 1.25em;
+	margin: 0 0.125em;
+	vertical-align: text-bottom;
 }
 
 .stats-filter-btn .filter-text {
-    line-height: 32px;
+	line-height: 32px;
 }
 
 .mission-filter-toggle {
-    min-width: 7.5rem;
+	min-width: 7.5rem;
 }
 
 /* The dropdowns are about as wide as the three buttons of a yes/no filter. The value is centred, and the caret stays
    at the right edge, with room kept for it on both sides so that a long value doesn't run into it. */
 .mission-filter-select {
-    justify-content: center;
-    min-width: 10rem;
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
-    position: relative;
-    text-align: center;
+	justify-content: center;
+	min-width: 10rem;
+	padding-left: 1.5rem;
+	padding-right: 1.5rem;
+	position: relative;
+	text-align: center;
 }
 
 .mission-filter-select::after {
-    margin: -0.15em 0 0;
-    position: absolute;
-    right: 0.75rem;
-    top: 50%;
+	margin: -0.15em 0 0;
+	position: absolute;
+	right: 0.75rem;
+	top: 50%;
 }
 
 /* Bootstrap's focus ring for a secondary button is a faint grey, under 3:1 on the dark theme */
@@ -289,45 +289,45 @@ table:has(> #race-stats) th:nth-child(3) {
 }
 
 .mission-filter-toggle::after {
-    border-bottom: 2px solid currentcolor;
-    border-right: 2px solid currentcolor;
-    content: "";
-    display: inline-block;
-    height: 0.45em;
-    margin-left: 0.6em;
-    transform: translateY(-0.15em) rotate(45deg);
-    transition: transform 0.15s;
-    width: 0.45em;
+	border-bottom: 2px solid currentcolor;
+	border-right: 2px solid currentcolor;
+	content: "";
+	display: inline-block;
+	height: 0.45em;
+	margin-left: 0.6em;
+	transform: translateY(-0.15em) rotate(45deg);
+	transition: transform 0.15s;
+	width: 0.45em;
 }
 
 .mission-filter-toggle[aria-expanded="true"]::after {
-    transform: translateY(0.1em) rotate(-135deg);
+	transform: translateY(0.1em) rotate(-135deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .mission-filter-toggle::after {
-        transition: none;
-    }
+	.mission-filter-toggle::after {
+		transition: none;
+	}
 }
 
 /* Filtering the missions down to a few rows would make the page shorter than the scroll position plus the window, and
    the browser would then scroll up, moving everything the user is looking at. Keeping the table at least as tall as the
    window prevents that, at the cost of some blank space below a short result. */
 .mission-table-wrapper {
-    min-height: 100dvh;
+	min-height: 100dvh;
 }
 
 .mission-filter-label {
-    min-width: 7rem;
+	min-width: 7rem;
 }
 
 .dropdown-search {
-    background: var(--bs-dropdown-bg);
-    position: sticky;
-    top: 0;
+	background: var(--bs-dropdown-bg);
+	position: sticky;
+	top: 0;
 }
 
 .mission-filter-menu {
-    max-height: 20rem;
-    overflow-y: auto;
+	max-height: 20rem;
+	overflow-y: auto;
 }

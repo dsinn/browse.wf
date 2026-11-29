@@ -6,7 +6,7 @@
  */
 
 import {SECONDS_PER_DAY, SECONDS_PER_HOUR} from '../helpers/time-helpers.js';
-import {createTooltip} from '../tooltip.js';
+import {createTooltip, disposeTooltips} from '../tooltip.js';
 
 const MISSION_STATS = ['MissionsCompleted', 'MissionsFailed', 'MissionsQuit', 'MissionsInterrupted', 'MissionsDumped'];
 const CIPHER_STATS = ['CiphersSolved', 'CiphersFailed'];
@@ -15,6 +15,21 @@ function addTooltipDecoration(elm: HTMLElement): void {
 	elm.style.cursor = 'help';
 	elm.style.textDecoration = 'underline dotted';
 	elm.dataset.bsToggle = 'tooltip';
+}
+
+/**
+ Removes the tooltips in a container, along with the decoration that marks them. Called before upstream fills in the
+ summary row, whose elements are kept across renders: otherwise a tooltip would be doubled up, or left from an earlier
+ profile on a stat that upstream doesn't call the functions below for (e.g. the average for a profile with no ciphers).
+ */
+export function clearStatTooltips(container: Element): void {
+	disposeTooltips(container);
+	for (const elm of container.querySelectorAll<HTMLElement>('[data-bs-toggle="tooltip"]')) {
+		delete elm.dataset.bsToggle;
+		delete elm.dataset.bsTitle;
+		elm.style.removeProperty('cursor');
+		elm.style.removeProperty('text-decoration');
+	}
 }
 
 /**
@@ -74,6 +89,7 @@ export function addCipherAvgTooltip(elm: HTMLElement, profile: any): void {
 	createTooltip(elm);
 }
 
+window.clearStatTooltips = clearStatTooltips;
 window.addTimeStatTooltip = addTimeStatTooltip;
 window.addStatPercentage = addStatPercentage;
 window.addCipherAvgTooltip = addCipherAvgTooltip;

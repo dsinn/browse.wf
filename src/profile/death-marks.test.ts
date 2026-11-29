@@ -151,6 +151,16 @@ describe('renderDeathMarks', () => {
 		expect(paragraph().querySelector<HTMLElement>('.has-tooltip')?.dataset.bsTitle).toBe('Marked by killing: The Raptor');
 	});
 
+	it('disposes the tooltips of the marks it replaces when rendered again, so that none is left showing', () => {
+		renderDeathMarks({Results: [{DeathMarks: [`${bosses}BossTheRaptor`]}]});
+		const oldMark = paragraph().querySelector<HTMLElement>('.has-tooltip')!;
+		expect(window.bootstrap.Tooltip.getInstance(oldMark)).toBeTruthy();
+
+		renderDeathMarks({Results: [{DeathMarks: [`${bosses}BossTheRaptor`]}]});
+
+		expect(window.bootstrap.Tooltip.getInstance(oldMark)).toBeUndefined();
+	});
+
 	it('hides the line when nothing is marking the player, and clears an earlier one', () => {
 		renderDeathMarks({Results: [{DeathSquadable: true}]});
 		renderDeathMarks({Results: [{Harvestable: false, DeathSquadable: false}]});

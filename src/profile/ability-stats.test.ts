@@ -218,4 +218,14 @@ describe('renderAbilityStats', () => {
 
 		expect(rows()).toHaveLength(4);
 	});
+
+	it('disposes the tooltips of the filter buttons it replaces when rendered again, so that none is left showing', async () => {
+		await renderAbilityStats(profile);
+		const oldButton = document.querySelector<HTMLElement>('#ability-filter-bar button')!;
+		expect(window.bootstrap.Tooltip.getInstance(oldButton)).toBeTruthy();
+
+		await renderAbilityStats(profile);
+
+		expect(window.bootstrap.Tooltip.getInstance(oldButton)).toBeUndefined();
+	});
 });

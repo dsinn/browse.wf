@@ -5,7 +5,7 @@
  Called via (window as any).renderStatsOverview() from the profile extras hook in profile.ts.
  */
 
-import {addTooltip} from '../tooltip.js';
+import {addTooltip, disposeTooltips} from '../tooltip.js';
 import {lastPathSegment} from '../helpers/path-helpers.js';
 import {describeDailyReset, isProfileFromToday} from './profile-freshness.js';
 import {createTable} from './small-table.js';
@@ -254,7 +254,12 @@ function buildCombatLines(stats: any): HTMLElement[] {
  when the profile isn't from today.
  */
 function renderDailyFocus(result: any): void {
-	document.querySelector('#stat-DailyFocus')?.remove();
+	const oldLine = document.querySelector('#stat-DailyFocus');
+	if (oldLine) {
+		disposeTooltips(oldLine);
+		oldLine.remove();
+	}
+
 	if (!isProfileFromToday() || typeof result.DailyFocus !== 'number') {
 		return;
 	}
@@ -316,12 +321,14 @@ export function renderStatsOverview(profile: any): void {
 	const stats = profile?.Stats ?? {};
 	const result = profile?.Results?.[0] ?? {};
 	renderDailyFocus(result);
+
 	const sections = [
 		createSection('Combat & Collection', buildCombatLines(stats)),
 		createSection('Eidolons', buildEidolonTable(stats.Enemies)),
 		createSection('Trials*', buildRaidTable(result)),
 		createSection('Event Scores & Minigames', buildEventLines(stats)),
 	];
+	disposeTooltips(container);
 	container.replaceChildren(...sections.filter(section => section !== undefined));
 }
 

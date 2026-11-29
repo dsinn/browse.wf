@@ -8,6 +8,7 @@
  */
 
 import {lastPathSegment} from '../helpers/path-helpers.js';
+import {disposeTooltips} from '../tooltip.js';
 import {createInternalName, enableInternalNameTooltips} from './internal-name.js';
 
 const RACE_PATTERN = /^(?<place>Venus|Deimos)Race(?<number>\d+)$/u;
@@ -55,6 +56,7 @@ export function renderRaceStats(profile: any): void {
 	}
 
 	enableInternalNameTooltips(tbody);
+	disposeTooltips(tbody);
 
 	const {vallisRaceNames} = (globalThis as any);
 	const races = Object.entries<any>(profile?.Stats?.Races ?? {})

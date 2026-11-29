@@ -321,6 +321,7 @@ interface Window {
 	addCipherAvgTooltip?: (elm: HTMLElement, profile: any) => void;
 	addStatPercentage?: (stat: string, value: number) => void;
 	addTimeStatTooltip?: (elm: HTMLElement, stat: string, value: number) => void;
+	clearStatTooltips?: (container: Element) => void;
 
 	// src/profile/syndicate-addons.ts
 	appendSyndicateProgressBar?: (...args: any[]) => void;

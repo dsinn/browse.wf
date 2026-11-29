@@ -325,6 +325,16 @@ describe('renderStatsOverview', () => {
 			expect(document.querySelectorAll('[id="stat-DailyFocus"]')).toHaveLength(1);
 		});
 
+		it('disposes the tooltip of the line it replaces when rendered again, so that none is left showing', () => {
+			renderStatsOverview(baseProfile());
+			const oldTooltip = focusLine()!.querySelector<HTMLElement>('[data-bs-toggle="tooltip"]')!;
+			expect(window.bootstrap.Tooltip.getInstance(oldTooltip)).toBeTruthy();
+
+			renderStatsOverview(baseProfile());
+
+			expect(window.bootstrap.Tooltip.getInstance(oldTooltip)).toBeUndefined();
+		});
+
 		it('explains in its tooltip that it resets daily, at a local time of day', () => {
 			renderStatsOverview(baseProfile());
 
@@ -354,6 +364,16 @@ describe('renderStatsOverview', () => {
 		renderStatsOverview(baseProfile());
 
 		expect(document.querySelectorAll('#stats-overview-extra h6')).toHaveLength(4);
+	});
+
+	it('disposes the tooltips of the content it replaces when rendered again, so that none is left showing', () => {
+		renderStatsOverview(baseProfile());
+		const oldValue = document.querySelector<HTMLElement>('#stats-overview-extra .has-tooltip')!;
+		expect(window.bootstrap.Tooltip.getInstance(oldValue)).toBeTruthy();
+
+		renderStatsOverview(baseProfile());
+
+		expect(window.bootstrap.Tooltip.getInstance(oldValue)).toBeUndefined();
 	});
 
 	it('does nothing when the container is missing', () => {

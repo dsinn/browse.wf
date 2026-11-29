@@ -11,7 +11,7 @@
  Called via (window as any).renderDeathMarks() from the profile extras hook in profile.ts.
  */
 
-import {addTooltip} from '../tooltip.js';
+import {addTooltip, disposeTooltips} from '../tooltip.js';
 import {lastPathSegment} from '../helpers/path-helpers.js';
 
 type DeathMark = {name: string; icon: string; tooltip?: string};
@@ -121,6 +121,7 @@ export function renderDeathMarks(profile: any): void {
 		parts.push(element);
 	}
 
+	disposeTooltips(span);
 	span.replaceChildren(...parts);
 }
 

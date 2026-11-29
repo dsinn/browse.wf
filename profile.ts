@@ -589,6 +589,7 @@ function renderProfile(): void
 		}
 	}*/
 
+	(window as any).clearStatTooltips?.(document.getElementById("stats-overview"));
 	for (const stat of ["TimePlayedSec", "Income", "MissionsCompleted", "MissionsFailed", "MissionsQuit", "MissionsInterrupted", "MissionsDumped", "CiphersSolved", "CiphersFailed", "CipherTime", "ReviveCount", "HealCount", "Deaths"/*, "MeleeKills"*/])
 	{
 		const value = (profile.Stats && profile.Stats[stat]) ? profile.Stats[stat] : 0;

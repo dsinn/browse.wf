@@ -11,6 +11,7 @@
 import {logger} from '../logger.js';
 import {fetchExport} from '../public-export-fetcher.js';
 import {lastPathSegment} from '../helpers/path-helpers.js';
+import {disposeTooltips} from '../tooltip.js';
 import {createInternalName, enableInternalNameTooltips} from './internal-name.js';
 import {EQUIPMENT_CATEGORIES, initStatsFilterBar, makeRenumber} from './stats-filters.js';
 
@@ -211,6 +212,8 @@ export async function renderAbilityStats(profile: any): Promise<void> {
 		return;
 	}
 
+	disposeTooltips(tbody);
+	disposeTooltips(filterBar);
 	tbody.replaceChildren();
 	filterBar.replaceChildren();
 	enableInternalNameTooltips(tbody);

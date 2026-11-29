@@ -5,7 +5,12 @@ import {
 	beforeEach,
 } from 'vitest';
 import {mockBootstrapTooltip} from '@test/helpers/dom-helpers';
-import {addTimeStatTooltip, addStatPercentage, addCipherAvgTooltip} from './stats-tooltips';
+import {
+	addTimeStatTooltip,
+	addStatPercentage,
+	addCipherAvgTooltip,
+	clearStatTooltips,
+} from './stats-tooltips';
 
 function makePluralize() {
 	return (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -139,5 +144,22 @@ describe('addCipherAvgTooltip', () => {
 		document.body.append(elm);
 		addCipherAvgTooltip(elm, {Stats: {CipherTime: 5, CiphersSolved: 2}});
 		expect((globalThis as any).bootstrap.Tooltip.getInstance(elm)).toBeTruthy();
+	});
+});
+
+describe('clearStatTooltips', () => {
+	beforeEach(() => {
+		mockBootstrapTooltip();
+	});
+
+	it('removes the tooltips in the container, so that none is left from an earlier profile', () => {
+		document.body.innerHTML = '<div id="summary"><span id="stat-CipherTimeAvg"></span></div>';
+		const cipherAverage = document.querySelector<HTMLElement>('#stat-CipherTimeAvg')!;
+		addCipherAvgTooltip(cipherAverage, {Stats: {CipherTime: 5, CiphersSolved: 2}});
+
+		clearStatTooltips(document.querySelector('#summary')!);
+
+		expect(window.bootstrap.Tooltip.getInstance(cipherAverage)).toBeUndefined();
+		expect(cipherAverage.dataset.bsTitle).toBeUndefined();
 	});
 });

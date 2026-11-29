@@ -61,8 +61,8 @@ function addAggregateMarkup(): void {
 	document.body.innerHTML = `
 		<div id="mission-aggregates" class="d-none">
 			<ul id="mission-aggregate-nav">
-				<li><a class="active" href="#" data-group="system">System</a></li>
-				<li><a href="#" data-group="faction">Faction</a></li>
+				<li><button type="button" class="active" data-group="system">System</button></li>
+				<li><button type="button" data-group="faction">Faction</button></li>
 			</ul>
 			<table>
 				<thead><tr><th id="mission-aggregate-group"></th></tr></thead>
@@ -139,6 +139,14 @@ describe('mission aggregates', () => {
 				.toEqual(['None', 'Grineer', 'Corpus']);
 			expect(document.querySelector('[data-group="faction"]')!.classList.contains('active')).toBe(true);
 			expect(document.querySelector('[data-group="system"]')!.classList.contains('active')).toBe(false);
+		});
+
+		it('marks the pill of the selected grouping as pressed, for screen readers', () => {
+			renderMissionAggregates();
+			document.querySelector<HTMLElement>('[data-group="faction"]')!.click();
+
+			expect(document.querySelector('[data-group="faction"]')!.getAttribute('aria-pressed')).toBe('true');
+			expect(document.querySelector('[data-group="system"]')!.getAttribute('aria-pressed')).toBe('false');
 		});
 
 		it('shows the invasion caveat for the faction grouping only', () => {

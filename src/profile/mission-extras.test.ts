@@ -124,7 +124,7 @@ describe('augmentMissionRow', () => {
 			Level: '6–11',
 			'Mastery Exp': '51',
 			Tileset: 'Grineer Galleon',
-			'Dark Sector': '—',
+			'Dark Sector': 'None',
 			Completions: '5',
 			'Steel Path': '✓',
 			'High Score': (1_773_000).toLocaleString(),

@@ -190,17 +190,22 @@ table:has(> #race-stats) th:nth-child(3) {
 }
 
 /* The ✔ of a yes/no filter is a vivid green, darker on the light theme and brighter on the dark one so that it stays
-   readable on both. It is moderately muted until picked or hovered over (the other icons are muted more, and a
-   pale green would turn grey), and picked it is boosted. The text form of the character is asked for since the
-   colour emoji form ignores the colour. */
+   readable on both, and picked it is boosted. The text form of the character is asked for since the colour emoji form
+   ignores the colour. */
 .stats-filter-btn .filter-yes {
 	color: #198754;
-	filter: grayscale(0.45);
+	filter: grayscale(0.8);
 	font-variant-emoji: text;
 }
 
 [data-bs-theme="dark"] .stats-filter-btn .filter-yes {
 	color: #3ddc7d;
+}
+
+/* The ❌ is a dark red that turns a darker grey when muted, so it is brightened to keep it at 3:1 against the dark
+   background. That is only just met with Apple's emoji font, and other fonts draw it in other reds. */
+.stats-filter-btn .filter-no {
+	filter: grayscale(0.8) brightness(2);
 }
 
 .stats-filter-btn.active .filter-yes,
@@ -275,6 +280,12 @@ table:has(> #race-stats) th:nth-child(3) {
     position: absolute;
     right: 0.75rem;
     top: 50%;
+}
+
+/* Bootstrap's focus ring for a secondary button is a faint grey, under 3:1 on the dark theme */
+.mission-filter-select:focus-visible {
+	outline: 2px solid var(--bs-body-color);
+	outline-offset: 2px;
 }
 
 .mission-filter-toggle::after {

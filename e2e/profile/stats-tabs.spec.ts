@@ -294,6 +294,20 @@ test.describe('Profile Stats sub-tabs and extra tabs', () => {
 			await expect(page.getByText(/^Showing \d+ of \d+ missions$/u)).not.toHaveText(`Showing ${total} of ${total} missions`);
 		});
 
+		test('keeps keyboard focus on a dropdown\'s button after an item is picked from its menu', async ({page}) => {
+			// Its name is its value, so it is found as the only button in the System group while the menu is closed
+			const toggle = page.getByRole('group', {name: 'System'}).getByRole('button');
+			await page.getByRole('button', {name: /^Filters/u}).click();
+			await toggle.focus();
+			await page.keyboard.press('Enter');
+			await page.keyboard.press('ArrowDown');
+			await page.keyboard.press('ArrowDown');
+			await page.keyboard.press('Enter');
+
+			await expect(toggle).not.toHaveText('All');
+			await expect(toggle).toBeFocused();
+		});
+
 		test('totals the completions by each grouping, adding up to the completions in the table', async ({page}) => {
 			const completions = await readMissionColumn(page, 'Completions');
 			const total = completions.reduce((sum, value) => sum + value, 0);
@@ -302,7 +316,7 @@ test.describe('Profile Stats sub-tabs and extra tabs', () => {
 			await page.click('a[data-tab="stats"]');
 			await page.click('a[data-subtab="missions"]');
 			for (const grouping of ['System', 'Faction', 'Mission Type', 'Tileset']) {
-				await page.locator('#mission-aggregate-nav a', {hasText: grouping}).click();
+				await page.locator('#mission-aggregate-nav').getByRole('button', {name: grouping, exact: true}).click();
 				await expect(page.locator('#mission-aggregate-group')).toHaveText(grouping);
 
 				const groupTotals = await page.locator('#mission-aggregate-rows tr td:nth-child(2)').allTextContents();

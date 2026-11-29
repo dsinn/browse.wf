@@ -160,13 +160,12 @@ function bindGroupNav(container: HTMLElement): void {
 
 	nav.dataset.bound = 'true';
 	nav.addEventListener('click', event => {
-		const link = (event.target as Element).closest<HTMLElement>('[data-group]');
-		const group = MISSION_GROUPS.find(candidate => candidate.key === link?.dataset.group);
+		const pill = (event.target as Element).closest<HTMLElement>('[data-group]');
+		const group = MISSION_GROUPS.find(candidate => candidate.key === pill?.dataset.group);
 		if (!group) {
 			return;
 		}
 
-		event.preventDefault();
 		container.dataset.selectedGroup = group.key;
 		renderMissionAggregates();
 	});
@@ -188,8 +187,10 @@ export function renderMissionAggregates(): void {
 	const selectedGroup = groupOf(container);
 	const missionRows = document.querySelectorAll<HTMLElement>('#missions tbody tr');
 	container.classList.toggle('d-none', missionRows.length === 0);
-	for (const link of container.querySelectorAll<HTMLElement>('[data-group]')) {
-		link.classList.toggle('active', link.dataset.group === selectedGroup.key);
+	for (const pill of container.querySelectorAll<HTMLElement>('[data-group]')) {
+		const isSelected = pill.dataset.group === selectedGroup.key;
+		pill.classList.toggle('active', isSelected);
+		pill.setAttribute('aria-pressed', String(isSelected));
 	}
 
 	heading.textContent = selectedGroup.label;

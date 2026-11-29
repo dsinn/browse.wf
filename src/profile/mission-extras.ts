@@ -16,11 +16,13 @@ import {lastPathSegment} from '../helpers/path-helpers.js';
 import {formatTileset, getTileset} from '../helpers/tileset-helpers.js';
 import {createTooltip} from '../tooltip.js';
 import {renderInternalName, enableInternalNameTooltips} from './internal-name.js';
-import {NO_VALUE_SORT, NO_VALUE_TEXT} from './no-value.js';
+import {NO_VALUE_SORT} from './no-value.js';
 import {EQUIPMENT_CATEGORIES} from './stats-filters.js';
 
 // Sorts text below every real one when ascending (the usual first click), like NO_VALUE_SORT does for numbers
 const NO_VALUE_TEXT_SORT = '￿';
+// What a screen reader reads for an empty-looking cell, in place of the dash the other tables show
+const HIDDEN_NO_VALUE_TEXT = 'None';
 
 const PVP_MISSION_TYPE = 'MT_PVP';
 // Systems that the location text left the system name out for, or the faction
@@ -89,7 +91,7 @@ function createSortCell(sortValue: number | string, content?: string | Node): HT
 	if (content === undefined) {
 		const placeholder = document.createElement('span');
 		placeholder.className = 'visually-hidden';
-		placeholder.textContent = NO_VALUE_TEXT;
+		placeholder.textContent = HIDDEN_NO_VALUE_TEXT;
 		cell.append(placeholder);
 	} else {
 		cell.append(content);

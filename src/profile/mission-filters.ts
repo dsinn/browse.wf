@@ -110,7 +110,7 @@ function listChoices(filter: MissionFilter, rows: HTMLElement[]): Choice[] {
 	if (filter.kind === 'yesNo') {
 		return [
 			{value: filter.yes!, emoji: CHECK_MARK, emojiClass: 'filter-yes'},
-			{value: filter.no!, emoji: '❌'},
+			{value: filter.no!, emoji: '❌', emojiClass: 'filter-no'},
 		];
 	}
 
@@ -245,6 +245,7 @@ function createSummary(isOpen: boolean): HTMLElement {
 	const count = document.createElement('span');
 	count.className = 'small text-body-secondary mx-3';
 	count.dataset.role = 'count';
+	count.setAttribute('role', 'status');
 
 	const clear = document.createElement('button');
 	clear.type = 'button';
@@ -311,6 +312,9 @@ function bindControls(bar: HTMLElement): void {
 			} else {
 				picked.set(filter!, value!);
 			}
+
+			// The picked item is hidden with its menu, which would leave keyboard focus nowhere
+			button.closest('.dropdown')?.querySelector<HTMLElement>('[data-toggle-for]')?.focus();
 		} else if (target.closest('[data-role="clear"]')) {
 			picked.clear();
 		} else {

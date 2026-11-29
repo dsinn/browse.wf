@@ -6,10 +6,10 @@
 <div id="mission-aggregates" class="mb-4 d-none">
 	<h6 class="text-body-secondary">Completions by</h6>
 	<ul id="mission-aggregate-nav" class="nav nav-pills mb-2">
-		<li class="nav-item"><a class="nav-link active" href="#" data-group="system">System</a></li>
-		<li class="nav-item"><a class="nav-link" href="#" data-group="faction">Faction</a></li>
-		<li class="nav-item"><a class="nav-link" href="#" data-group="missionType">Mission Type</a></li>
-		<li class="nav-item"><a class="nav-link" href="#" data-group="tileset">Tileset</a></li>
+		<li class="nav-item"><button type="button" class="nav-link active" aria-pressed="true" data-group="system">System</button></li>
+		<li class="nav-item"><button type="button" class="nav-link" aria-pressed="false" data-group="faction">Faction</button></li>
+		<li class="nav-item"><button type="button" class="nav-link" aria-pressed="false" data-group="missionType">Mission Type</button></li>
+		<li class="nav-item"><button type="button" class="nav-link" aria-pressed="false" data-group="tileset">Tileset</button></li>
 	</ul>
 	<div class="table-responsive-lg"><table class="table table-hover table-sm table-sort w-auto">
 		<thead>

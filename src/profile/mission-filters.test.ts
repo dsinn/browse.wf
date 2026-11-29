@@ -160,6 +160,12 @@ describe('renderMissionFilters', () => {
 		expect(document.querySelector('[data-filter="faction"][data-value="Grineer"]')!.classList.contains('active')).toBe(true);
 	});
 
+	it('announces the count to screen readers when a filter changes it', () => {
+		pick('faction', 'Grineer');
+
+		expect(document.querySelector('[role="status"]')!.textContent).toBe('Showing 2 of 4 missions');
+	});
+
 	it('picks one value of a filter at a time', () => {
 		pick('faction', 'Grineer');
 		pick('faction', 'Corpus');

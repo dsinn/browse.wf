@@ -284,13 +284,15 @@ test.describe('Profile Stats sub-tabs and extra tabs', () => {
 			const systems = items.slice(1);
 			const query = systems.at(-1)!.toLowerCase();
 			const expected = systems.find(system => system.toLowerCase().includes(query))!;
+			// Its name is its value, so it is found as the only button in the System group while the menu is closed
+			const toggle = page.getByRole('group', {name: 'System'}).getByRole('button');
 
 			await page.getByRole('button', {name: /^Filters/u}).click();
-			await page.locator('[data-toggle-for="system"]').click();
+			await toggle.click();
 			await page.getByRole('searchbox', {name: 'Search system'}).fill(query);
 			await page.keyboard.press('Enter');
 
-			await expect(page.locator('[data-toggle-for="system"]')).toHaveText(expected);
+			await expect(toggle).toHaveText(expected);
 			await expect(page.getByText(/^Showing \d+ of \d+ missions$/u)).not.toHaveText(`Showing ${total} of ${total} missions`);
 		});
 

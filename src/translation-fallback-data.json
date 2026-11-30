@@ -1,8 +1,12 @@
 {
 	"/Lotus/Language/Conquest/PersonalMod_AoeDebuff": "Low Yield",
 	"/Lotus/Language/Conquest/PersonalMod_AoeDebuff_Desc": "Blast radius of weapons with radial attacks is set to 3m.",
+	"/Lotus/Language/Conquest/PersonalMod_ChannelDrain": "Channeled Greed",
+	"/Lotus/Language/Conquest/PersonalMod_ChannelDrain_Desc": "While a channeled ability is active, maximum shields and overshields are reduced each second. 10s cooldown to fully recover.",
 	"/Lotus/Language/Conquest/PersonalMod_InfectedWounds": "Infected Wounds",
 	"/Lotus/Language/Conquest/PersonalMod_InfectedWounds_Desc": "Gain a Toxin Status Effect every time you take damage.",
+	"/Lotus/Language/Conquest/PersonalMod_NoPets": "No Pets Allowed",
+	"/Lotus/Language/Conquest/PersonalMod_NoPets_Desc": "Companions are disabled",
 	"/Lotus/Language/Conquest/PersonalMod_RangeDebuff": "Shortened Reach",
 	"/Lotus/Language/Conquest/PersonalMod_RangeDebuff_Desc": "Ability range reduced by 50%.",
 	"/Lotus/Language/G1Quests/TacAlertHalloweenTitle": "Hallowed Nightmares",

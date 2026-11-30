@@ -20,9 +20,12 @@ import {resolveCalendarSeasonDays, getSeasonLabel} from '../src/calendar-seasons
 import {resolveBonusRegion, resolveClanWeeklyRewards} from '../src/clan-weekly/data.js';
 import {resolveDescentChallenges} from '../src/descendia/data.js';
 import {ARCHIMEDEA_TYPES, resolveArchimedea, type ArchimedeaType} from '../src/archimedea/data.js';
-import osdict from '../test/__mocks__/dicts/en.json' with {type: 'json'};
+import rawOsdict from '../test/__mocks__/dicts/en.json' with {type: 'json'};
+import {withTranslationFallback} from '../src/translation-fallback.js';
 
 type AnyRecord = Record<string, any>;
+
+const osdict = withTranslationFallback(rawOsdict);
 
 const PROXY_BASE_URL =
 	process.env.WARFRAME_API_FRONT_PROXY_BASE_URL

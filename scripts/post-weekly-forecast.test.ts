@@ -154,6 +154,13 @@ describe('formatArchimedea', () => {
 		expect(result).toContain('UnknownVariant');
 	});
 
+	test('uses fallback translations for frame variables missing from the osdict', async () => {
+		const conquest = {...worldState.Conquests[0], Variables: ['ChannelDrain', 'NoPets']};
+		const result = await formatArchimedea({Conquests: [conquest]}, 'CT_LAB');
+		expect(result).toContain('> - **Channeled Greed**: While a channeled ability is active');
+		expect(result).toContain('> - **No Pets Allowed**: Companions are disabled');
+	});
+
 	test('includes Discord timestamp in heading when showTimestamp is true', async () => {
 		const result = await formatArchimedea(worldState, 'CT_LAB', undefined, true);
 		expect(result).toMatch(/^## Deep Archimedea <t:\d+:D>$/mu);

@@ -1,4 +1,5 @@
-node_modules/
+# No trailing slash so that worktrees can share >400 MiB of dependencies via symlink
+node_modules
 
 # Compiled TypeScript output
 typestripped/

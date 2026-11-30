@@ -62,9 +62,13 @@ A rewrite of the upstream calculator (`/rivencalc` now redirects to `/riven-calc
     - Used %, Fired, and Hit % columns for equipment
   - **Abilities**: Per-ability cast counts, sortable by column and filterable by category
   - **Missions**: Completions totalled by system, faction, mission type, or tileset, with each group's share of all completions and its Node Clears (nodes completed, and how many of those on the Steel Path, out of all nodes)
-  - **Races**: K-Drive race high scores.
+  - **Races**: K-Drive race high scores
   - **Quality of life improvements**: Sticky headers, increased precision for certain stats, tooltips with exact numbers, etc.
-- **Missions tab**: Sortable columns, each node's system, faction, mission type, level, mastery exp, tileset, and Dark Sector bonuses (with icons by size), and filters for faction, completion, Steel Path, Dark Sector, system, mission type, and tileset, with a search box in the long dropdowns
+- **Missions tab**:
+  - Sortable columns, each node's system, faction, mission type, level, mastery exp, tileset, and Dark Sector bonuses (with tiered icons by bonus amount)
+  - Filters for most columns, with a search box for each dropdown
+  - Sticky headers and sticky Node column
+  - Less important columns are hidden on narrower screens
 - **Syndicate progress bars**: Visual standing progress bars on each syndicate card
 
 #### Other pages

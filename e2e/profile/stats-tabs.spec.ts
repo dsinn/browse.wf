@@ -235,9 +235,29 @@ test.describe('Profile Stats sub-tabs and extra tabs', () => {
 	});
 
 	test.describe('Missions', () => {
+		// Level and Mastery Exp are only shown from the xxl breakpoint (1400px) up
+		test.use({viewport: {width: 1400, height: 900}});
+
 		test.beforeEach(async ({page}) => {
 			await page.click('a[data-tab="missions"]');
 			await expect(page.locator('#missions table')).toHaveClass(/table-processed/u);
+		});
+
+		test('keeps the header and the Node column in view while the table is scrolled on a narrow screen', async ({page}) => {
+			await page.setViewportSize({width: 390, height: 800});
+			const wrapper = page.locator('.mission-table-wrapper');
+			const scrolledTo = await wrapper.evaluate(element => {
+				element.scrollTo({left: 80, top: 500, behavior: 'instant'});
+				return {left: element.scrollLeft, top: element.scrollTop};
+			});
+			expect(scrolledTo).toEqual({left: 80, top: 500});
+
+			const wrapperBox = (await wrapper.boundingBox())!;
+			const headerBox = (await page.getByRole('columnheader', {name: 'Node'}).boundingBox())!;
+			const cellBox = (await page.locator('#missions tbody tr').nth(15).locator('td').first().boundingBox())!;
+			expect(headerBox.y).toBeCloseTo(wrapperBox.y, 0);
+			expect(headerBox.x).toBeCloseTo(wrapperBox.x, 0);
+			expect(cellBox.x).toBeCloseTo(wrapperBox.x, 0);
 		});
 
 		test('sorts by a column, with the largest values first for a number', async ({page}) => {

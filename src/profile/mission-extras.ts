@@ -1,12 +1,10 @@
 /**
  Extras for the Missions tab rows. Upstream renders each row as location | completions | steel path | note, and this
- turns that into node | system | faction | mission type | level | mastery exp | tileset | dark sector | completions |
- steel path | high score | note, so that every column can be sorted. It also shows teletype for tags without a known
- node (such as the old raid keys).
+ adds everything else, such that every column can be sorted.
+ It also shows teletype for tags without a known node (such as the old raid keys).
 
- Each row is tagged with data attributes (completions, steel path, and the system, faction, mission type, tileset and
- Dark Sector of its node) for mission-aggregates.ts to total and mission-filters.ts to filter by. The faction's key
- (such as FC_GRINEER) is there too, for its icon.
+ Each row is tagged with data attributes (completions, steel path, system, etc.)
+ for mission-aggregates.ts to total and mission-filters.ts to filter by.
 
  Called via (window as any).augmentMissionRow() for each row rendered by profile.ts.
  */
@@ -61,6 +59,10 @@ const WEAPON_BONUS: Record<string, {label: string; icon: string}> = {
 	Shotguns: {label: 'Shotgun', icon: '/Lotus/Interface/Icons/StoreIcons/Weapons/PrimaryWeapons/Weapons/Strun.png'},
 };
 const DARK_SECTOR_ICON_CLASS = 'dark-sector-icon';
+// The abbreviation that stands in for a header too wide for a narrow screen, with the full header as its tooltip
+const SHORT_HEADER_CLASS = 'mission-short-header';
+// Lets profile.css cap the width of the note, which is long but on few rows
+const NOTE_CELL_CLASS = 'mission-note';
 
 let highScoreCache: {source: unknown; scores: Map<string, number>} | undefined;
 
@@ -106,8 +108,21 @@ const createTextCell = (text: string | undefined): HTMLTableCellElement =>
 const createNumberCell = (value: number, text?: string): HTMLTableCellElement =>
 	value > 0 ? createSortCell(value, text ?? value.toLocaleString()) : createSortCell(NO_VALUE_SORT);
 
-function alignCell(cell: HTMLTableCellElement, alignment: 'center' | 'end'): HTMLTableCellElement {
-	cell.classList.add(`text-${alignment}`);
+type CellLayout = {alignment?: 'center' | 'end'; hiddenBelow?: 'md' | 'lg' | 'xl' | 'xxl'};
+
+/**
+ Aligns a cell's text and hides the cell below a breakpoint, the way the classes of its column's header in
+ components/profile-missions.php do.
+ */
+function layoutCell(cell: HTMLTableCellElement, {alignment, hiddenBelow}: CellLayout): HTMLTableCellElement {
+	if (alignment) {
+		cell.classList.add(`text-${alignment}`);
+	}
+
+	if (hiddenBelow) {
+		cell.classList.add('d-none', `d-${hiddenBelow}-table-cell`);
+	}
+
 	return cell;
 }
 
@@ -180,17 +195,17 @@ function createDarkSectorCell(node: IRegion): HTMLTableCellElement {
 }
 
 /**
- Makes the Dark Sector icons in the table show their tooltip, including ones re-created when the table is sorted
- (table-sort-js rebuilds rows from HTML, which would drop tooltips made on the icons themselves). Safe to call
- repeatedly for the same table.
+ Makes the Dark Sector icons in the table, and the abbreviated header (SHORT_HEADER_CLASS), show their tooltip,
+ including the icons re-created when the table is sorted (table-sort-js rebuilds rows from HTML, which would drop
+ tooltips made on the icons themselves). Safe to call repeatedly for the same table.
  */
-function enableDarkSectorTooltips(table: Element | undefined): void {
-	if (!(table instanceof HTMLElement) || table.dataset.darkSectorTooltips) {
+function enableMissionTooltips(table: Element | undefined): void {
+	if (!(table instanceof HTMLElement) || table.dataset.missionTooltips) {
 		return;
 	}
 
-	table.dataset.darkSectorTooltips = 'true';
-	createTooltip(table, {selector: `.${DARK_SECTOR_ICON_CLASS}`});
+	table.dataset.missionTooltips = 'true';
+	createTooltip(table, {selector: `.${DARK_SECTOR_ICON_CLASS}, .${SHORT_HEADER_CLASS}`});
 }
 
 type NodeDetails = {system?: string; faction?: string; factionKey?: string; missionType?: string; tileset?: string};
@@ -212,23 +227,23 @@ function describeNode(node: IRegion): NodeDetails {
 }
 
 /**
- The cells of a node's columns that follow its name: system, faction, etc.
+ The cells of a node's columns that come after the profile's: system, faction, etc.
  They are empty without a node.
  */
 function createNodeCells(node: IRegion | undefined, details: NodeDetails): HTMLTableCellElement[] {
+	const system = node && details.system
+		? createSortCell(node.systemIndex, details.system)
+		: createSortCell(Number.MAX_SAFE_INTEGER);
+	const level = node ? createNumberCell(node.maxEnemyLevel, getLevelText(node)) : createNumberCell(0);
+	const darkSector = node ? createDarkSectorCell(node) : createSortCell(NO_VALUE_SORT);
 	return [
-		alignCell(
-			node && details.system
-				? createSortCell(node.systemIndex, details.system)
-				: createSortCell(Number.MAX_SAFE_INTEGER),
-			'center',
-		),
-		alignCell(createTextCell(details.faction), 'center'),
-		alignCell(createTextCell(details.missionType), 'center'),
-		alignCell(node ? createNumberCell(node.maxEnemyLevel, getLevelText(node)) : createNumberCell(0), 'center'),
-		alignCell(createNumberCell(node?.masteryExp ?? 0), 'end'),
-		createTextCell(details.tileset),
-		alignCell(node ? createDarkSectorCell(node) : createSortCell(NO_VALUE_SORT), 'center'),
+		layoutCell(system, {alignment: 'center', hiddenBelow: 'md'}),
+		layoutCell(createTextCell(details.faction), {alignment: 'center', hiddenBelow: 'lg'}),
+		layoutCell(createTextCell(details.missionType), {alignment: 'center', hiddenBelow: 'md'}),
+		layoutCell(level, {alignment: 'center', hiddenBelow: 'xxl'}),
+		layoutCell(createNumberCell(node?.masteryExp ?? 0), {alignment: 'end', hiddenBelow: 'xxl'}),
+		layoutCell(createTextCell(details.tileset), {hiddenBelow: 'xl'}),
+		layoutCell(darkSector, {alignment: 'center', hiddenBelow: 'xl'}),
 	];
 }
 
@@ -271,33 +286,33 @@ function tagRow(
 }
 
 /**
- Splits the upstream-rendered location cell of a mission row into the node columns, inserts a high score cell before
- its last (note) cell, and makes tags without a known node show in teletype.
+ Adds extra information after the upstream cells of a mission row,
+ and makes tags without a known node show in teletype.
  */
 export function augmentMissionRow(
 	tr: HTMLTableRowElement,
 	mission: {Tag: string; Completes?: number; Tier?: number},
 ): void {
-	const [nameCell, completionsCell, steelPathCell] = tr.cells;
-	alignCell(completionsCell, 'end');
-	alignCell(steelPathCell, 'center');
+	const [nameCell, completionsCell, steelPathCell, noteCell] = tr.cells;
+	layoutCell(completionsCell, {alignment: 'end'});
+	layoutCell(steelPathCell, {alignment: 'center'});
+	noteCell.classList.add(NOTE_CELL_CLASS);
 
 	const highScore = getHighScores().get(mission.Tag);
 	const highScoreCell = highScore === undefined
 		? createSortCell(NO_VALUE_SORT)
 		: createSortCell(highScore, highScore.toLocaleString());
-	tr.cells[tr.cells.length - 1].before(alignCell(highScoreCell, 'end'));
 
 	const regions: Record<string, IRegion> = window.ExportRegions ?? {};
 	const node = Object.hasOwn(regions, mission.Tag) ? regions[mission.Tag] : undefined;
 	const details = node ? describeNode(node) : {};
-	nameCell.after(...createNodeCells(node, details));
+	tr.append(layoutCell(highScoreCell, {alignment: 'end'}), ...createNodeCells(node, details));
 	tagRow(tr, mission, details, node);
 	if (node) {
 		const nodeName = translate(node.name);
 		nameCell.replaceChildren(nodeName);
 		nameCell.dataset.sort = nodeName;
-		enableDarkSectorTooltips(document.querySelector('#missions') ?? undefined);
+		enableMissionTooltips(document.querySelector('#missions') ?? undefined);
 		return;
 	}
 

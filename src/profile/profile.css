@@ -313,8 +313,55 @@ table:has(> #race-stats) th:nth-child(3) {
 /* Filtering the missions down to a few rows would make the page shorter than the scroll position plus the window, and
    the browser would then scroll up, moving everything the user is looking at. Keeping the table at least as tall as the
    window prevents that, at the cost of some blank space below a short result. */
-.mission-table-wrapper {
-	min-height: 100dvh;
+@media (min-width: 992px) {
+	.mission-table-wrapper {
+		min-height: 100dvh;
+	}
+}
+
+/* A node's name is short, but a tag without a known node is one long word. The note is long too, and on few rows. */
+.mission-table-wrapper :is(th, td):first-child {
+	max-width: 9rem;
+	overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+	.mission-table-wrapper :is(th, td):first-child {
+		max-width: 12rem;
+	}
+}
+
+.mission-note {
+	max-width: 12rem;
+}
+
+/* Below the lg breakpoint, the table is wider than the window, so the wrapper scrolls it sideways. That makes the
+   wrapper the scroll container that the sticky header sticks to, so it is as tall as the window (which also stops a
+   filter from making the page shorter) for the header to stick to its top. The Node column sticks to its left side, so
+   that a node's name stays beside what is scrolled to. */
+@media (max-width: 991px) {
+	/* Relative, so that the visually hidden text in the cells (which is absolutely positioned) is scrolled with the table
+	   and doesn't make the page wider */
+	.mission-table-wrapper {
+		height: calc(100dvh - var(--profile-sticky-top));
+		overflow: auto;
+		position: relative;
+	}
+
+	.mission-table-wrapper .sticky-header > thead > tr > th {
+		top: 0;
+	}
+
+	.mission-table-wrapper :is(th, td):first-child {
+		background-color: var(--bs-body-bg);
+		border-right: 1px solid var(--bs-border-color);
+		left: 0;
+		position: sticky;
+	}
+
+	.mission-table-wrapper th:first-child {
+		z-index: 3;
+	}
 }
 
 .mission-filter-label {

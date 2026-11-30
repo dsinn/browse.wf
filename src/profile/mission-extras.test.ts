@@ -22,10 +22,11 @@ function makeRow(name: string): HTMLTableRowElement {
 
 const texts = (row: HTMLTableRowElement): string[] => [...row.cells].map(cell => cell.textContent);
 
-// Search for column headers of the Missions table, so that we don't hardcode their order in the tests
+// Search for column headers of the Missions table, so that we don't hardcode their order in the tests. A header that
+// shows an abbreviation on narrow screens has its full name as its aria-label.
 const HEADERS = readFileSync(join(import.meta.dirname, '../../components/profile-missions.php'), 'utf8')
-	.matchAll(/<th[^>]*>(?<text>[^<]*)<\/th>/gu)
-	.map(match => match.groups!.text)
+	.matchAll(/<th(?<attributes>(?:\s[^>]*)?)>(?<content>.*?)<\/th>/gsu)
+	.map(match => /aria-label="(?<label>[^"]*)"/u.exec(match.groups!.attributes)?.groups!.label ?? match.groups!.content)
 	.toArray();
 
 function cellOf(row: HTMLTableRowElement, header: string): HTMLTableCellElement {

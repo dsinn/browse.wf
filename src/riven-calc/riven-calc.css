@@ -4,10 +4,16 @@
 [data-riven-card] > .card-header {
 	padding: 0.375rem 0.75rem;
 	font-size: 1rem;
+	/* As tall as a heading with a "Reset all" button, so that the headings of cards side by side line up without one */
+	min-height: 2.75rem;
+}
+
+[data-riven-card] {
+	--riven-card-padding-x: 0.75rem;
 }
 
 [data-riven-card] > .card-body {
-	padding: 0.5rem 0.75rem;
+	padding: 0.5rem var(--riven-card-padding-x);
 }
 
 /* The - and + buttons are bigger targets than the browser's own spinner, which is hidden (the arrow keys still step) */
@@ -32,6 +38,11 @@
 	min-height: 730px; /* Chosen by measuring the Archguns container (smallest list) */
 }
 
+/* The line between groups, of traits and of recipes alike */
+[data-riven-card] {
+	--riven-divider: 1px solid var(--bs-border-color-translucent);
+}
+
 [data-riven-card] .form-text {
 	margin-top: 0;
 	margin-bottom: 0.25rem;
@@ -40,7 +51,20 @@
 .riven-group + .riven-group {
 	margin-top: 0.25rem;
 	padding-top: 0.25rem;
-	border-top: 1px solid var(--bs-border-color-translucent);
+	border-top: var(--riven-divider);
+}
+
+/*
+ * The recipes have no lines between rows, only the one between groups (and under the headings), with the same
+ * space around it as between groups of traits. Each group is a tbody.
+ */
+.riven-recipes tbody > tr:first-child > * {
+	border-top: var(--riven-divider);
+	padding-top: 0.5rem;
+}
+
+.riven-recipes tbody:not(:last-of-type) > tr:last-child > * {
+	padding-bottom: 0.5rem;
 }
 
 /*
@@ -58,7 +82,9 @@
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0 var(--riven-gap);
-	padding: 0.0625rem 0;
+	/* Reaches the edges of the card, so that its highlight does, with the same room around its content */
+	margin-inline: calc(-1 * var(--riven-card-padding-x));
+	padding: 0.0625rem var(--riven-card-padding-x);
 	min-height: 1.875rem;
 	line-height: 1.25;
 }
@@ -144,6 +170,22 @@
 	--bs-btn-active-color: #fff;
 	--bs-btn-active-bg: var(--bs-primary);
 	--bs-btn-active-border-color: var(--bs-primary);
+}
+
+/*
+ * What the pointer is on, and what it is made from or makes (see "Highlight on hover"). It shows from Bootstrap's lg
+ * breakpoint, where the spliced traits and the recipes sit side by side (see riven-calc.php), which is what it is for;
+ * the switch is hidden below it.
+ */
+@media (min-width: 992px) {
+	.riven-stat.riven-highlight {
+		background-color: var(--bs-primary-bg-subtle);
+	}
+
+	/* Bootstrap paints a table cell's background through this variable */
+	td.riven-highlight {
+		--bs-table-bg-state: var(--bs-primary-bg-subtle);
+	}
 }
 
 /* Reserves its space so that the row does not change shape when a grade appears */

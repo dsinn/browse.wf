@@ -82,6 +82,12 @@
 					<div class="card-body" data-riven-section="curses" aria-busy="true">Loading...</div>
 				</div>
 			</div>
+			<div class="col-12 d-none d-lg-block">
+				<div class="form-check form-switch mb-0">
+					<input class="form-check-input" type="checkbox" role="switch" id="highlight-on-hover" checked />
+					<label class="form-check-label" for="highlight-on-hover">Highlight spliced traits and recipes on hover</label>
+				</div>
+			</div>
 			<div class="col-lg-6">
 				<div class="card h-100" data-riven-card="spliced">
 					<div class="card-header d-flex align-items-center justify-content-between gap-2">
@@ -91,6 +97,24 @@
 					<div class="card-body">
 						<div data-riven-section="spliced"></div>
 						<p id="spliced-traits-note" class="form-text mt-3 mb-0"><span aria-hidden="true">*</span> A Riven can hold one spliced trait, which is always positive. Per the Warframe Wiki, a spliced trait keeps the higher roll of the two traits it was made from, so higher grades are more likely. <em>Think of it as making an ability check with advantage.</em></p>
+					</div>
+				</div>
+			</div>
+			<div class="col-lg-6">
+				<div class="card h-100" data-riven-card="recipes">
+					<div class="card-header d-flex align-items-center justify-content-between gap-2">
+						<h5 class="mb-0">Splicer recipes</h5>
+					</div>
+					<div class="card-body">
+						<table class="table table-sm table-borderless riven-recipes small align-middle mb-0" data-riven-section="recipes">
+							<thead>
+								<tr>
+									<th scope="col">Trait 1</th>
+									<th scope="col">Trait 2</th>
+									<th scope="col">Spliced trait</th>
+								</tr>
+							</thead>
+						</table>
 					</div>
 				</div>
 			</div>

@@ -51,8 +51,9 @@ test.describe('Riven calculator (/riven-calc)', () => {
 		await expect(page.locator('.navbar a.nav-link', {hasText: 'Riven Calculator'})).toHaveAttribute('href', /\/riven-calc/u);
 	});
 
-	test('picking a weapon switches to its Riven type and its traits', async ({page}) => {
+	test('picking a weapon switches to its Riven type, its traits and its splicer recipes', async ({page}) => {
 		await expect(statRow(page, 'spliced', 'SplicedWeakpointDamage')).toBeVisible();
+		await expect(page.getByRole('cell', {name: 'Weak Point Damage', exact: true})).toBeVisible();
 
 		await page.locator('#weapon-name').fill('Skana');
 		await page.locator('#weapon-name').blur();
@@ -60,6 +61,22 @@ test.describe('Riven calculator (/riven-calc)', () => {
 		await expect(page.locator('#riven-class')).toHaveValue(MELEE);
 		await expect(statRow(page, 'spliced', 'SplicedSlamDamage')).toBeVisible();
 		await expect(statRow(page, 'spliced', 'SplicedWeakpointDamage')).toHaveCount(0);
+		await expect(page.getByRole('cell', {name: 'Slam Damage', exact: true})).toBeVisible();
+		await expect(page.getByRole('cell', {name: 'Weak Point Damage', exact: true})).toHaveCount(0);
+	});
+
+	test('highlights what a spliced trait is made from while it is hovered, unless the switch is off', async ({page}) => {
+		const ammoEfficiency = statRow(page, 'spliced', 'SplicedAmmoEfficiency');
+		const recipeCell = page.getByRole('cell', {name: 'Weapon Recoil', exact: true});
+
+		await ammoEfficiency.hover();
+		await expect(recipeCell).toHaveClass(/riven-highlight/u);
+
+		await page.getByRole('switch', {name: 'Highlight spliced traits and recipes on hover'}).uncheck();
+		await expect(recipeCell).not.toHaveClass(/riven-highlight/u);
+
+		await ammoEfficiency.hover();
+		await expect(ammoEfficiency).not.toHaveClass(/riven-highlight/u);
 	});
 
 	test('grades the value on a Riven', async ({page}) => {

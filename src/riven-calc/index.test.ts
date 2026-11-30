@@ -6,6 +6,7 @@
  end-to-end behaviour in a real browser is covered by e2e/riven-calc.spec.ts.
  */
 import {
+	afterEach,
 	beforeAll,
 	beforeEach,
 	describe,
@@ -414,6 +415,105 @@ describe('initRivenCalc', () => {
 		expect(row('spliced', 'SplicedWeakpointDamage')).toBeUndefined();
 		expect(row('spliced', 'SplicedSlamDamage')).toBeDefined();
 		expect(row('buffs', 'WeaponMeleeDamageMod')).toBeDefined();
+	});
+
+	describe('splicer recipes', () => {
+		// The cells of each row; the row after the first of a spliced trait's recipes has no cell for it
+		function recipeRows(): string[][] {
+			return [...document.querySelectorAll('[data-riven-section="recipes"] tbody tr')]
+				.map(tr => [...tr.querySelectorAll('td')].map(cell => cell.textContent.trim()));
+		}
+
+		test('lists the traits that make each spliced trait of the Riven type', () => {
+			initRivenCalc(data);
+			expect(recipeRows()).toContainEqual(['Damage', 'Zoom', 'Weak Point Damage']);
+			expect(recipeRows()).toContainEqual(['Heat', 'Cold', 'Blast']);
+			expect(recipeRows().flat()).not.toContain('Slam Damage');
+		});
+
+		test('replaces the recipes each time the Riven type changes, rather than adding to them', () => {
+			initRivenCalc(data);
+			choose('#riven-class', 'LotusArchgunRandomModRare');
+			choose('#riven-class', 'PlayerMeleeWeaponRandomModRare');
+			expect(recipeRows()).toHaveLength(14);
+			expect(recipeRows().flat()).not.toContain('Ammo Efficiency');
+		});
+
+		test('shows a spliced trait with two recipes in a cell that spans them', () => {
+			initRivenCalc(data);
+			const cell = [...document.querySelectorAll<HTMLTableCellElement>('[data-riven-section="recipes"] td')]
+				.find(candidate => candidate.textContent.trim() === 'Ammo Efficiency')!;
+			expect(cell.rowSpan).toBe(2);
+			expect(recipeRows()).toContainEqual(['Weapon Recoil', 'Ammo Maximum']);
+		});
+
+		describe('highlight on hover', () => {
+			function hover(element: Element): void {
+				element.dispatchEvent(new MouseEvent('mouseover', {bubbles: true}));
+			}
+
+			function highlightedCells(): string[] {
+				return [...document.querySelectorAll('td.riven-highlight')].map(cell => cell.textContent.trim());
+			}
+
+			function recipeRowWith(text: string): HTMLTableRowElement {
+				return [...document.querySelectorAll<HTMLTableRowElement>('[data-riven-section="recipes"] tbody tr')]
+					.find(tr => tr.textContent.includes(text))!;
+			}
+
+			test('hovering a spliced trait highlights all the cells of its recipes', () => {
+				initRivenCalc(data);
+				hover(row('spliced', 'SplicedAmmoEfficiency')!);
+				expect(highlightedCells()).toEqual(['Magazine Capacity', 'Reload Speed', 'Ammo Efficiency', 'Weapon Recoil', 'Ammo Maximum']);
+			});
+
+			test('hovering a recipe highlights its cells, the spliced trait\'s cell and the spliced trait', () => {
+				initRivenCalc(data);
+				hover(recipeRowWith('Weapon Recoil').cells[0]);
+				expect(highlightedCells()).toEqual(['Ammo Efficiency', 'Weapon Recoil', 'Ammo Maximum']);
+				expect(row('spliced', 'SplicedAmmoEfficiency')!.classList).toContain('riven-highlight');
+				expect(row('spliced', 'SplicedGasDamage')!.classList).not.toContain('riven-highlight');
+			});
+
+			test('hovering the spliced trait\'s cell highlights all its recipes', () => {
+				initRivenCalc(data);
+				hover(recipeRowWith('Magazine Capacity').cells[2]);
+				expect(highlightedCells()).toEqual(['Magazine Capacity', 'Reload Speed', 'Ammo Efficiency', 'Weapon Recoil', 'Ammo Maximum']);
+			});
+
+			test('stops when the pointer leaves, or moves off the traits and recipes', () => {
+				initRivenCalc(data);
+				const recipes = document.querySelector('[data-riven-section="recipes"]')!;
+
+				hover(recipeRowWith('Weapon Recoil').cells[0]);
+				recipes.dispatchEvent(new MouseEvent('mouseleave'));
+				expect(document.querySelector('.riven-highlight')).toBeNull();
+
+				hover(recipeRowWith('Weapon Recoil').cells[0]);
+				hover(recipes.querySelector('th')!);
+				expect(document.querySelector('.riven-highlight')).toBeNull();
+			});
+
+			test('does nothing when switched off, and clears what is highlighted when it is', () => {
+				initRivenCalc(data);
+				const toggle = document.querySelector<HTMLInputElement>('#highlight-on-hover')!;
+
+				hover(row('spliced', 'SplicedAmmoEfficiency')!);
+				toggle.checked = false;
+				toggle.dispatchEvent(new Event('change', {bubbles: true}));
+				expect(document.querySelector('.riven-highlight')).toBeNull();
+
+				hover(row('spliced', 'SplicedAmmoEfficiency')!);
+				expect(document.querySelector('.riven-highlight')).toBeNull();
+			});
+		});
+
+		test('follows the Riven type, and so the picked weapon', () => {
+			initRivenCalc(data);
+			choose('#weapon-name', 'Skana');
+			expect(recipeRows()).toContainEqual(['Melee Damage', 'Attack Speed', 'Slam Damage']);
+			expect(recipeRows().flat()).not.toContain('Weak Point Damage');
+		});
 	});
 
 	test('shotguns can roll Zoom', () => {

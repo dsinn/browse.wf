@@ -16,6 +16,7 @@ import {
 	type TraitKind,
 } from './formula.js';
 import {groupStats} from './groups.js';
+import {getSpliceRecipes, type RecipeGroup} from './recipes.js';
 import {
 	createDefaultState,
 	parseHash,
@@ -262,6 +263,39 @@ function createStatRow({
 	return row;
 }
 
+/**
+ The rows of the table of what the spliced traits are made from: one row per recipe, and
+ one tbody per group the spliced traits are listed in. A spliced trait with more than one recipe has its name in a cell
+ that spans them.
+ */
+function createRecipeBodies(groups: readonly RecipeGroup[], data: CalcData): HTMLTableSectionElement[] {
+	const nameOf = (stat: StatDef): DocumentFragment => buildStatLabel(data.dict[stat.labelKey] ?? `|val| ${stat.tag}`, data.exportTextIcons);
+
+	return groups.map(group => {
+		const body = document.createElement('tbody');
+		body.dataset.rivenGroup = group.id;
+		for (const trait of group.traits) {
+			const rows = trait.ingredients.map(ingredients => {
+				const row = body.insertRow();
+				row.dataset.splicedTag = trait.spliced.tag;
+				for (const ingredient of ingredients) {
+					row.insertCell().append(nameOf(ingredient));
+				}
+
+				return row;
+			});
+
+			// The spliced trait's cell is in the first row, and spans the rows of all its recipes
+			const cell = rows[0].insertCell();
+			cell.rowSpan = rows.length;
+			cell.dataset.recipeResult = '';
+			cell.append(nameOf(trait.spliced));
+		}
+
+		return body;
+	});
+}
+
 function getElement<T extends HTMLElement>(root: ParentNode, selector: string): T {
 	const element = root.querySelector<T>(selector);
 	if (!element) {
@@ -288,8 +322,11 @@ export function initRivenCalc(data: CalcData, root: ParentNode = document): Rive
 	const cursesInput = getElement<HTMLInputElement>(root, '#negative-traits');
 	const buffsBody = getElement(root, '[data-riven-section="buffs"]');
 	const splicedBody = getElement(root, '[data-riven-section="spliced"]');
+	const recipesTable = getElement<HTMLTableElement>(root, '[data-riven-section="recipes"]');
 	const cursesBody = getElement(root, '[data-riven-section="curses"]');
 	const splicedCard = getElement(root, '[data-riven-card="spliced"]');
+	const recipesCard = getElement(root, '[data-riven-card="recipes"]');
+	const highlightToggle = getElement<HTMLInputElement>(root, '#highlight-on-hover');
 	const cursesCard = getElement(root, '[data-riven-card="curses"]');
 
 	let weapons: WeaponOption[] = [];
@@ -350,12 +387,18 @@ export function initRivenCalc(data: CalcData, root: ParentNode = document): Rive
 
 		buffsBody.replaceChildren(...buildGroups('buff', false));
 		splicedBody.replaceChildren(...splicedGroups);
+		for (const oldBody of recipesTable.querySelectorAll('tbody')) {
+			oldBody.remove();
+		}
+
+		recipesTable.append(...createRecipeBodies(getSpliceRecipes(state.rivenClassKey, data.exportUpgrades), data));
 		cursesBody.replaceChildren(...(state.layout.curses > 0 ? buildGroups('curse', false) : []));
 
 		buffsBody.removeAttribute('aria-busy');
 		cursesBody.removeAttribute('aria-busy');
 
 		splicedCard.classList.toggle('d-none', splicedGroups.length === 0);
+		recipesCard.classList.toggle('d-none', splicedGroups.length === 0);
 		cursesCard.classList.toggle('d-none', state.layout.curses === 0);
 		syncResetAll();
 	};
@@ -365,6 +408,38 @@ export function initRivenCalc(data: CalcData, root: ParentNode = document): Rive
 	const syncResetAll = (): void => {
 		for (const button of resetAllButtons) {
 			button.disabled = !button.closest('[data-riven-card]')!.querySelector('.riven-grade-reset:not(:disabled)');
+		}
+	};
+
+	const clearHighlight = (): void => {
+		for (const element of root.querySelectorAll('.riven-highlight')) {
+			element.classList.remove('riven-highlight');
+		}
+	};
+
+	// Hovering a spliced trait highlights its recipe(s) and vice versa
+	const highlight = (target: Element): void => {
+		clearHighlight();
+		if (!highlightToggle.checked) {
+			return;
+		}
+
+		const recipeRow = recipesTable.contains(target) ? target.closest<HTMLTableRowElement>('tr[data-spliced-tag]') : null;
+		const statRow = splicedBody.contains(target) ? target.closest<HTMLElement>('[data-stat-tag]') : null;
+		const tag = recipeRow?.dataset.splicedTag ?? statRow?.dataset.statTag;
+		if (!tag) {
+			return;
+		}
+
+		const recipeRows = [...recipesTable.querySelectorAll<HTMLTableRowElement>('tr[data-spliced-tag]')]
+			.filter(row => row.dataset.splicedTag === tag);
+		const hoveringRecipe = recipeRow && !target.closest('[data-recipe-result]');
+		const cells = hoveringRecipe
+			? [...recipeRow.cells, ...recipeRows[0].querySelectorAll('[data-recipe-result]')]
+			: recipeRows.flatMap(row => [...row.cells]);
+		const slider = [...splicedBody.querySelectorAll<HTMLElement>('[data-stat-tag]')].find(row => row.dataset.statTag === tag);
+		for (const element of [...cells, slider]) {
+			element?.classList.add('riven-highlight');
 		}
 	};
 
@@ -400,6 +475,17 @@ export function initRivenCalc(data: CalcData, root: ParentNode = document): Rive
 		card.addEventListener('input', syncResetAll);
 		card.addEventListener('click', syncResetAll);
 	}
+
+	for (const container of [splicedBody, recipesTable]) {
+		container.addEventListener('mouseover', event => {
+			if (event.target instanceof Element) {
+				highlight(event.target);
+			}
+		});
+		container.addEventListener('mouseleave', clearHighlight);
+	}
+
+	highlightToggle.addEventListener('change', clearHighlight);
 
 	const pickWeapon = (): void => {
 		const weapon = weapons.find(candidate => candidate.label === weaponInput.value);

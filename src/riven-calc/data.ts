@@ -44,7 +44,7 @@ export const DEFAULT_RIVEN_CLASS = RIFLE;
 const ALL_CLASSES = RIVEN_CLASSES.map(rivenClass => rivenClass.key);
 const RANGED = [ARCHGUN, KITGUN, PISTOL, RIFLE, SHOTGUN];
 const RANGED_WITH_HOLSTER = [KITGUN, PISTOL, RIFLE, SHOTGUN];
-const MELEE_CLASSES = [MELEE, ZAW];
+export const MELEE_CLASSES = [MELEE, ZAW];
 
 /**
 A stat that the page adds to the ones in the export.

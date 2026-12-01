@@ -1,0 +1,380 @@
+.item-name-icon-wrap {
+	display: inline-block;
+	flex-shrink: 0;
+	height: 1em;
+	margin-right: 0.3em;
+	overflow: hidden;
+	width: 1em;
+}
+
+.item-name-wrap {
+	align-items: center;
+	display: flex;
+}
+
+.item-name-icon {
+	display: block;
+	filter: brightness(2.69);
+	height: 100%;
+	transform: scale(1.25);
+	width: 100%;
+}
+
+#equipment-stats td:not(:nth-child(2)),
+#enemy-stats td:not(:nth-child(2)),
+#equipment-aggregate-rows td:not(:nth-child(2)),
+#equipment-aggregate-total td:not(:nth-child(2)),
+#enemy-aggregate-rows td:not(:nth-child(2)),
+#enemy-aggregate-total td:not(:nth-child(2)),
+table:has(> #equipment-stats) th:not(:nth-child(2)),
+table:has(> #enemy-stats) th:not(:nth-child(2)),
+table:has(> #equipment-aggregate-rows) th:not(:nth-child(2)),
+table:has(> #enemy-aggregate-rows) th:not(:nth-child(2)) {
+	text-align: right;
+}
+
+table:has(> #ability-stats),
+table:has(> #race-stats) {
+	width: auto;
+}
+
+#ability-stats td:nth-child(4),
+table:has(> #ability-stats) th:nth-child(4),
+#race-stats td:nth-child(3),
+table:has(> #race-stats) th:nth-child(3) {
+	text-align: right;
+}
+
+.internal-name {
+	color: inherit;
+}
+
+.ability-slot {
+	cursor: help;
+}
+
+.has-tooltip {
+	cursor: help;
+	text-decoration: underline dotted;
+}
+
+#stats-subnav {
+	margin-bottom: 1rem;
+}
+
+#step1-container,
+#step2-container,
+#step3-auto-container,
+#step3-manual-container,
+#step4-container {
+	align-items: flex-start;
+	flex-wrap: wrap;
+}
+
+.step-status::before { content: "❌"; }
+.list-group-item.complete .step-status::before { content: "✅"; }
+
+#step2-container,
+#step3-auto-container,
+#step3-manual-container,
+#step4-container {
+	display: none;
+}
+#step1-container.complete + #step2-container,
+#steps:not(.manual-flow) #step2-container.complete ~ #step3-auto-container,
+#steps.manual-flow #step2-container.complete ~ #step3-manual-container,
+#steps.manual-flow #step3-manual-container.complete ~ #step4-container {
+	display: flex;
+}
+/* Row filtering: data-filter is set on the <tbody>; each <tr> carries data-category.
+   One rule per known value hides non-matching rows when a filter is active. */
+
+#equipment-stats[data-filter="Suits"]           tr:not([data-category="Suits"]),
+#equipment-stats[data-filter="LongGuns"]        tr:not([data-category="LongGuns"]),
+#equipment-stats[data-filter="Pistols"]         tr:not([data-category="Pistols"]),
+#equipment-stats[data-filter="Melee"]           tr:not([data-category="Melee"]),
+#equipment-stats[data-filter="SpaceSuits"]      tr:not([data-category="SpaceSuits"]),
+#equipment-stats[data-filter="MechSuits"]       tr:not([data-category="MechSuits"]),
+#equipment-stats[data-filter="Sentinels"]       tr:not([data-category="Sentinels"]),
+#equipment-stats[data-filter="KubrowPets"]      tr:not([data-category="KubrowPets"]),
+#equipment-stats[data-filter="MoaPets"]         tr:not([data-category="MoaPets"]),
+#equipment-stats[data-filter="SpaceGuns"]       tr:not([data-category="SpaceGuns"]),
+#equipment-stats[data-filter="SpaceMelee"]      tr:not([data-category="SpaceMelee"]),
+#equipment-stats[data-filter="SentinelWeapons"] tr:not([data-category="SentinelWeapons"]),
+#equipment-stats[data-filter="DrifterMelee"]    tr:not([data-category="DrifterMelee"]),
+#equipment-stats[data-filter="OperatorAmps"]    tr:not([data-category="OperatorAmps"]),
+#equipment-stats[data-filter="SpecialItems"]    tr:not([data-category="SpecialItems"]),
+#equipment-stats[data-filter="Unnamed"]         tr:not([data-category="Unnamed"]),
+#enemy-stats[data-filter="Grineer"]  tr:not([data-category="Grineer"]),
+#enemy-stats[data-filter="Corpus"]   tr:not([data-category="Corpus"]),
+#enemy-stats[data-filter="Infested"] tr:not([data-category="Infested"]),
+#enemy-stats[data-filter="Orokin"]   tr:not([data-category="Orokin"]),
+#enemy-stats[data-filter="Sentient"] tr:not([data-category="Sentient"]),
+#enemy-stats[data-filter="Narmer"]   tr:not([data-category="Narmer"]),
+#enemy-stats[data-filter="Murmur"]   tr:not([data-category="Murmur"]),
+#enemy-stats[data-filter="Scaldra"]  tr:not([data-category="Scaldra"]),
+#enemy-stats[data-filter="Techrot"]  tr:not([data-category="Techrot"]),
+#enemy-stats[data-filter="Duviri"]   tr:not([data-category="Duviri"]),
+#enemy-stats[data-filter="Stalker"]  tr:not([data-category="Stalker"]),
+#enemy-stats[data-filter="Unnamed"]  tr:not([data-category="Unnamed"]),
+#equipment-stats:not([data-filter], [data-show-unnamed]) tr[data-category="Unnamed"],
+#enemy-stats:not([data-filter], [data-show-unnamed])     tr[data-category="Unnamed"],
+#ability-stats[data-filter="Warframe"]  tr:not([data-category="Warframe"]),
+#ability-stats[data-filter="Archwing"]  tr:not([data-category="Archwing"]),
+#ability-stats[data-filter="Necramech"] tr:not([data-category="Necramech"]),
+#ability-stats[data-filter="Operator"]  tr:not([data-category="Operator"]),
+#ability-stats[data-filter="Helminth"]  tr:not([data-category="Helminth"]),
+#ability-stats[data-filter="Drifter"]   tr:not([data-category="Drifter"]),
+#ability-stats[data-filter="Railjack"]  tr:not([data-category="Railjack"]),
+#ability-stats[data-filter="Other"]     tr:not([data-category="Other"]) {
+	display: none;
+}
+
+.stats-filter-bar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin-bottom: 8px;
+}
+
+.stats-filter-btn {
+	align-items: center;
+	background: none;
+	border: 1px solid transparent;
+	border-bottom: 2px solid transparent;
+	border-radius: 4px;
+	color: inherit;
+	cursor: pointer;
+	display: flex;
+	font-size: 0.85em;
+	gap: 5px;
+	padding: 3px 8px;
+	transition: border-color 0.15s;
+	white-space: nowrap;
+}
+
+.stats-filter-btn:hover {
+	border-color: var(--bs-border-color);
+	border-bottom-color: var(--bs-border-color);
+}
+
+.stats-filter-btn.active {
+	border-color: var(--bs-border-color);
+	border-bottom-color: var(--bs-primary);
+}
+
+.stats-filter-btn img {
+	width: 32px;
+	height: 32px;
+	object-fit: contain;
+}
+
+.stats-filter-btn .filter-emoji {
+	color: var(--bs-primary);
+	font-size: 32px;
+	line-height: 32px;
+	text-align: center;
+	width: 32px;
+}
+
+.stats-filter-btn img,
+.stats-filter-btn .filter-emoji {
+	filter: grayscale(0.69);
+}
+
+.stats-filter-btn.active img,
+.stats-filter-btn.active .filter-emoji,
+.stats-filter-btn:hover img,
+.stats-filter-btn:hover .filter-emoji {
+	filter: saturate(1.69);
+}
+
+/* The ✔ of a yes/no filter is a vivid green, darker on the light theme and brighter on the dark one so that it stays
+   readable on both, and picked it is boosted. The text form of the character is asked for since the colour emoji form
+   ignores the colour. */
+.stats-filter-btn .filter-yes {
+	color: #198754;
+	filter: grayscale(0.8);
+	font-variant-emoji: text;
+}
+
+[data-bs-theme="dark"] .stats-filter-btn .filter-yes {
+	color: #3ddc7d;
+}
+
+/* The ❌ is a dark red that turns a darker grey when muted, so it is brightened to keep it at 3:1 against the dark
+   background. That is only just met with Apple's emoji font, and other fonts draw it in other reds. */
+.stats-filter-btn .filter-no {
+	filter: grayscale(0.8) brightness(2);
+}
+
+.stats-filter-btn.active .filter-yes,
+.stats-filter-btn:hover .filter-yes {
+	filter: saturate(2);
+}
+
+/* Sticky headers for the big tables. They stick below the navbar, which is fixed to the top by default; sticky-offset.ts
+   sets --profile-sticky-top to the navbar's real height, and the values here are what it starts from.
+   The wrappers of these tables are only scroll containers (table-responsive-lg) below the lg breakpoint,
+   since a scroll container would stop the header from sticking to the page. */
+:root {
+	--profile-sticky-top: 0px;
+}
+
+:root:has(#main-navbar.fixed-top) {
+	--profile-sticky-top: 56px;
+}
+
+.sticky-header {
+	border-collapse: separate;
+	border-spacing: 0;
+}
+
+.sticky-header > thead > tr > th {
+	background-color: var(--bs-body-bg);
+	border-bottom: 2px solid var(--bs-border-color);
+	position: sticky;
+	top: var(--profile-sticky-top);
+	z-index: 2;
+}
+
+.mark-icon {
+	height: 1.25em;
+	margin-right: 0.25em;
+	vertical-align: text-bottom;
+	width: 1.25em;
+}
+
+.dark-sector-icon {
+	height: 1.5em;
+	margin-right: 0.125em;
+}
+
+.steel-path-icon {
+	height: 1.25em;
+	margin: 0 0.125em;
+	vertical-align: text-bottom;
+}
+
+.stats-filter-btn .filter-text {
+	line-height: 32px;
+}
+
+.mission-filter-toggle {
+	min-width: 7.5rem;
+}
+
+/* The dropdowns are about as wide as the three buttons of a yes/no filter. The value is centred, and the caret stays
+   at the right edge, with room kept for it on both sides so that a long value doesn't run into it. */
+.mission-filter-select {
+	justify-content: center;
+	min-width: 10rem;
+	padding-left: 1.5rem;
+	padding-right: 1.5rem;
+	position: relative;
+	text-align: center;
+}
+
+.mission-filter-select::after {
+	margin: -0.15em 0 0;
+	position: absolute;
+	right: 0.75rem;
+	top: 50%;
+}
+
+/* Bootstrap's focus ring for a secondary button is a faint grey, under 3:1 on the dark theme */
+.mission-filter-select:focus-visible {
+	outline: 2px solid var(--bs-body-color);
+	outline-offset: 2px;
+}
+
+.mission-filter-toggle::after {
+	border-bottom: 2px solid currentcolor;
+	border-right: 2px solid currentcolor;
+	content: "";
+	display: inline-block;
+	height: 0.45em;
+	margin-left: 0.6em;
+	transform: translateY(-0.15em) rotate(45deg);
+	transition: transform 0.15s;
+	width: 0.45em;
+}
+
+.mission-filter-toggle[aria-expanded="true"]::after {
+	transform: translateY(0.1em) rotate(-135deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.mission-filter-toggle::after {
+		transition: none;
+	}
+}
+
+/* Filtering the missions down to a few rows would make the page shorter than the scroll position plus the window, and
+   the browser would then scroll up, moving everything the user is looking at. Keeping the table at least as tall as the
+   window prevents that, at the cost of some blank space below a short result. */
+@media (min-width: 992px) {
+	.mission-table-wrapper {
+		min-height: 100dvh;
+	}
+}
+
+/* A node's name is short, but a tag without a known node is one long word. The note is long too, and on few rows. */
+.mission-table-wrapper :is(th, td):first-child {
+	max-width: 9rem;
+	overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+	.mission-table-wrapper :is(th, td):first-child {
+		max-width: 12rem;
+	}
+}
+
+.mission-note {
+	max-width: 12rem;
+}
+
+/* Below the lg breakpoint, the table is wider than the window, so the wrapper scrolls it sideways. That makes the
+   wrapper the scroll container that the sticky header sticks to, so it is as tall as the window (which also stops a
+   filter from making the page shorter) for the header to stick to its top. The Node column sticks to its left side, so
+   that a node's name stays beside what is scrolled to. */
+@media (max-width: 991px) {
+	/* Relative, so that the visually hidden text in the cells (which is absolutely positioned) is scrolled with the table
+	   and doesn't make the page wider */
+	.mission-table-wrapper {
+		height: calc(100dvh - var(--profile-sticky-top));
+		overflow: auto;
+		position: relative;
+	}
+
+	.mission-table-wrapper .sticky-header > thead > tr > th {
+		top: 0;
+	}
+
+	.mission-table-wrapper :is(th, td):first-child {
+		background-color: var(--bs-body-bg);
+		border-right: 1px solid var(--bs-border-color);
+		left: 0;
+		position: sticky;
+	}
+
+	.mission-table-wrapper th:first-child {
+		z-index: 3;
+	}
+}
+
+.mission-filter-label {
+	min-width: 7rem;
+}
+
+.dropdown-search {
+	background: var(--bs-dropdown-bg);
+	position: sticky;
+	top: 0;
+}
+
+.mission-filter-menu {
+	max-height: 20rem;
+	overflow-y: auto;
+}

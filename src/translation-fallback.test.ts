@@ -1,5 +1,5 @@
 import {describe, test, expect} from 'vitest';
-import fallback from './translation-fallback-data.json';
+import fallback from './translation-fallback-data.json' with {type: 'json'};
 import {getItemDataFallback, withTranslationFallback} from './translation-fallback';
 
 const MOONFLESH_KEY = '/Lotus/Types/Gameplay/Events/RoadToTauEvent/RoadToTauEventResource';

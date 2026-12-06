@@ -6,7 +6,7 @@
  `dict[key]` lookups still miss these entries. Add the same one-line hook there if one is needed.
  Upstream entries always take precedence over the fallback.
  */
-import fallback from './translation-fallback-data.json';
+import fallback from './translation-fallback-data.json' with {type: 'json'};
 
 /**
  Stand-in item data (just a name) for an item we have a fallback name for.

@@ -52,21 +52,21 @@ test.describe('Riven calculator (/riven-calc)', () => {
 	});
 
 	test('picking a weapon switches to its Riven type, its traits and its splicer recipes', async ({page}) => {
-		await expect(statRow(page, 'spliced', 'SplicedWeakpointDamage')).toBeVisible();
+		await expect(statRow(page, 'spliced', 'WeaponWeakpointDamage')).toBeVisible();
 		await expect(page.getByRole('cell', {name: 'Weak Point Damage', exact: true})).toBeVisible();
 
 		await page.locator('#weapon-name').fill('Skana');
 		await page.locator('#weapon-name').blur();
 
 		await expect(page.locator('#riven-class')).toHaveValue(MELEE);
-		await expect(statRow(page, 'spliced', 'SplicedSlamDamage')).toBeVisible();
-		await expect(statRow(page, 'spliced', 'SplicedWeakpointDamage')).toHaveCount(0);
-		await expect(page.getByRole('cell', {name: 'Slam Damage', exact: true})).toBeVisible();
+		await expect(statRow(page, 'spliced', 'WeaponMeleeSlamDamageMod')).toBeVisible();
+		await expect(statRow(page, 'spliced', 'WeaponWeakpointDamage')).toHaveCount(0);
+		await expect(page.getByRole('cell', {name: 'Slam Attack Damage', exact: true})).toBeVisible();
 		await expect(page.getByRole('cell', {name: 'Weak Point Damage', exact: true})).toHaveCount(0);
 	});
 
 	test('highlights what a spliced trait is made from while it is hovered, unless the switch is off', async ({page}) => {
-		const ammoEfficiency = statRow(page, 'spliced', 'SplicedAmmoEfficiency');
+		const ammoEfficiency = statRow(page, 'spliced', 'WeaponAmmoEfficiency');
 		const recipeCell = page.getByRole('cell', {name: 'Weapon Recoil', exact: true});
 
 		await ammoEfficiency.hover();
@@ -131,7 +131,7 @@ test.describe('Riven calculator (/riven-calc)', () => {
 	const CARDS = [
 		{title: 'Base buffs', section: 'buffs', tag: 'WeaponDamageAmountMod'},
 		{title: 'Curses', section: 'curses', tag: 'WeaponCritChanceMod'},
-		{title: 'Spliced traits', section: 'spliced', tag: 'SplicedWeakpointDamage'},
+		{title: 'Spliced traits', section: 'spliced', tag: 'WeaponWeakpointDamage'},
 	] as const;
 
 	async function gradeAtBest(page: Page, section: 'buffs' | 'spliced' | 'curses', tag: string): Promise<void> {
@@ -204,7 +204,7 @@ test.describe('Riven calculator (/riven-calc) as it opens', () => {
 		await expect(damage.locator('.riven-stat-label')).toHaveText('Damage');
 		await expect(damage.locator('.riven-grade-bounds span')).toHaveText(['167.1', '204.2']);
 		await expect(statRow(page, 'curses', 'WeaponCritChanceMod').locator('.riven-grade-bounds span')).toHaveText(['-148.5', '-121.5']);
-		await expect(statRow(page, 'spliced', 'SplicedWeakpointDamage').locator('.riven-stat-label')).toHaveText('Weak Point Damage');
+		await expect(statRow(page, 'spliced', 'WeaponWeakpointDamage').locator('.riven-stat-label')).toHaveText('Weak Point Damage');
 		expect(errors).toEqual([]);
 	});
 

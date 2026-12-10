@@ -188,6 +188,6 @@ describe('canWeaponRollStat', () => {
 
 	test('traits unrelated to damage types are always rollable', () => {
 		expect(canWeaponRollStat(weaponData('Lex'), 'WeaponCritChanceMod', true)).toBe(true);
-		expect(canWeaponRollStat(weaponData('Lex'), 'SplicedWeakpointDamage', true)).toBe(true);
+		expect(canWeaponRollStat(weaponData('Lex'), 'WeaponWeakpointDamage', true)).toBe(true);
 	});
 });

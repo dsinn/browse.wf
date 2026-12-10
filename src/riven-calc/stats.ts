@@ -1,4 +1,3 @@
-import {EXTRA_STATS} from './data.js';
 import {type DisplayKind, type StatMaths} from './formula.js';
 
 export type StatDef = StatMaths & {
@@ -24,10 +23,18 @@ const MULTIPLIER_TAGS = new Set([
 	'WeaponFactionDamageCorpus',
 	'WeaponFactionDamageGrineer',
 	'WeaponFactionDamageInfested',
+	'WeaponFactionDamageOrokin',
+	'WeaponFactionDamageScaldra',
+	'WeaponFactionDamageTechrot',
 	'WeaponMeleeFactionDamageCorpus',
 	'WeaponMeleeFactionDamageGrineer',
 	'WeaponMeleeFactionDamageInfested',
 ]);
+
+/**
+Stats that the game shows with the sign reversed: a negative base value is the improvement.
+*/
+const REVERSED_TAGS = new Set(['WeaponAmmoEfficiency']);
 
 /**
 Stats whose in-game number is a plain quantity (seconds, metres, combo count) rather than a percentage.
@@ -60,27 +67,12 @@ export function getRivenStats(rivenClassKey: string, exportUpgrades: Record<stri
 			baseValue: upgradeValue.value,
 			labelKey: upgradeValue.locTag,
 			displayKind: getDisplayKind(entry.tag),
-			reverseDisplay: upgradeValue.reverseValueSymbol === true,
+			reverseDisplay: upgradeValue.reverseValueSymbol === true || REVERSED_TAGS.has(entry.tag),
 			canBeBuff: entry.canBeBuff,
 			canBeCurse: entry.canBeCurse,
-			spliced: false,
+			spliced: entry.isAdvancedTrait === true,
 		};
 	});
-
-	for (const extra of EXTRA_STATS) {
-		if (extra.classes.includes(rivenClassKey) && stats.every(stat => stat.tag !== extra.tag)) {
-			stats.push({
-				tag: extra.tag,
-				baseValue: extra.baseValue,
-				labelKey: extra.labelKey,
-				displayKind: extra.displayKind,
-				reverseDisplay: extra.reverseDisplay,
-				canBeBuff: extra.canBeBuff,
-				canBeCurse: extra.canBeCurse,
-				spliced: extra.spliced,
-			});
-		}
-	}
 
 	return stats;
 }

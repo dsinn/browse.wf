@@ -374,7 +374,7 @@ describe('initRivenCalc', () => {
 			const splicedGroups = (): string[] => [...document.querySelectorAll<HTMLElement>('[data-riven-section="spliced"] .riven-group')].map(group => group.dataset.rivenGroup!);
 
 			expect(splicedGroups()).toEqual(['offence', 'elemental', 'faction', 'ammo']);
-			expect(splicedTags()).toContain('SplicedGasDamage');
+			expect(splicedTags()).toContain('WeaponGasDamageMod');
 
 			choose('#riven-class', 'PlayerMeleeWeaponRandomModRare');
 			expect(splicedGroups()).toEqual(['offence', 'melee', 'elemental', 'faction']);
@@ -389,31 +389,31 @@ describe('initRivenCalc', () => {
 		expect(document.querySelectorAll('[data-riven-section="spliced"] .riven-stat'))
 			.toHaveLength(stats.filter(stat => stat.spliced).length);
 		expect(document.querySelectorAll('[data-riven-section="curses"] .riven-stat:not(.riven-stat-unavailable)'))
-			.toHaveLength(stats.filter(stat => stat.canBeCurse).length);
+			.toHaveLength(stats.filter(stat => stat.canBeCurse && !stat.spliced).length);
 	});
 
-	test('names the spliced traits through the translation fallback', () => {
+	test('names the spliced traits', () => {
 		initRivenCalc(data);
-		expect(labelOf('spliced', 'SplicedWeakpointDamage')).toBe('Weak Point Damage');
-		expect(labelOf('spliced', 'SplicedAmmoEfficiency')).toBe('Ammo Efficiency');
+		expect(labelOf('spliced', 'WeaponWeakpointDamage')).toBe('Weak Point Damage');
+		expect(labelOf('spliced', 'WeaponAmmoEfficiency')).toBe('Ammo Efficiency');
 	});
 
 	test('shows spliced Ammo Efficiency as a positive range, though its base value is negative', () => {
 		choose('#positive-traits', '3');
 		initRivenCalc(data);
 		choose('#negative-traits', '0');
-		expect(labelOf('spliced', 'SplicedAmmoEfficiency')).toBe('Ammo Efficiency');
+		expect(labelOf('spliced', 'WeaponAmmoEfficiency')).toBe('Ammo Efficiency');
 	});
 
 	test('changing the Riven type changes which traits are listed', () => {
 		initRivenCalc(data);
-		expect(row('spliced', 'SplicedWeakpointDamage')).toBeDefined();
-		expect(row('spliced', 'SplicedSlamDamage')).toBeUndefined();
+		expect(row('spliced', 'WeaponWeakpointDamage')).toBeDefined();
+		expect(row('spliced', 'WeaponMeleeSlamDamageMod')).toBeUndefined();
 
 		choose('#riven-class', 'PlayerMeleeWeaponRandomModRare');
 
-		expect(row('spliced', 'SplicedWeakpointDamage')).toBeUndefined();
-		expect(row('spliced', 'SplicedSlamDamage')).toBeDefined();
+		expect(row('spliced', 'WeaponWeakpointDamage')).toBeUndefined();
+		expect(row('spliced', 'WeaponMeleeSlamDamageMod')).toBeDefined();
 		expect(row('buffs', 'WeaponMeleeDamageMod')).toBeDefined();
 	});
 
@@ -463,7 +463,7 @@ describe('initRivenCalc', () => {
 
 			test('hovering a spliced trait highlights all the cells of its recipes', () => {
 				initRivenCalc(data);
-				hover(row('spliced', 'SplicedAmmoEfficiency')!);
+				hover(row('spliced', 'WeaponAmmoEfficiency')!);
 				expect(highlightedCells()).toEqual(['Magazine Capacity', 'Reload Speed', 'Ammo Efficiency', 'Weapon Recoil', 'Ammo Maximum']);
 			});
 
@@ -471,8 +471,8 @@ describe('initRivenCalc', () => {
 				initRivenCalc(data);
 				hover(recipeRowWith('Weapon Recoil').cells[0]);
 				expect(highlightedCells()).toEqual(['Ammo Efficiency', 'Weapon Recoil', 'Ammo Maximum']);
-				expect(row('spliced', 'SplicedAmmoEfficiency')!.classList).toContain('riven-highlight');
-				expect(row('spliced', 'SplicedGasDamage')!.classList).not.toContain('riven-highlight');
+				expect(row('spliced', 'WeaponAmmoEfficiency')!.classList).toContain('riven-highlight');
+				expect(row('spliced', 'WeaponGasDamageMod')!.classList).not.toContain('riven-highlight');
 			});
 
 			test('hovering the spliced trait\'s cell highlights all its recipes', () => {
@@ -498,12 +498,12 @@ describe('initRivenCalc', () => {
 				initRivenCalc(data);
 				const toggle = document.querySelector<HTMLInputElement>('#highlight-on-hover')!;
 
-				hover(row('spliced', 'SplicedAmmoEfficiency')!);
+				hover(row('spliced', 'WeaponAmmoEfficiency')!);
 				toggle.checked = false;
 				toggle.dispatchEvent(new Event('change', {bubbles: true}));
 				expect(document.querySelector('.riven-highlight')).toBeNull();
 
-				hover(row('spliced', 'SplicedAmmoEfficiency')!);
+				hover(row('spliced', 'WeaponAmmoEfficiency')!);
 				expect(document.querySelector('.riven-highlight')).toBeNull();
 			});
 		});
@@ -511,7 +511,7 @@ describe('initRivenCalc', () => {
 		test('follows the Riven type, and so the picked weapon', () => {
 			initRivenCalc(data);
 			choose('#weapon-name', 'Skana');
-			expect(recipeRows()).toContainEqual(['Melee Damage', 'Attack Speed', 'Slam Damage']);
+			expect(recipeRows()).toContainEqual(['Melee Damage', 'Attack Speed', 'Slam Attack Damage']);
 			expect(recipeRows().flat()).not.toContain('Weak Point Damage');
 		});
 	});
@@ -603,7 +603,7 @@ describe('initRivenCalc', () => {
 		test('grades a spliced trait', () => {
 			initRivenCalc(data);
 			// Weak Point Damage at 3+1 ranges from 227.8% to 278.5%
-			expect(typeGrade('spliced', 'SplicedWeakpointDamage', '278.5')).toBe('1.10x = S');
+			expect(typeGrade('spliced', 'WeaponWeakpointDamage', '278.5')).toBe('1.10x = S');
 		});
 
 		test('clearing the box clears the grade', () => {
@@ -1056,7 +1056,7 @@ describe('initRivenCalc', () => {
 			const calculator = initRivenCalc(data);
 			calculator.setDict({});
 			expect(labelOf('buffs', 'WeaponCritChanceMod')).toBe('WeaponCritChanceMod');
-			expect(labelOf('spliced', 'SplicedWeakpointDamage')).toBe('SplicedWeakpointDamage');
+			expect(labelOf('spliced', 'WeaponWeakpointDamage')).toBe('WeaponWeakpointDamage');
 		});
 	});
 

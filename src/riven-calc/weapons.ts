@@ -56,7 +56,7 @@ export function buildWeaponOptions(
 	const options: WeaponOption[] = [];
 	for (const [uniqueName, weapon] of Object.entries(exportWeapons)) {
 		let rivenClassKey: string | undefined;
-		if ('primeOmegaAttenuation' in weapon) {
+		if (weapon.partType === 'LWPT_GUN_BARREL') {
 			// Kitgun chamber
 			rivenClassKey = KITGUN;
 		} else if (weapon.totalDamage === 0) {

@@ -22,8 +22,8 @@ function describeRecipes(rivenClassKey: string): string[] {
 describe('getSpliceRecipes', () => {
 	test('lists both ways to make a spliced trait that has two', () => {
 		expect(describeRecipes(RIFLE)).toEqual(expect.arrayContaining([
-			'SplicedAmmoEfficiency: WeaponClipMaxMod + WeaponReloadSpeedMod',
-			'SplicedAmmoEfficiency: WeaponRecoilReductionMod + WeaponAmmoMaxMod',
+			'WeaponAmmoEfficiency: WeaponClipMaxMod + WeaponReloadSpeedMod',
+			'WeaponAmmoEfficiency: WeaponRecoilReductionMod + WeaponAmmoMaxMod',
 		]));
 	});
 
@@ -33,30 +33,24 @@ describe('getSpliceRecipes', () => {
 	});
 
 	test('lists only the recipes for spliced traits the Riven type can roll', () => {
-		expect(describeRecipes(RIFLE).join(',')).not.toContain('SplicedSlamDamage');
-		expect(describeRecipes(MELEE).join(',')).not.toContain('SplicedWeakpointDamage');
-		expect(describeRecipes(ARCHGUN).join(',')).not.toContain('SplicedReloadWhileHolstered');
-		expect(describeRecipes(ARCHGUN)).toContain('SplicedAmmoEfficiency: WeaponClipMaxMod + WeaponReloadSpeedMod');
+		expect(describeRecipes(RIFLE).join(',')).not.toContain('WeaponMeleeSlamDamageMod');
+		expect(describeRecipes(MELEE).join(',')).not.toContain('WeaponWeakpointDamage');
+		expect(describeRecipes(ARCHGUN).join(',')).not.toContain('WeaponMagazineReloadHolstered');
+		expect(describeRecipes(ARCHGUN)).toContain('WeaponAmmoEfficiency: WeaponClipMaxMod + WeaponReloadSpeedMod');
 	});
 
 	test('uses the melee versions of Damage and Attack Speed for melee weapons', () => {
-		expect(describeRecipes(MELEE)).toContain('SplicedSlamDamage: WeaponMeleeDamageMod + WeaponFireRateMod');
-		expect(describeRecipes(ZAW)).toContain('SplicedStatusDamage: WeaponMeleeDamageMod + WeaponStunChanceMod');
-		expect(describeRecipes(SHOTGUN)).toContain('SplicedStatusDamage: WeaponDamageAmountMod + WeaponStunChanceMod');
-		expect(describeRecipes(MELEE)).toContain('SplicedOrokinDamage: WeaponMeleeFactionDamageCorpus + WeaponMeleeFactionDamageGrineer');
+		expect(describeRecipes(MELEE)).toContain('WeaponMeleeSlamDamageMod: WeaponMeleeDamageMod + WeaponFireRateMod');
+		expect(describeRecipes(ZAW)).toContain('WeaponStatusDamage: WeaponMeleeDamageMod + WeaponStunChanceMod');
+		expect(describeRecipes(SHOTGUN)).toContain('WeaponStatusDamage: WeaponDamageAmountMod + WeaponStunChanceMod');
+		expect(describeRecipes(MELEE)).toContain('WeaponFactionDamageOrokin: WeaponMeleeFactionDamageCorpus + WeaponMeleeFactionDamageGrineer');
 	});
 
 	test('names an ingredient as the Riven type does, so a melee weapon\'s Fire Rate is Attack Speed', () => {
 		const slam = getSpliceRecipes(MELEE, exportUpgrades)
 			.flatMap(group => group.traits)
-			.find(trait => trait.spliced.tag === 'SplicedSlamDamage')!;
+			.find(trait => trait.spliced.tag === 'WeaponMeleeSlamDamageMod')!;
 		expect(slam.ingredients[0][1].labelKey).toBe('/Lotus/Language/Upgrades/WeaponMeleeAttackSpeed');
-	});
-
-	test('lists a recipe even if the Riven type cannot roll its ingredient', () => {
-		// Archguns can be spliced into Damage to Techrot, though the export gives them no Damage to Infested
-		expect(getRivenStats(ARCHGUN, exportUpgrades).some(stat => stat.tag === 'WeaponFactionDamageInfested')).toBe(false);
-		expect(describeRecipes(ARCHGUN)).toContain('SplicedTechrotDamage: WeaponFactionDamageCorpus + WeaponFactionDamageInfested');
 	});
 
 	test('leaves out a spliced trait it knows no recipe for, rather than failing', () => {

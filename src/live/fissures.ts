@@ -7,6 +7,7 @@ import {scheduleAt} from '../timer-registry.js';
 
 let latestRenderedFissureTime = 0;
 const fissuresScheduledExpiries = new Set<number>();
+const warnedUnknownNodes = new Set<string>();
 
 function buildFissureRow(
 	dict: Record<string, string>,
@@ -15,6 +16,16 @@ function buildFissureRow(
 	fissure: any,
 ): HTMLTableRowElement | undefined {
 	const node = exports.regions[fissure.Node];
+	if (!node) {
+		// Node not in the public export yet; warn instead of crash
+		if (!warnedUnknownNodes.has(fissure.Node)) {
+			warnedUnknownNodes.add(fissure.Node);
+			console.warn(`Fissure skipped: node ${fissure.Node} is missing from ExportRegions`);
+		}
+
+		return undefined;
+	}
+
 	const tier = fissure.Modifier; // VoidT1 = Lith, VoidT2 = Meso, etc.
 	const cardName = fissure.Category; // "fissures", "sp-fissures", or "rj-fissures"
 	// Railjack missions use node.missionName (strip prefix for cleaner localStorage keys)

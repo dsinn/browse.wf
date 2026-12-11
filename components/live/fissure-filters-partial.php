@@ -19,6 +19,7 @@ function renderFissureFilters(string $keyPrefix): void
 		'MT_ALCHEMY' => 'Alchemy',
 		'MT_ASSAULT' => 'Assault',
 		'MT_CAPTURE' => 'Capture',
+		'MT_CONVOY_DEFENSE' => 'Convoy Defense',
 		'MT_DEFENSE' => 'Defense',
 		'MT_ARTIFACT' => 'Disruption',
 		'MT_EXCAVATE' => 'Excavation',

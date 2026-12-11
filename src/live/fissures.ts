@@ -16,22 +16,21 @@ function buildFissureRow(
 	fissure: any,
 ): HTMLTableRowElement | undefined {
 	const node = exports.regions[fissure.Node];
-	if (!node) {
-		// Node not in the public export yet; warn instead of crash
-		if (!warnedUnknownNodes.has(fissure.Node)) {
-			warnedUnknownNodes.add(fissure.Node);
-			console.warn(`Fissure skipped: node ${fissure.Node} is missing from ExportRegions`);
-		}
-
-		return undefined;
+	// Node not in the public export yet (e.g. added by a game update); render what the world state gives us
+	if (!node && !warnedUnknownNodes.has(fissure.Node)) {
+		warnedUnknownNodes.add(fissure.Node);
+		console.warn(`Node ${fissure.Node} is missing from ExportRegions; showing fissure untranslated`);
 	}
 
 	const tier = fissure.Modifier; // VoidT1 = Lith, VoidT2 = Meso, etc.
 	const cardName = fissure.Category; // "fissures", "sp-fissures", or "rj-fissures"
 	// Railjack missions use node.missionName (strip prefix for cleaner localStorage keys)
-	const missionType = cardName === 'rj-fissures'
-		? node.missionName.replace('/Lotus/Language/Missions/MissionName_', '')
-		: node.missionType;
+	// Unknown nodes fall back to the world state's MissionType (absent for Void Storms)
+	const missionType: string = node
+		? (cardName === 'rj-fissures'
+			? node.missionName.replace('/Lotus/Language/Missions/MissionName_', '')
+			: node.missionType)
+		: (fissure.MissionType ?? '');
 
 	if (!isFilterEnabled(cardName, tier) || !isFilterEnabled(cardName, canonicalizeMissionType(missionType))) {
 		return undefined;
@@ -60,8 +59,10 @@ function buildFissureRow(
 	// Mission type + Level range column
 	{
 		const td = document.createElement('td');
-		td.textContent = window.toTitleCase(dict[node.missionName]);
-		if (cardName === 'rj-fissures') {
+		td.textContent = node
+			? window.toTitleCase(dict[node.missionName])
+			: window.toTitleCase(missionType.replace(/^MT_/u, '').replaceAll('_', ' ').toLowerCase() || 'unknown');
+		if (node && cardName === 'rj-fissures') {
 			// Void Storms: show level range with +10 adjustment
 			const adjustedMin = (node.minEnemyLevel as number) + 10;
 			const adjustedMax = (node.maxEnemyLevel as number) + 10;
@@ -76,20 +77,25 @@ function buildFissureRow(
 	// Faction column (only show when systemIndex != 21)
 	{
 		const td = document.createElement('td');
-		if (node.systemIndex !== 21) {
+		if (node && node.systemIndex !== 21) {
 			td.textContent = dict[exports.factions[node.faction].name];
 		}
 
 		tr.append(td);
 	}
 
-	tr.append(buildLocationCell(dict, node));
+	tr.append(buildLocationCell(dict, node, fissure.Node));
 
 	return tr;
 }
 
-function buildLocationCell(dict: Record<string, string>, node: any): HTMLTableCellElement {
+function buildLocationCell(dict: Record<string, string>, node: any, nodeId: string): HTMLTableCellElement {
 	const td = document.createElement('td');
+	if (!node) {
+		td.textContent = nodeId;
+		return td;
+	}
+
 	const locationText = dict[node.name] + ', ' + dict[node.systemName];
 	const tileset = getTileset(node);
 	if (tileset) {
@@ -134,6 +140,7 @@ export async function updateFissures(shouldForceRender = false) {
 		Activation: fissure.Activation,
 		Expiry: fissure.Expiry,
 		Node: fissure.Node,
+		MissionType: fissure.MissionType,
 		Modifier: fissure.Modifier,
 	}));
 

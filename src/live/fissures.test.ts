@@ -280,6 +280,45 @@ describe('Void Fissures - updateFissures', () => {
 		});
 	});
 
+	describe('node missing from ExportRegions', () => {
+		const NOW = 1_768_131_600_000;
+
+		beforeEach(() => {
+			vi.setSystemTime(NOW);
+			(globalThis as any).worldState = {
+				ActiveMissions: [{
+					Activation: {$date: {$numberLong: String(NOW - 1000)}},
+					Expiry: {$date: {$numberLong: String(NOW + 7000)}},
+					Node: 'TauNode999',
+					MissionType: 'MT_CONVOY_DEFENSE',
+					Modifier: 'VoidT1',
+				}],
+				VoidStorms: [],
+			};
+		});
+
+		test('renders an untranslated row with the raw node and world state mission type', async () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+			await updateFissures(true);
+			await updateFissures(true);
+
+			const cells = document.querySelectorAll('#fissures-table tbody tr td');
+			expect(cells[1].textContent).toBe('Convoy Defense');
+			expect(cells[2].textContent).toBe('');
+			expect(cells[3].textContent).toBe('TauNode999');
+			expect(warn).toHaveBeenCalledTimes(1);
+			warn.mockRestore();
+		});
+
+		test('the mission type filter still applies', async () => {
+			localStorage.setItem('live.filter.fissures.MT_CONVOY_DEFENSE', '0');
+			await updateFissures(true);
+
+			expect(document.querySelector('#fissures-table tbody')!.textContent)
+				.toContain('No missions to display');
+		});
+	});
+
 	describe('expiry cleanup', () => {
 		const NOW = 1_768_131_600_000;
 

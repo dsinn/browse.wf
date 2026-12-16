@@ -141,7 +141,7 @@ Before running this application locally, ensure you have the following installed
    - **PHP renderer** (`scripts/render-pages.js --watch`): Renders PHP pages to static HTML in `public/`, re-renders when `.php` files change
    - **Vite dev server**: Serves the site with hot reload for PHP, TypeScript, and CSS changes
 
-2. Open your browser and navigate to http://127.0.0.1:60969 (or your custom port)
+2. Check your browser for a tab on <http://localhost:60969>. (To skip this, run `BROWSER=none npm run dev`.)
 
 3. The application should display with the message: "It's like a search engine, but for space ninjas."
 

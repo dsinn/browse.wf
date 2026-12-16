@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
+import {setInterval} from 'node:timers/promises';
 import {defineConfig, type Plugin} from 'vitest/config';
 import {loadEnv} from 'vite';
 import chokidar from 'chokidar';
@@ -29,7 +30,22 @@ function phpPagesPlugin(): Plugin {
 
 	return {
 		name: 'php-pages',
-		configureServer(server) {
+		async configureServer(server) {
+			const startedAt = Number(process.env.DEV_STARTED_AT);
+			if (startedAt && server.config.server.open) {
+				const required = ['public/index.html', 'typestripped/index.js', 'typestripped/src-bundle.js'];
+				for await (const deadline of setInterval(100, startedAt + 60_000)) {
+					const config = fs.statSync('public/env-config.js', {throwIfNoEntry: false});
+					if (config && config.mtimeMs >= startedAt && required.every(file => fs.existsSync(file))) {
+						break;
+					}
+
+					if (Date.now() > deadline) {
+						throw new Error('Timed out waiting for PHP and TypeScript to generate the homepage.');
+					}
+				}
+			}
+
 			// Watch public/ for changes and trigger full page reload.
 			// Only in dev mode (not during vitest) to avoid keeping the process alive.
 			if (!process.env.VITEST) {

@@ -3,11 +3,15 @@ import process from 'node:process';
 import {concurrently} from 'concurrently';
 
 const {result} = concurrently([
-	{command: 'npx tsc --watch', name: 'tsc'},
+	{command: 'tsc --watch --preserveWatchOutput', name: 'tsc'},
 	{command: 'node esbuild.config.js --watch', name: 'esbuild'},
-	{command: 'node scripts/render-pages.js --watch', name: 'render', restartTries: -1},
-	{command: 'vite --config vitest.config.ts', name: 'vite'},
-]);
+	{command: 'node scripts/render-pages.js --watch', name: 'render'},
+	{
+		command: 'vite --config vitest.config.ts --clearScreen false --open',
+		name: 'vite',
+		env: {DEV_STARTED_AT: String(Date.now())},
+	},
+], {killOthersOn: ['failure']});
 
 let isInterrupted = false;
 process.on('SIGINT', () => {

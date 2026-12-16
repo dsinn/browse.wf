@@ -8,7 +8,6 @@
  */
 
 import fs from 'node:fs';
-import http from 'node:http';
 import path from 'node:path';
 import process from 'node:process';
 import {fileURLToPath} from 'node:url';
@@ -72,18 +71,12 @@ async function watchMode() {
 	process.on('SIGINT', cleanup);
 	process.on('SIGTERM', cleanup);
 
-	// A broken page is reported and left for the next save. Exiting instead would have dev.js restart this process
-	// straight into the same failure.
-	const renderAndReport = async () => {
-		try {
-			await renderOnce(true);
-		} catch (error) {
-			console.error('Render failed:', error.message);
-		}
-	};
+	server.once('exit', (code, signal) => {
+		console.error(`PHP server exited unexpectedly (${signal ?? `code ${code}`}).`);
+		process.exit(1);
+	});
 
-	// Initial render (server already running)
-	await renderAndReport();
+	await renderOnce(true);
 
 	console.log('Watching for changes...\n');
 
@@ -99,25 +92,17 @@ async function watchMode() {
 		ignoreInitial: true,
 	});
 
-	const probePhpServer = () => new Promise(resolve => {
-		http.get(`http://localhost:${PHP_PORT}/`, response => {
-			response.resume();
-			resolve(true);
-		}).on('error', () => resolve(false));
-	});
-
 	let renderTimer;
 	const scheduleRender = filePath => {
 		console.log(`Changed: ${filePath}`);
 		clearTimeout(renderTimer);
 		renderTimer = setTimeout(async () => {
-			if (!await probePhpServer()) {
-				console.error('PHP server is not responding; restarting render process...');
-				process.exit(1);
+			try {
+				await renderOnce(true);
+				console.log('Watching for changes...\n');
+			} catch (error) {
+				reportFailure(error);
 			}
-
-			await renderAndReport();
-			console.log('Watching for changes...\n');
 		}, 300);
 	};
 
@@ -144,19 +129,19 @@ async function watchMode() {
 	envWatcher.on('add', scheduleEnvRegen);
 }
 
-// CLI - only run when executed directly, not when imported as a module
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-	if (process.argv.includes('--watch') || process.argv.includes('-w')) {
-		// eslint-disable-next-line unicorn/prefer-top-level-await
-		watchMode();
-	} else {
-		renderOnce().then(() => {
-			process.exit(0);
-			// eslint-disable-next-line unicorn/prefer-top-level-await
-		}).catch(error => {
-			console.error('Render failed:', error);
+function reportFailure(error) {
+	console.error('PHP render failed:', error.message);
+	process.exit(1);
+}
 
-			process.exit(1);
-		});
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+	try {
+		if (process.argv.includes('--watch') || process.argv.includes('-w')) {
+			await watchMode();
+		} else {
+			await renderOnce();
+		}
+	} catch (error) {
+		reportFailure(error);
 	}
 }

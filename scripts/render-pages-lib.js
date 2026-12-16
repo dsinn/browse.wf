@@ -94,7 +94,9 @@ export async function startPhpServer(options) {
 		const timer = setTimeout(resolve, startupDelay);
 		server.once('error', error => {
 			clearTimeout(timer);
-			reject(error);
+			reject(error.code === 'ENOENT'
+				? new Error('PHP was not found. Install PHP and make sure php --version works in this terminal.')
+				: error);
 		});
 		// Covers a server started on the same port at the same moment, which the check above can't see
 		server.once('exit', code => {

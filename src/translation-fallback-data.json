@@ -11,6 +11,8 @@
 	"/Lotus/Language/Conquest/PersonalMod_NoPets_Desc": "Companions are disabled",
 	"/Lotus/Language/Conquest/PersonalMod_RangeDebuff": "Shortened Reach",
 	"/Lotus/Language/Conquest/PersonalMod_RangeDebuff_Desc": "Ability range reduced by 50%.",
+	"/Lotus/Language/EntratiLab/EntratiGeneral/Challenge_EntratiLabNearConduitVulnerabilityChallenge_Desc": "Demolishers invulnerable until 40m from Conduit",
+	"/Lotus/Language/EntratiLab/EntratiGeneral/Challenge_EntratiLabNearConduitVulnerabilityChallenge_Name": "Determined Demolishers",
 	"/Lotus/Language/G1Quests/TacAlertHalloweenTitle": "Hallowed Nightmares",
 	"/Lotus/Language/TauPrologue/RoadToTauEventName": "Epoch Operation: Taubound",
 	"/Lotus/Types/Gameplay/Events/RoadToTauEvent/RoadToTauEventResource": "Moonflesh"

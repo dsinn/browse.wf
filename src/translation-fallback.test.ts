@@ -45,8 +45,6 @@ describe('translation-fallback', () => {
 		test('registers itself on window for common.js', () => {
 			expect((window as any).withTranslationFallback).toBe(withTranslationFallback);
 		});
-
-		test.todo('also merge into getDictPromise() so direct dict[key] lookups find the fallback entries');
 	});
 
 	test('only contains non-empty string translations keyed by internal string', () => {

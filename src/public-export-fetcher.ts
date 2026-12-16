@@ -8,10 +8,25 @@
  - Node.js: imports directly from the warframe-public-export-plus package
  */
 
+import type {IChallenge} from 'warframe-public-export-plus';
+
 export const exportCache = new Map<string, Promise<any>>();
 
+function applyFallbacks(name: string, data: Record<string, unknown>): void {
+	if (name === 'ExportChallenges') {
+		// Oracle still returns this bounty removed in warframe-public-export-plus f3cf3e13.
+		data['/Lotus/Types/Challenges/EntratiLab/EntratiLabNearConduitVulnerabilityChallenge'] ??= {
+			name: '/Lotus/Language/EntratiLab/EntratiGeneral/Challenge_EntratiLabNearConduitVulnerabilityChallenge_Name',
+			description: '/Lotus/Language/EntratiLab/EntratiGeneral/Challenge_EntratiLabNearConduitVulnerabilityChallenge_Desc',
+			requiredCount: 1,
+		} satisfies IChallenge;
+	}
+}
+
 async function fetchExportBrowser(name: string): Promise<any> {
-	return fetch(`warframe-public-export-plus/${name}.json`).then(async r => r.json());
+	const data = await fetch(`warframe-public-export-plus/${name}.json`).then(async r => r.json());
+	applyFallbacks(name, data);
+	return data;
 }
 
 async function fetchExportNode(name: string): Promise<any> {

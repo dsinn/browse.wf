@@ -336,10 +336,18 @@ function updateBountyCycleLocalised()
 			{
 				(window as any).renderAllyIcon(allyNames[window.bountyCycle.bounties[syndicateTag][i].ally], rows[i].querySelector(".ally"));
 			}
-			const challenge = ExportChallenges[window.bountyCycle.bounties[syndicateTag][i].challenge];
+			const path = window.bountyCycle.bounties[syndicateTag][i].challenge;
+			const challenge = ExportChallenges[path];
 			const span = document.createElement("span");
-			span.textContent = dict[challenge.description].split("\r\n").pop().split("|COUNT|").join(challenge.requiredCount.toString());
-			addTooltip(span, dict[challenge.name]);
+			if (challenge && dict[challenge.description])
+			{
+				span.textContent = dict[challenge.description].split("\r\n").pop().split("|COUNT|").join(String(challenge.requiredCount ?? 1));
+				addTooltip(span, dict[challenge.name]);
+			}
+			else
+			{
+				span.textContent = path ? window.camelToWords(path.split("/").pop()) : "Unknown challenge";
+			}
 			rows[i].querySelector(".challenge").querySelectorAll("[data-bs-toggle=tooltip]").forEach(x => window.bootstrap.Tooltip.getInstance(x).dispose());
 			rows[i].querySelector(".challenge").innerHTML = "";
 			rows[i].querySelector(".challenge").appendChild(span);

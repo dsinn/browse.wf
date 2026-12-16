@@ -2,8 +2,7 @@
  Fork-specific fallback translations for names that browse.wf and warframe-public-export-plus
  do not provide.
 
- KNOWN GAP: the export-plus `dict` (getDictPromise() in common.js) is NOT merged, so direct
- `dict[key]` lookups still miss these entries. Add the same one-line hook there if one is needed.
+ Applied to both the public export and Oracle dictionaries in common.js.
  Upstream entries always take precedence over the fallback.
  */
 import fallback from './translation-fallback-data.json' with {type: 'json'};

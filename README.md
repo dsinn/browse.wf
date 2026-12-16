@@ -110,6 +110,12 @@ Before running this application locally, ensure you have the following installed
 - [PHP](https://www.php.net/downloads)
 - [Node.js](https://nodejs.org/) (includes npm)
 
+> [!IMPORTANT]
+> For **Windows** users: the dev server relies on the `warframe-public-export-plus` directory symlink.
+> Before cloning, make sure your Git client supports symlinks and has permission to create them.
+> Enabling [Developer Mode](https://learn.microsoft.com/en-us/windows/advanced-settings/developer-mode#enable-developer-mode) in Windows Settings lets compatible clients create symlinks without administrator privileges.
+> If Git checks out the link as a text file, much of the app is non-functional.
+
 ## Installation
 
 1. Clone the fork:
@@ -118,9 +124,18 @@ Before running this application locally, ensure you have the following installed
    cd browse.wf
    ```
 
+   On Windows, enable symlink support in your Git client before cloning. With the Git CLI, add `-c core.symlinks=true` immediately after `git clone`.
+
 2. Install npm dependencies:
    ```bash
    npm install
+   ```
+
+   After installation, check that `warframe-public-export-plus/dict.en.json` is readable from the repository root. If `warframe-public-export-plus` is a text file containing only `node_modules/warframe-public-export-plus`, enable symlink support and check out that path again. With the Git CLI, run the following from the repository root:
+
+   ```bash
+   git config --local core.symlinks true
+   git checkout-index --force -- warframe-public-export-plus
    ```
 
 ## Running the Application

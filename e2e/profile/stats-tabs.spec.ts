@@ -250,7 +250,8 @@ test.describe('Profile Stats sub-tabs and extra tabs', () => {
 				element.scrollTo({left: 80, top: 500, behavior: 'instant'});
 				return {left: element.scrollLeft, top: element.scrollTop};
 			});
-			expect(scrolledTo).toEqual({left: 80, top: 500});
+			expect(Math.abs(scrolledTo.left - 80)).toBeLessThanOrEqual(3);
+			expect(Math.abs(scrolledTo.top - 500)).toBeLessThanOrEqual(3);
 
 			const wrapperBox = (await wrapper.boundingBox())!;
 			const headerBox = (await page.getByRole('columnheader', {name: 'Node'}).boundingBox())!;

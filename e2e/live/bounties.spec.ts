@@ -119,14 +119,14 @@ test.describe('Live Page - Bounties Card', () => {
 
 			const caviaDropdown = page.locator('#bounty-filter-EntratiLabSyndicate');
 			await caviaDropdown.selectOption('4');
-			expect(await caviaDropdown.inputValue()).toBe('4');
+			await expect(caviaDropdown).toHaveValue('4');
 
 			await page.reload();
 			await expect(page.locator('#bounties-body')).not.toContainText('Fetching data...', {timeout: 10_000});
 
 			await openFilterPanel(page, 'bounties');
-			expect(await caviaDropdown.inputValue()).toBe('4');
-			expect(await page.locator('#EntratiLabSyndicate-table tr:visible').count()).toBe(2); // Only Tier 4 and 5 visible
+			await expect(caviaDropdown).toHaveValue('4');
+			await expect(page.locator('#EntratiLabSyndicate-table tr:visible')).toHaveCount(2); // Only Tier 4 and 5 visible
 		});
 
 		test('different syndicates filter independently', async ({page}) => {

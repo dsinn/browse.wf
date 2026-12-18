@@ -13,6 +13,15 @@ This is a fork of Sainan-senpai's [calamity-inc/browse.wf](https://github.com/ca
 
 #### [Live page](https://dsinn.github.io/browse.wf/live)
 
+##### New Live cards
+
+- **1999 Calendar**. Filterable by event type.
+- **Clan Weekly Initiatives**: Displays the current week's clan weekly reward tiers as percentages of the maximum threshold, with item icons and bonus region
+- **Descendia**
+- **Varzia Prime Legends**: Searchable list of offerings
+
+##### Live page enhancements
+
 - **Widget filters**: Configurable filter panels to selectively display content; for example:
   - News: Filters for community events and regular events
   - Bounties: Filter by tier for each syndicate; checkboxes to track completion with a badge showing the count; ally shown as icon with tooltip
@@ -21,14 +30,10 @@ This is a fork of Sainan-senpai's [calamity-inc/browse.wf](https://github.com/ca
   - Weekly missions: Filter by Archon Hunt, Ayatan Hunt, Elite Archimedia, and Netracells
   - Invasions: Filter by reward item
 - **Checkbox linking**: Checking/unchecking a Netracell or Narmer bounty box propagates to adjacent boxes; checking an Archimedea box auto-checks two Netracell boxes
-- **News card**: Styling that more closely resembles the in-game UI
+- **News card styling**: More closely resembles the in-game UI
 - **Improved void fissures UI**: Enhanced layout, sorted by expiry for each relic tier/era
 - **Enhanced invasion info**: Populated with and sorted by progress data; mission type icons replacing the unreliable dynamic mission type column; duplicate active-node invasions sorted to bottom
 - **Sortie locations**: Mission locations now displayed in the Sortie card
-- **1999 calendar card**: Displays the current 1999 calendar rotation
-- **Clan Weekly Initiatives card**: Displays the current week's clan weekly reward tiers as percentages of the maximum threshold, with item icons and bonus region
-- **Descendia card**: Experimental Descendia rotation display
-- **Varzia Prime Legends card**: Searchable list of offerings
 - **Notification icons**: Bells now use a colour/fill pattern (coloured when enabled, grayscale when disabled) instead of bell/bell-slash icons, matching more modern UX patterns.
 - **Cross-platform UI**: System-independent checkbox styling
 

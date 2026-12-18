@@ -28,9 +28,10 @@ export default defineConfig({
 	// Port 0 lets the OS allocate a port at bind time. Playwright exports the
 	// captured URL to its workers as the default baseURL.
 	webServer: {
-		// Vite stores its dev server lock in the cache directory.
+		// Keep test dependencies separate from dev. Playwright manages the server
+		// lifetime, so a lock left by an earlier run shouldn't block a new one.
 		env: {VITE_CACHE_DIR: path.join(process.env.VITE_CACHE_DIR || 'node_modules/.vite', 'playwright')},
-		command: `vite --config vitest.config.ts --port ${port} --strictPort`,
+		command: `vite --config vitest.config.ts --port ${port} --strictPort --bypass-lock`,
 		wait: {stdout: /Local:\s+(?<PLAYWRIGHT_TEST_BASE_URL>http:\/\/localhost:\d+\/)/u},
 		timeout: 42_069,
 	},

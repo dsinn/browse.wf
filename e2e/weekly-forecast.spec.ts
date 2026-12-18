@@ -26,7 +26,6 @@ test.describe('Weekly Forecast Page', () => {
 			await expect(page.locator('.card').filter({hasText: 'Deep Archimedea'})).toBeVisible();
 			await expect(page.locator('.card').filter({hasText: 'Temporal Archimedea'})).toBeVisible();
 			await expect(page.locator('.card').filter({hasText: 'Descendia'})).toBeVisible();
-			await expect(page.locator('.card').filter({hasText: 'Descendia'}).locator('p')).toContainText('not yet been translated');
 		});
 
 		test('shows weekly missions notice with countdown badge', async ({page}) => {

@@ -20,7 +20,6 @@
 		<div class="card mb-4 weekly-forecast-section" id="descendia">
 			<div class="card-header"><h5 class="mb-0">Descendia</h5></div>
 			<div class="card-body">
-				<?php require "components/untranslated-notice.php"; ?>
 				<ul class="nav nav-tabs mb-3" id="descendia-tabs" role="tablist"></ul>
 				<div class="tab-content descendia-tab-content" id="descendia-content" aria-busy="true">Loading...</div>
 			</div>

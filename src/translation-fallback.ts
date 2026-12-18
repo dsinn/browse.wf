@@ -6,6 +6,19 @@
  Upstream entries always take precedence over the fallback.
  */
 import fallback from './translation-fallback-data.json' with {type: 'json'};
+import exportsData from './public-export-fallback-data.json' with {type: 'json'};
+
+// Keep dict[entry.name] working for English names without published language keys.
+const literalNames: Record<string, string> = {};
+for (const name of [
+	...Object.values(exportsData.ExportFactions).map(faction => faction.name),
+	...Object.values(exportsData.ExportMissionTypes).map(mission => mission.name),
+	...Object.values(exportsData.ExportRegions).flatMap(node => [node.name, node.systemName, 'hubName' in node && node.hubName]),
+]) {
+	if (name && !name.startsWith('/')) {
+		literalNames[name] = name;
+	}
+}
 
 /**
  Stand-in item data (just a name) for an item we have a fallback name for.
@@ -21,7 +34,7 @@ export function getItemDataFallback(uniqueName: string): Promise<{name: string}>
  Does not mutate the input.
  */
 export function withTranslationFallback(dict: Record<string, string>): Record<string, string> {
-	return {...fallback, ...dict};
+	return {...literalNames, ...fallback, ...dict};
 }
 
 (window as any).getItemDataFallback = getItemDataFallback;

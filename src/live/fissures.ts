@@ -77,8 +77,8 @@ function buildFissureRow(
 	// Faction column (only show when systemIndex != 21)
 	{
 		const td = document.createElement('td');
-		if (node && node.systemIndex !== 21) {
-			td.textContent = dict[exports.factions[node.faction].name];
+		if (node?.faction && node.systemIndex !== 21) {
+			td.textContent = dict[exports.factions[node.faction]?.name] ?? '';
 		}
 
 		tr.append(td);

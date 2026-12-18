@@ -32,8 +32,9 @@ export async function updateIncursionsLocalised() {
 			elms[i].replaceChildren();
 			const b = document.createElement('b');
 			b.textContent = window.toTitleCase(dict[node.missionName]);
-			if (node.systemIndex !== 21) {
-				b.textContent += ` - ${window.toTitleCase(dict[ExportFactions[node.faction].name])}`;
+			const faction = dict[ExportFactions[node.faction]?.name];
+			if (faction && node.systemIndex !== 21) {
+				b.textContent += ` - ${window.toTitleCase(faction)}`;
 			}
 
 			elms[i].append(b);

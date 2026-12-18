@@ -1,12 +1,44 @@
 /**
  Alerts card helpers (fork-specific)
  */
+import type {IRegion} from 'warframe-public-export-plus';
 import {makeArchwingIcon} from '../archwing-icon.js';
+import {formatTileset, getTileset} from '../helpers/tileset-helpers.js';
 import {fetchExport} from '../public-export-fetcher.js';
 import {addTooltip} from '../tooltip.js';
 
 // `common.js`
 declare function setImageSource(img: HTMLImageElement, icon: string): void;
+declare const dict: Record<string, string>;
+declare const ExportRegions: Record<string, IRegion>;
+declare const ExportMissionTypes: Record<string, {name: string}>;
+declare const ExportFactions: Record<string, {name: string}>;
+
+const warnedMissionTypes = new Set<string>();
+
+function formatIdentifier(id: string): string {
+	return toTitleCase(id.replace(/^(?:MT|FC)_/u, '').replaceAll('_', ' '));
+}
+
+// New alerts can arrive before their public exports or translations.
+export function resolveAlertStrings({location, missionType, faction}: {location: string; missionType: string; faction: string}) {
+	const node = ExportRegions[location];
+	const name = node && dict[node.name];
+	const system = node && dict[node.systemName];
+	const mission = dict[ExportMissionTypes[missionType]?.name]
+		?? (node?.missionType === missionType ? dict[node.missionName] : undefined);
+	if (!mission && !warnedMissionTypes.has(missionType)) {
+		warnedMissionTypes.add(missionType);
+		console.warn(`No translation for alert mission type ${missionType} at ${location}. Displaying its identifier as a title.`);
+	}
+
+	return {
+		mission: mission ? toTitleCase(mission) : formatIdentifier(missionType),
+		faction: dict[ExportFactions[faction]?.name] ?? formatIdentifier(faction),
+		location: name && system ? `${name}, ${system}` : location,
+		tileset: formatTileset(node && getTileset(node)),
+	};
+}
 
 const NIGHTMARE_ICON_PATH = '/Lotus/Interface/Icons/Episodes/Weekly/NightmareMissions.png';
 
@@ -65,3 +97,4 @@ export async function makeAlertMissionIcons(missionInfo: any): Promise<Array<str
 
 (window as any).formatAlertRewards = formatAlertRewards;
 window.makeAlertMissionIcons = makeAlertMissionIcons;
+window.resolveAlertStrings = resolveAlertStrings;

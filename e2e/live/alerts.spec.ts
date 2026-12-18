@@ -5,6 +5,67 @@ import {setupMockRoutes} from '../helpers/api-mocks';
 // Alerts expire at +5s (Alpha), +100s (Beta), +200s (Gamma) relative to this timestamp.
 const ALERTS_FROZEN_TIMESTAMP = 1_768_140_000_000;
 
+test('alerts missing from public exports render alongside known alerts', async ({page}) => {
+	await setupMockRoutes(page, {
+		worldStateFile: 'worldState-alerts.json',
+		frozenTime: ALERTS_FROZEN_TIMESTAMP,
+		modifyWorldState(worldState) {
+			Object.assign(worldState.Alerts[0].MissionInfo, {
+				location: 'TauNode124',
+				missionType: 'MT_SURVIVAL',
+				faction: 'FC_TAU_SENTIENT',
+				minEnemyLevel: 70,
+				maxEnemyLevel: 75,
+				missionReward: {
+					credits: 10_000,
+					countedItems: [
+						{ItemType: '/Lotus/Types/Gameplay/TauFornax/Resources/TauFornaxDogTagAce', ItemCount: 1},
+						{ItemType: '/Lotus/Types/Gameplay/TauFornax/Resources/TauFornaxResourceChips', ItemCount: 20_000},
+					],
+				},
+			});
+			Object.assign(worldState.Alerts[1].MissionInfo, {
+				location: 'FutureNode1',
+				missionType: 'MT_NEW_MISSION',
+				faction: 'FC_NEW_FACTION',
+			});
+		},
+	});
+	await page.goto('/live');
+	const blocks = page.locator('#alerts-body .card-block');
+	await expect(blocks).toHaveCount(3);
+	const tau = blocks.filter({hasText: 'Fornax Drowners'});
+	await expect(tau).toContainText('Survival - Fornax Drowners (70-75) @ Fornax, Tau');
+	await expect(tau.locator('abbr')).toHaveAttribute('data-bs-title', 'Fornax');
+	await expect(tau.locator('.alert-rewards')).toHaveText('1X Fornax Alliance Ace Card, 20000X Chips, 10,000 Credits');
+	const unknown = blocks.filter({hasText: 'FutureNode1'});
+	await expect(unknown).toContainText('New Mission - New Faction');
+	await expect(unknown.locator('abbr')).toHaveCount(0);
+});
+
+test('unknown alert overrides on a known node use the alert identifiers and warn', async ({page}) => {
+	const warnings: string[] = [];
+	page.on('console', message => {
+		if (message.type() === 'warning') {
+			warnings.push(message.text());
+		}
+	});
+	await setupMockRoutes(page, {
+		worldStateFile: 'worldState-alerts.json',
+		frozenTime: ALERTS_FROZEN_TIMESTAMP,
+		modifyWorldState(worldState) {
+			Object.assign(worldState.Alerts[0].MissionInfo, {
+				missionType: 'MT_NEW_MISSION',
+				faction: 'FC_NEW_FACTION',
+			});
+		},
+	});
+	await page.goto('/live');
+	const block = page.locator('#alerts-body .card-block').filter({hasText: 'New Mission - New Faction'});
+	await expect(block.locator('abbr')).toBeVisible();
+	expect(warnings).toContainEqual(expect.stringContaining('MT_NEW_MISSION'));
+});
+
 test.describe('Live Page - Alerts Card', () => {
 	test.beforeEach(async ({page}) => {
 		await setupMockRoutes(page, {worldStateFile: 'worldState-alerts.json', frozenTime: ALERTS_FROZEN_TIMESTAMP});

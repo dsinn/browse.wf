@@ -753,11 +753,12 @@ async function updateAlerts(shouldForceRender = false)
 				const block = document.createElement("div");
 				block.className = "card-block";
 				{
+					const alertStrings = window.resolveAlertStrings!(alert.MissionInfo);
 					const span = document.createElement("span");
 					span.className = "d-block";
 					{
 						const b = document.createElement("b");
-						b.textContent = toTitleCase(dict[ExportMissionTypes[alert.MissionInfo.missionType].name]) + " - " + dict[ExportFactions[alert.MissionInfo.faction].name];
+						b.textContent = `${alertStrings.mission} - ${alertStrings.faction}`;
 						span.appendChild(b);
 					}
 					span.innerHTML += ` (${alert.MissionInfo.minEnemyLevel}-${alert.MissionInfo.maxEnemyLevel}) `;
@@ -765,9 +766,7 @@ async function updateAlerts(shouldForceRender = false)
 					locationElement.className = "text-nowrap";
 					locationElement.appendChild(document.createTextNode("@ "));
 					{
-						const node = ExportRegions[alert.MissionInfo.location];
-						const locationText = `${dict[node.name]}, ${dict[node.systemName]}`;
-						const formattedTileset = (window as any).formatTileset((window as any).getTileset(node));
+						const { location: locationText, tileset: formattedTileset } = alertStrings;
 						if (formattedTileset)
 						{
 							const whereElement = document.createElement("abbr");

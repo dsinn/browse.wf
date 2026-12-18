@@ -5,6 +5,27 @@ import {openFilterPanel} from '../helpers/dom-helpers';
 // Timestamp within the mock worldState's fissure and void storm active windows (Jan 11 2026 12:51 UTC)
 const FISSURE_ACTIVE_TIMESTAMP = 1_768_135_860_000;
 
+test('Perita fissures render without a published faction ID', async ({page}) => {
+	await setupMockRoutes(page, {
+		frozenTime: FISSURE_ACTIVE_TIMESTAMP,
+		modifyWorldState(worldState) {
+			worldState.ActiveMissions = [{
+				...worldState.ActiveMissions[0],
+				Activation: {$date: {$numberLong: String(FISSURE_ACTIVE_TIMESTAMP - 1000)}},
+				Expiry: {$date: {$numberLong: String(FISSURE_ACTIVE_TIMESTAMP + 60_000)}},
+				Hard: false,
+				Node: 'TauNode155',
+				MissionType: 'MT_DEFENSE',
+			}];
+		},
+	});
+	await page.goto('/live');
+	const cells = page.locator('#fissures-table tbody tr td');
+	await expect(cells.nth(1)).toHaveText('Harvest');
+	await expect(cells.nth(2)).toBeEmpty();
+	await expect(cells.nth(3)).toHaveText('Coral, Perita');
+});
+
 test.describe('Fissures (/live)', () => {
 	test.beforeEach(async ({page}) => {
 		await setupMockRoutes(page, {frozenTime: FISSURE_ACTIVE_TIMESTAMP});

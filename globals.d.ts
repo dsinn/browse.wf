@@ -233,6 +233,9 @@ interface Window {
 	showResults?: (response: any, request: any) => void;
 
 	// src/live/alerts.ts
+	resolveAlertStrings?: (missionInfo: {location: string; missionType: string; faction: string}) => {
+		mission: string; faction: string; location: string; tileset: string;
+	};
 	makeAlertMissionIcons?: (missionInfo: any) => Promise<Array<string | Node>>;
 
 	// src/live/bounties.ts

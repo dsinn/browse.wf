@@ -8,25 +8,20 @@
  - Node.js: imports directly from the warframe-public-export-plus package
  */
 
-import type {IChallenge} from 'warframe-public-export-plus';
+import fallback from './public-export-fallback-data.json' with {type: 'json'};
 
 export const exportCache = new Map<string, Promise<any>>();
 
-function applyFallbacks(name: string, data: Record<string, unknown>): void {
-	if (name === 'ExportChallenges') {
-		// Oracle still returns this bounty removed in warframe-public-export-plus f3cf3e13.
-		data['/Lotus/Types/Challenges/EntratiLab/EntratiLabNearConduitVulnerabilityChallenge'] ??= {
-			name: '/Lotus/Language/EntratiLab/EntratiGeneral/Challenge_EntratiLabNearConduitVulnerabilityChallenge_Name',
-			description: '/Lotus/Language/EntratiLab/EntratiGeneral/Challenge_EntratiLabNearConduitVulnerabilityChallenge_Desc',
-			requiredCount: 1,
-		} satisfies IChallenge;
-	}
+// Oracle still returns a bounty removed in warframe-public-export-plus f3cf3e13.
+// Tau nodes use player-facing mission types (e.g. Harvest arrives as MT_DEFENSE).
+// Perita nodes omit faction until its in-game ID is known.
+function applyFallbacks(name: string, data: Record<string, unknown>) {
+	// Preserve upstream entries and avoid mutating the imported Node.js package.
+	return Object.hasOwn(fallback, name) ? {...fallback[name as keyof typeof fallback], ...data} : data;
 }
 
 async function fetchExportBrowser(name: string): Promise<any> {
-	const data = await fetch(`warframe-public-export-plus/${name}.json`).then(async r => r.json());
-	applyFallbacks(name, data);
-	return data;
+	return fetch(`warframe-public-export-plus/${name}.json`).then(async r => r.json());
 }
 
 async function fetchExportNode(name: string): Promise<any> {
@@ -40,7 +35,7 @@ const fetchExportImpl = isBrowser ? fetchExportBrowser : fetchExportNode;
 export async function fetchExport(name: string): Promise<any> {
 	let promise = exportCache.get(name);
 	if (promise === undefined) {
-		promise = fetchExportImpl(name);
+		promise = fetchExportImpl(name).then(data => applyFallbacks(name, data));
 		exportCache.set(name, promise);
 	}
 

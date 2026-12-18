@@ -48,7 +48,7 @@ Upstream schedules re-renders centrally. It keeps a handful of `window.refresh_*
 
 The fork deliberately inverts this: each card schedules its own re-renders. `src/timer-registry.ts` knows nothing about cards. A module passes its own update function to `scheduleAt(expiry, ...)`, and its scheduling state stays private in module scope rather than on `window`. Badges register with the same 250 ms tick, which only visits what was registered and only touches the DOM when a badge's text changes. This avoids several problems with the global timers:
 
-- **Each card shapes its own scheduling state.** Each upstream global holds one timestamp, so code with several expiries keeps the earliest by hand (`setFissuresExpiry()`, `setWorldStateExpiry()`), and a slot must be cleared or moved forward after it fires, or the loop calls the update function again on every check. Fork modules hold what they need: a `Set` of scheduled expiries in `fissures.ts`, a `Map` of cancel functions in `invasions.ts`.
+- **Each card shapes its own scheduling state.** Each upstream global holds one timestamp, so code with several expiries keeps the earliest by hand (`setFissuresExpiry()`, `setWorldStateExpiry()`), and a slot must be cleared or moved forward after it fires, or the loop calls the update function again on every check. In the fork, `fissures.ts` keeps one cancel function for the next refresh and `invasions.ts` keeps a `Map` of cancel functions.
 - **Cards don't share a schedule.** Upstream's sorties, Archon Hunt, Darvo's deal, Baro, alerts and Archimedea all fold their expiries into the one `refresh_world_state_at` slot through `setWorldStateExpiry()`, and when it fires, `updateWorldState()` re-fetches and re-renders all of them. A fork card's schedule belongs to that card alone.
 - **Callbacks can be cancelled one at a time.** `scheduleAt` returns a cancel function; upstream can only clear a whole slot.
 - **New cards don't touch `live.ts`.** Upstream needs a new `Window` property and a new branch in the shared loop, both on upstream lines (see [Module Delegation](#module-delegation), reason 2).
@@ -64,7 +64,7 @@ Several cards need to re-render when their content expires, without waiting for 
 
 **Deduplication** is important: the update function may be called multiple times before an item expires (e.g. on filter changes with `shouldForceRender = true`). Each module handles this differently. For example:
 
-- `fissures.ts`: tracks a `Set<number>` of already-scheduled expiries to avoid duplicate callbacks for the same fissure
+- `fissures.ts` cancels the previous callback on each render and schedules only the earliest refresh across all three cards. [Conflicting fissures](fissure-conflicts.md) trigger a refresh at expiry so another fissure can become playable immediately. Ordinary expiries allow 60 seconds for the expired badge to remain visible. A routine poll skips the rebuild if ordinary expiries are the only change.
 - `weekly.ts`: bare `scheduleAt`; only one weekly timer exists at a time by design
 - `bounty-checkboxes.ts`: `dailyResetTimer ||= scheduleAt(...)` — memoized via `||=`
 - `calendar-seasons.ts`: bare `scheduleAt`; only one active season at a time

@@ -11,6 +11,10 @@ describe('mission-helpers', () => {
 			expect(canonicalizeMissionType('MT_SPY')).toBe('MT_SPY');
 		});
 
+		it('maps Sandstorm Survival to the Survival filter', () => {
+			expect(canonicalizeMissionType('MT_SANDSTORM_SURVIVAL')).toBe('MT_SURVIVAL');
+		});
+
 		it('leaves other mission types unchanged', () => {
 			expect(canonicalizeMissionType('MT_EXTERMINATION')).toBe('MT_EXTERMINATION');
 			expect(canonicalizeMissionType('MT_SURVIVAL')).toBe('MT_SURVIVAL');

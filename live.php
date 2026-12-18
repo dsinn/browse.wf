@@ -14,6 +14,7 @@
 	<link rel="stylesheet" href="src/live/bounty-filters.css">
 	<link rel="stylesheet" href="src/live/invasions.css">
 	<link rel="stylesheet" href="src/live/news.css">
+	<link rel="stylesheet" href="src/buttons.css">
 	<link rel="stylesheet" href="src/tooltip.css">
 	<style>
 		[data-notif-toggle], [data-notif-toggle] > span, .completion-check { text-decoration:none;cursor:pointer;color:inherit }
@@ -256,6 +257,7 @@
 								</div>
 							</div>
 						</div>
+						<?php require 'components/live/prime-legends-card.php'; ?>
 					</div>
 				</div>
 			</div>
@@ -456,6 +458,7 @@
 	<?php require "components/footer.php"; ?>
 	<?php require "components/commonjs.html"; ?>
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+	<script async src="https://cdn.jsdelivr.net/npm/table-sort-js@1.22.3/table-sort.js" integrity="sha384-2H8QgKuUCS7jhXxYcrxnd2XJiqEFR3T5KXvVBKbahxhKffvxT9LDnYRH+CRcdujv" crossorigin="anonymous"></script>
 	<!-- live.js must come last as it calls functions defined in the fork bundle loaded from commonjs.html -->
 	<script src="typestripped/live.js?lv1"></script>
 </body>

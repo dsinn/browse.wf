@@ -151,27 +151,6 @@
 	line-height: 1;
 }
 
-/* Greyed out while there is nothing to reset; once there is, it is filled in, and blue under the pointer. The - and + buttons are greyed out at the ends of their range. */
-.riven-grade-reset:disabled,
-.riven-reset-all:disabled,
-.riven-stepper .btn:disabled {
-	--bs-btn-disabled-opacity: 0.4;
-}
-
-.riven-grade-reset:not(:disabled),
-.riven-reset-all:not(:disabled),
-.riven-stepper .btn:not(:disabled) {
-	--bs-btn-color: #fff;
-	--bs-btn-bg: var(--bs-secondary);
-	--bs-btn-border-color: var(--bs-secondary);
-	--bs-btn-hover-color: #fff;
-	--bs-btn-hover-bg: var(--bs-primary);
-	--bs-btn-hover-border-color: var(--bs-primary);
-	--bs-btn-active-color: #fff;
-	--bs-btn-active-bg: var(--bs-primary);
-	--bs-btn-active-border-color: var(--bs-primary);
-}
-
 /*
  * What the pointer is on, and what it is made from or makes (see "Highlight on hover"). It shows from Bootstrap's lg
  * breakpoint, where the spliced traits and the recipes sit side by side (see riven-calc.php), which is what it is for;

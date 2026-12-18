@@ -4386,6 +4386,236 @@
 					"RegularPrice": 1
 				}
 			],
+			"PrimeLegendsManifest": [
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MegaPrimeVaultLegends/LegendsFrostPrimeStrikePack",
+					"PrimePrice": 4
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MegaPrimeVaultLegends/LegendsFrostPrimeCompletePack",
+					"PrimePrice": 6
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MegaPrimeVaultLegends/LegendsFrostPrimeAccessoriesPack",
+					"PrimePrice": 3
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MegaPrimeVaultLegends/LegendsMagPrimeStrikePack",
+					"PrimePrice": 4
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MegaPrimeVaultLegends/LegendsMagPrimeCompletePack",
+					"PrimePrice": 6
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MegaPrimeVaultLegends/LegendsMagPrimeAccessoriesPack",
+					"PrimePrice": 3
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MegaPrimeVaultLegends/LegendsEmberPrimeStrikePack",
+					"PrimePrice": 4
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MegaPrimeVaultLegends/LegendsEmberPrimeCompletePack",
+					"PrimePrice": 6
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MegaPrimeVaultLegends/LegendsEmberPrimeAccessoriesPack",
+					"PrimePrice": 3
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MegaPrimeVaultLegends/LegendsRhinoPrimeStrikePack",
+					"PrimePrice": 4
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MegaPrimeVaultLegends/LegendsRhinoPrimeCompletePack",
+					"PrimePrice": 6
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MegaPrimeVaultLegends/LegendsRhinoPrimeAccessoriesPack",
+					"PrimePrice": 3
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MegaPrimeVaultLegends/LegendsLokiPrimeStrikePack",
+					"PrimePrice": 4
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MegaPrimeVaultLegends/LegendsLokiPrimeCompletePack",
+					"PrimePrice": 6
+				},
+				{
+					"PrimePrice": 3,
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MegaPrimeVaultLegends/LegendsLokiPrimeAccessoriesPack"
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MegaPrimeVaultLegends/LegendsNyxPrimeStrikePack",
+					"PrimePrice": 4
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MegaPrimeVaultLegends/LegendsNyxPrimeCompletePack",
+					"PrimePrice": 6
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MegaPrimeVaultLegends/LegendsNyxPrimeAccessoriesPack",
+					"PrimePrice": 3
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MegaPrimeVaultLegends/LegendsNovaPrimeStrikePack",
+					"PrimePrice": 4
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MegaPrimeVaultLegends/LegendsNovaPrimeCompletePack",
+					"PrimePrice": 6
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MegaPrimeVaultLegends/LegendsNovaPrimeAccessoriesPack",
+					"PrimePrice": 3
+				},
+				{
+					"PrimePrice": 4,
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MegaPrimeVaultLegends/LegendsVoltPrimeStrikePack"
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MegaPrimeVaultLegends/LegendsVoltPrimeCompletePack",
+					"PrimePrice": 6
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MegaPrimeVaultLegends/LegendsVoltPrimeAccessoriesPack",
+					"PrimePrice": 3
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MegaPrimeVaultLegends/LegendsAshPrimeStrikePack",
+					"PrimePrice": 4
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MegaPrimeVaultLegends/LegendsAshPrimeCompletePack",
+					"PrimePrice": 6
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MegaPrimeVaultLegends/LegendsAshPrimeAccessoriesPack",
+					"PrimePrice": 3
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MegaPrimeVaultLegends/LegendsMesaPrimeStrikePack",
+					"PrimePrice": 4
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MegaPrimeVaultLegends/LegendsMesaPrimeCompletePack",
+					"PrimePrice": 6
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MegaPrimeVaultLegends/LegendsMesaPrimeAccessoriesPack",
+					"PrimePrice": 3
+				},
+				{
+					"ItemType": "/Lotus/StoreItems/Types/Items/ShipDecos/FrostPrimeBobbleHead",
+					"PrimePrice": 1
+				},
+				{
+					"PrimePrice": 1,
+					"ItemType": "/Lotus/StoreItems/Types/Items/ShipDecos/MagPrimeBobbleHead"
+				},
+				{
+					"ItemType": "/Lotus/StoreItems/Types/Items/ShipDecos/EmberPrimeBobbleHead",
+					"PrimePrice": 1
+				},
+				{
+					"ItemType": "/Lotus/StoreItems/Types/Items/ShipDecos/RhinoPrimeBobbleHead",
+					"PrimePrice": 1
+				},
+				{
+					"ItemType": "/Lotus/StoreItems/Types/Items/ShipDecos/LokiPrimeBobbleHead",
+					"PrimePrice": 1
+				},
+				{
+					"ItemType": "/Lotus/StoreItems/Types/Items/ShipDecos/NyxPrimeBobbleHead",
+					"PrimePrice": 1
+				},
+				{
+					"ItemType": "/Lotus/StoreItems/Types/Items/ShipDecos/NovaPrimeBobbleHead",
+					"PrimePrice": 1
+				},
+				{
+					"ItemType": "/Lotus/StoreItems/Types/Items/ShipDecos/VoltPrimeBobbleHead",
+					"PrimePrice": 1
+				},
+				{
+					"ItemType": "/Lotus/StoreItems/Types/Items/ShipDecos/AshPrimeBobbleHead",
+					"PrimePrice": 1
+				},
+				{
+					"ItemType": "/Lotus/StoreItems/Types/Items/ShipDecos/MesaPrimeBobbleHead",
+					"PrimePrice": 1
+				},
+				{
+					"ItemType": "/Lotus/StoreItems/Upgrades/Skins/Scarves/PrimeScarf",
+					"PrimePrice": 2
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVTitanPrimeSet",
+					"PrimePrice": 1
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVTargisPrimeArmorSet",
+					"PrimePrice": 2
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVDistillingExtractorPrimeSet",
+					"PrimePrice": 1
+				},
+				{
+					"ItemType": "/Lotus/StoreItems/Upgrades/Skins/Scarves/PrimeFlameScarf",
+					"PrimePrice": 2
+				},
+				{
+					"ItemType": "/Lotus/StoreItems/Upgrades/Skins/MeleeDangles/PrimeMeleeDangle",
+					"PrimePrice": 1
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVSummusPrimeSentAccessories",
+					"PrimePrice": 1
+				},
+				{
+					"ItemType": "/Lotus/StoreItems/Upgrades/Skins/MeleeDangles/ValaPrimeMeleeDangle",
+					"PrimePrice": 1
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVTargisPrimeArmorSet",
+					"PrimePrice": 2
+				},
+				{
+					"ItemType": "/Lotus/StoreItems/Upgrades/Skins/Sigils/PrimeAccessSigilFive",
+					"PrimePrice": 1
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVEdoPrimeArmorSet",
+					"PrimePrice": 2
+				},
+				{
+					"ItemType": "/Lotus/StoreItems/Upgrades/Skins/MeleeDangles/KazeruPrimeMeleeDangle",
+					"PrimePrice": 1
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVUndaPrimeSentAccessories",
+					"PrimePrice": 1
+				},
+				{
+					"ItemType": "/Lotus/StoreItems/Upgrades/Skins/Scarves/YamakoPrimeScarf",
+					"PrimePrice": 2
+				},
+				{
+					"ItemType": "/Lotus/StoreItems/Upgrades/Skins/Cowgirl/MesaPrimeAltHelmet",
+					"PrimePrice": 1
+				},
+				{
+					"ItemType": "/Lotus/StoreItems/Upgrades/Skins/MeleeDangles/PrimeDangleF",
+					"PrimePrice": 1
+				},
+				{
+					"ItemType": "/Lotus/Types/StoreItems/Packages/MegaPrimeVault/MPVOperatorPrimeAccessories",
+					"PrimePrice": 2
+				}
+			],
 			"ScheduleInfo": [
 				{
 					"Expiry": {

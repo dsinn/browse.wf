@@ -447,12 +447,15 @@ function addTooltip(elm: HTMLElement, title: string): any
 	return new window.bootstrap.Tooltip(elm);
 }
 
+const updatePrimeLegends = window.initPrimeLegends!(dict_promise);
+
 function updateWorldStateLocalised()
 {
 	void (window as any).updateNewsTicker();
 	updateAlerts();
 	updateGoals();
 	void (window as any).updateFissures();
+	void updatePrimeLegends();
 	updateInvasions();
 }
 

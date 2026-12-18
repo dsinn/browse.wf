@@ -182,7 +182,7 @@ function createStatRow({
 	reset.type = 'button';
 	// Nothing to reset until the slider is moved or a value is entered
 	reset.disabled = true;
-	reset.className = 'btn btn-sm btn-outline-secondary riven-grade-reset';
+	reset.className = 'btn btn-sm btn-outline-secondary control-button riven-grade-reset';
 	reset.title = 'Reset this trait';
 	reset.setAttribute('aria-label', `Reset ${statName}`);
 	const resetIcon = document.createElement('i');

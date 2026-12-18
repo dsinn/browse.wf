@@ -260,6 +260,10 @@ export const worldStateSchema: Rule = object({
 	}),
 
 	PrimeVaultTraders: array(object({
+		PrimeLegendsManifest: optional(array(object({
+			ItemType: string(),
+			PrimePrice: integer(),
+		}), {usedBy: 'src/live/prime-legends.ts'})),
 		Manifest: array(object({ItemType: string()}, {
 			unusedFields: ['EndDate', 'Limit', 'PrimePrice', 'RegularPrice', 'StartDate'],
 		}), {count: {min: 1}}),

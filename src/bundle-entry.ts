@@ -42,6 +42,7 @@ import './live/incursions.js';
 import './live/invasions.js';
 import './live/news.js';
 import './live/news-mark-read.js';
+import './live/prime-legends.js';
 import './live/prune-stale-data.js';
 import './live/sortie.js';
 import './live/sync.js';

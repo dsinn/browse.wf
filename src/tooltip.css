@@ -1,3 +1,5 @@
 abbr { text-decoration: underline dotted; text-decoration-skip-ink: none; }
+.internal-name { color: inherit; }
+img.has-tooltip { box-sizing: content-box; border-bottom: 1px dotted currentColor; }
 [data-bs-toggle=tooltip] { cursor: help; }
 .tooltip-multiline .tooltip-inner { text-align: left; white-space: pre-line; }

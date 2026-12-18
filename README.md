@@ -28,6 +28,7 @@ This is a fork of Sainan-senpai's [calamity-inc/browse.wf](https://github.com/ca
 - **1999 calendar card**: Displays the current 1999 calendar rotation
 - **Clan Weekly Initiatives card**: Displays the current week's clan weekly reward tiers as percentages of the maximum threshold, with item icons and bonus region
 - **Descendia card**: Experimental Descendia rotation display
+- **Varzia Prime Legends card**: Searchable list of offerings
 - **Notification icons**: Bells now use a colour/fill pattern (coloured when enabled, grayscale when disabled) instead of bell/bell-slash icons, matching more modern UX patterns.
 - **Cross-platform UI**: System-independent checkbox styling
 

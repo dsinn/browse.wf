@@ -47,6 +47,9 @@ type IWorldState = {
 	Alerts?: any[];
 	Invasions?: IWorldStateInvasion[];
 	KnownCalendarSeasons?: any[];
+	PrimeVaultTraders?: Array<{
+		PrimeLegendsManifest?: Array<{ItemType: string; PrimePrice: number}>;
+	}>;
 	VoidStorms?: any[];
 	Sorties?: any[];
 	LiteSorties?: any[];
@@ -269,6 +272,9 @@ interface Window {
 	isNewsItemRead?: (item: any) => boolean;
 	markNewsItemAsRead?: (item: any, element: HTMLElement) => void;
 	setNewsItemData?: (item: any, element: HTMLElement) => void;
+
+	// src/live/prime-legends.ts
+	initPrimeLegends?: (dictPromise: Promise<Record<string, string>>) => () => Promise<void>;
 
 	// src/live/sortie.ts
 	appendSortieLocation?: (td: HTMLTableCellElement, node: any, tileset: string) => void;

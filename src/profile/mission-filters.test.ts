@@ -101,8 +101,8 @@ describe('renderMissionFilters', () => {
 		vi.unstubAllGlobals();
 	});
 
-	it('has an All button, then a button for each faction the missions have, with the catch-all last', () => {
-		expect(valuesOf('faction')).toEqual(['', 'Corpus', 'Grineer', 'None']);
+	it('lists the factions in Enemies tab order, with All first and the catch-all last', () => {
+		expect(valuesOf('faction')).toEqual(['', 'Grineer', 'Corpus', 'None']);
 	});
 
 	it('shows the icon of a faction that has one, and none for a faction without, both with an accessible name', () => {

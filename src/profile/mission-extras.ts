@@ -130,12 +130,12 @@ function translate(key: string): string {
 	return (window as any).dict?.[key] ?? key;
 }
 
-function getFactionName(node: IRegion): string | undefined {
-	if (!node.faction || node.systemIndex === ZARIMAN_SYSTEM_INDEX) {
+function getFactionName(node: MissionRegion): string | undefined {
+	if (node.systemIndex === ZARIMAN_SYSTEM_INDEX) {
 		return undefined;
 	}
 
-	const nameKey = window.ExportFactions?.[node.faction]?.name;
+	const nameKey = (node.faction && window.ExportFactions?.[node.faction]?.name) ?? node.factionName;
 	return nameKey ? window.toTitleCase(translate(nameKey)) : undefined;
 }
 
@@ -208,7 +208,7 @@ function enableMissionTooltips(table: Element | undefined): void {
 	createTooltip(table, {selector: `.${DARK_SECTOR_ICON_CLASS}, .${SHORT_HEADER_CLASS}`});
 }
 
-type MissionRegion = IRegion & {hubName?: string; regionName?: string};
+type MissionRegion = IRegion & {hubName?: string; regionName?: string; factionName?: string};
 type NodeDetails = {region?: string; faction?: string; factionKey?: string; missionType?: string; tileset?: string};
 
 /**
@@ -268,8 +268,11 @@ function tagRow(
 		tr.dataset.system = region;
 	}
 
-	if (faction && factionKey) {
+	if (faction) {
 		tr.dataset.faction = faction;
+	}
+
+	if (factionKey) {
 		tr.dataset.factionKey = factionKey;
 	}
 

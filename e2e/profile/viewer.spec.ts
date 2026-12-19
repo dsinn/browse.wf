@@ -138,6 +138,15 @@ test.describe('Profile Page (/profile.php)', () => {
 		await expect(missions.locator('td:first-child').getByText('Void Cascade', {exact: true}).first()).toBeVisible();
 		await page.setViewportSize(viewport);
 
+		await page.getByRole('button', {name: 'Clear filters'}).click();
+		const missionFactions = page.locator('#mission-filter-panel [role="group"]').filter({hasText: /^Faction/u});
+		const factionOrder = await missionFactions.locator('button[data-value]').evaluateAll(buttons => buttons.map(button => (button as HTMLButtonElement).dataset.value));
+		expect(factionOrder.filter(value => ['Grineer', 'Corpus', 'Fornax Drowners', 'Sump Dazannah'].includes(value ?? '')))
+			.toEqual(['Grineer', 'Corpus', 'Fornax Drowners', 'Sump Dazannah']);
+		await missionFactions.getByRole('button', {name: 'Sump', exact: true}).click();
+		await expect(coral.getByRole('cell', {name: 'Sump Dazannah', exact: true})).toBeVisible();
+		await expect(lounge).toHaveCount(0);
+
 		await page.click('a[data-tab="syndicates"]');
 		const alliance = page.locator('#syndicates .card').filter({hasText: 'Fornax Alliance'});
 		await expect(alliance).toContainText('Rank 2 · Feature');

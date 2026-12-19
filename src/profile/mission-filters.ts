@@ -13,20 +13,21 @@
  */
 
 import type {TFaction} from 'warframe-public-export-plus';
-import {FACTION_ICON_PATHS} from '../faction-icons.js';
+import {ENEMY_FACTION_TO_TFACTION, FACTION_ICON_PATHS} from '../faction-icons.js';
 import {addTooltip, disposeTooltips} from '../tooltip.js';
 import {bindDropdownSearch, createDropdownSearch, createNoMatches} from './dropdown-search.js';
 import {MISSION_GROUPS} from './mission-aggregates.js';
+import {ENEMY_FACTIONS} from './stats-filters.js';
 
 type FilterKind = 'buttons' | 'yesNo' | 'dropdown';
+type ChoiceDisplay = {icon?: string; label?: string; order?: number};
 
 type MissionFilter = {
 	key: string;
 	label: string;
 	kind: FilterKind;
 	valueOf: (row: HTMLElement) => string;
-	// The icon of a value, from a row that has it. Values without one are shown as an emoji or as text.
-	iconOf?: (row: HTMLElement) => string | undefined;
+	displayOf?: (row: HTMLElement) => ChoiceDisplay;
 	// Emoji for values that have no icon
 	emojis?: Record<string, string>;
 	// The values of a yes/no filter
@@ -35,7 +36,7 @@ type MissionFilter = {
 };
 
 // A button to pick a value: what it shows, either an icon, an emoji (in a class if it needs one), or else the value
-type Choice = {value: string; icon?: string; emoji?: string; emojiClass?: string};
+type Choice = ChoiceDisplay & {value: string; emoji?: string; emojiClass?: string};
 
 const fallbackOf = (key: string): string => MISSION_GROUPS.find(group => group.key === key)?.fallback ?? 'Other';
 
@@ -55,10 +56,22 @@ const yesNoFilter = (key: string, yes: string, no: string, isYes: (row: HTMLElem
 	valueOf: row => (isYes(row) ? yes : no),
 });
 
+function factionDisplay(row: HTMLElement): ChoiceDisplay {
+	const {faction, factionKey} = row.dataset;
+	// Published IDs match even when the profile is displayed in another language.
+	const order = ENEMY_FACTIONS.findIndex(entry => entry.tooltip === faction
+		|| (factionKey && entry.factions.some(name => ENEMY_FACTION_TO_TFACTION[name] === factionKey)));
+	return {
+		order: order === -1 ? undefined : order,
+		label: ENEMY_FACTIONS[order]?.label,
+		icon: FACTION_ICON_PATHS[factionKey as TFaction],
+	};
+}
+
 export const MISSION_FILTERS: MissionFilter[] = [
 	{
 		...attributeFilter('faction', 'Faction', 'buttons'),
-		iconOf: row => FACTION_ICON_PATHS[row.dataset.factionKey as TFaction],
+		displayOf: factionDisplay,
 		emojis: {None: '🚫'},
 	},
 	yesNoFilter('completed', 'Completed', 'Not Completed', row => Number(row.dataset.completions) > 0),
@@ -103,8 +116,7 @@ export function isShownByFilters(row: HTMLElement, filters: MissionFilter[], pic
 
 /**
  The buttons of a filter: for a yes/no filter always the yes and the no, and else the distinct values among the rows
- (each with the icon of the first row that has it, if the filter has icons), alphabetical with the catch-all (such as
- "None") last.
+ ordered by the filter's display order, then alphabetically, with the catch-all (such as "None") last.
  */
 function listChoices(filter: MissionFilter, rows: HTMLElement[]): Choice[] {
 	if (filter.kind === 'yesNo') {
@@ -114,16 +126,21 @@ function listChoices(filter: MissionFilter, rows: HTMLElement[]): Choice[] {
 		];
 	}
 
-	const icons = new Map<string, string | undefined>();
+	const choices = new Map<string, Choice>();
 	for (const row of rows) {
 		const value = filter.valueOf(row);
-		icons.set(value, icons.get(value) ?? filter.iconOf?.(row));
+		const choice: Choice = choices.get(value) ?? {value, emoji: filter.emojis?.[value]};
+		const display = filter.displayOf?.(row);
+		choice.icon ??= display?.icon;
+		choice.label ??= display?.label;
+		choice.order ??= display?.order;
+		choices.set(value, choice);
 	}
 
 	const fallback = fallbackOf(filter.key);
-	return [...icons]
-		.map(([value, icon]) => ({value, icon, emoji: filter.emojis?.[value]}))
-		.sort((a, b) => Number(a.value === fallback) - Number(b.value === fallback) || a.value.localeCompare(b.value));
+	return choices.values().toArray().sort((a, b) => Number(a.value === fallback) - Number(b.value === fallback)
+		|| (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER)
+		|| a.value.localeCompare(b.value));
 }
 
 function createButton(filter: MissionFilter, value: string, className: string): HTMLButtonElement {
@@ -143,9 +160,9 @@ function createEmoji(emoji: string, emojiClass?: string): HTMLElement {
 }
 
 /**
- A button of a row of them: its icon or emoji, with the value as its tooltip and name, or else the value as text.
+ A button shows its icon, emoji, or text. A shortened text label keeps the full value in the tooltip.
  */
-function createChoice(filter: MissionFilter, {value, icon, emoji, emojiClass}: Choice): HTMLButtonElement {
+function createChoice(filter: MissionFilter, {value, icon, emoji, emojiClass, label}: Choice): HTMLButtonElement {
 	const button = createButton(filter, value, 'stats-filter-btn');
 	if (icon) {
 		const image = document.createElement('img');
@@ -158,12 +175,14 @@ function createChoice(filter: MissionFilter, {value, icon, emoji, emojiClass}: C
 	} else {
 		const text = document.createElement('span');
 		text.className = 'filter-text';
-		text.textContent = value;
+		text.textContent = label ?? value;
 		button.append(text);
-		return button;
 	}
 
-	addTooltip(button, value);
+	if (icon || emoji || label) {
+		addTooltip(button, value);
+	}
+
 	return button;
 }
 

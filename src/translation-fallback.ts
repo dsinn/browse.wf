@@ -19,6 +19,7 @@ for (const name of [
 		node.systemName,
 		'regionName' in node && node.regionName,
 		'hubName' in node && node.hubName,
+		'factionName' in node && node.factionName,
 	]),
 ]) {
 	if (name && !name.startsWith('/')) {

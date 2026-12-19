@@ -118,7 +118,7 @@ describe('augmentMissionRow', () => {
 
 		expect(row.cells).toHaveLength(HEADERS.length);
 		expect(Object.fromEntries(HEADERS.map(header => [header, cellOf(row, header).textContent]))).toEqual({
-			Location: 'Cytherean',
+			Node: 'Cytherean',
 			Region: 'Venus',
 			Faction: 'Grineer',
 			'Mission Type': 'Defense',
@@ -246,19 +246,19 @@ describe('augmentMissionRow', () => {
 		const row = makeRow('Cytherean');
 		augmentMissionRow(row, {Tag: 'SolNode23'});
 
-		expect(cellOf(row, 'Location').querySelector('code')).toBeNull();
-		expect(cellOf(row, 'Location').dataset.sort).toBe('Cytherean');
+		expect(cellOf(row, 'Node').querySelector('code')).toBeNull();
+		expect(cellOf(row, 'Node').dataset.sort).toBe('Cytherean');
 	});
 
 	it('shows a tag without a known region in teletype, with the full tag as a tooltip', () => {
 		const row = makeRow(RAID_TAG);
 		augmentMissionRow(row, {Tag: RAID_TAG});
 
-		const code = cellOf(row, 'Location').querySelector<HTMLElement>('code.internal-name');
+		const code = cellOf(row, 'Node').querySelector<HTMLElement>('code.internal-name');
 		expect(code?.textContent).toBe('Raid01Stage03KeyItem');
 		expect(code?.dataset.bsTitle).toBe(RAID_TAG);
 		expect(cellOf(row, 'High Score').textContent).toBe('12');
-		expect(cellOf(row, 'Location').dataset.sort).toBe('Raid01Stage03KeyItem');
+		expect(cellOf(row, 'Node').dataset.sort).toBe('Raid01Stage03KeyItem');
 	});
 
 	it('gives a tag without a known region the same number of cells as any other row', () => {

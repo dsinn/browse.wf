@@ -9,7 +9,7 @@
 		<table class="table table-hover table-sort sticky-header">
 			<thead>
 				<tr>
-					<th class="data-sort">Location</th>
+					<th class="data-sort">Node</th>
 					<th class="numeric-sort order-by-desc text-end">Completions</th>
 					<th class="text-center" aria-label="Steel Path">
 						<span class="d-none d-lg-inline">Steel Path</span>

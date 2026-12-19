@@ -8,8 +8,12 @@ import {
 } from 'vitest';
 import {loadMock, setupMockFetch} from '@test/helpers/api-mocks';
 import {mockBootstrapTooltip} from '@test/helpers/dom-helpers';
+import {loadFixture} from '@test/helpers/fixture-loader';
 import {testCardFilters} from '@test/live/card-filters-factory';
+import {initializeCardFilters} from '../card-filters';
 import {resetTimerRegistry} from '../timer-registry';
+import {exportCache, fetchExport} from '../public-export-fetcher';
+import {withTranslationFallback} from '../translation-fallback';
 import {updateFissures} from './fissures';
 
 // Test generic card filter integration for Fissures card
@@ -170,11 +174,11 @@ describe('Void Fissures - updateFissures', () => {
 		mockBootstrapTooltip();
 		localStorage.clear();
 
-		(globalThis as any).fissureTiers = {
+		vi.stubGlobal('fissureTiers', {
 			VoidT1: 'Lith', VoidT2: 'Meso', VoidT3: 'Neo', VoidT4: 'Axi', VoidT5: 'Requiem', VoidT6: 'Omnia',
-		};
-		(globalThis as any).toTitleCase = (s: string) => s.replaceAll(/\b\w/gu, c => c.toUpperCase());
-		(globalThis as any).createExpiryBadge = () => document.createElement('span');
+		});
+		vi.stubGlobal('toTitleCase', (s: string) => s.replaceAll(/\b\w/gu, c => c.toUpperCase()));
+		vi.stubGlobal('createExpiryBadge', () => document.createElement('span'));
 
 		vi.useFakeTimers();
 	});
@@ -183,15 +187,12 @@ describe('Void Fissures - updateFissures', () => {
 		resetTimerRegistry();
 		vi.useRealTimers();
 		localStorage.clear();
-		delete (globalThis as any).worldState;
-		delete (globalThis as any).fissureTiers;
-		delete (globalThis as any).toTitleCase;
-		delete (globalThis as any).createExpiryBadge;
+		vi.unstubAllGlobals();
 	});
 
 	describe('rendering', () => {
 		beforeEach(() => {
-			(globalThis as any).worldState = loadMock('worldState.json');
+			vi.stubGlobal('worldState', loadMock('worldState.json'));
 			// Freeze time to within the mock worldState's fissure active window (Jan 11 2026 06:30 UTC)
 			vi.setSystemTime(1_768_131_600_000);
 		});
@@ -280,12 +281,126 @@ describe('Void Fissures - updateFissures', () => {
 		});
 	});
 
+	describe('Tau fissures', () => {
+		beforeEach(() => {
+			const now = 1_768_131_600_000;
+			vi.setSystemTime(now);
+			const mission = {
+				Activation: {$date: {$numberLong: String(now - 1000)}},
+				Expiry: {$date: {$numberLong: String(now + 7000)}},
+				Modifier: 'VoidT6',
+			};
+			vi.stubGlobal('worldState', {
+				ActiveMissions: [
+					{...mission, Node: 'TauNode122', MissionType: 'MT_INTEL'},
+					{
+						...mission, Node: 'TauNode156', MissionType: 'MT_CONVOY_DEFENSE', Hard: true,
+					},
+				],
+				VoidStorms: [],
+			});
+			// Exercise the shared fallback pipeline with no published regions or factions.
+			vi.mocked(fetch).mockResolvedValueOnce(Response.json({})).mockResolvedValueOnce(Response.json({}));
+			vi.stubGlobal('getDictPromise', async () => withTranslationFallback({}));
+		});
+
+		afterEach(() => {
+			exportCache.clear();
+		});
+
+		test('shows mission, faction, location and tileset without missing-node warnings', async () => {
+			const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+			await updateFissures(true);
+
+			const normal = document.querySelectorAll('#fissures-table td');
+			expect([...normal].slice(1).map(cell => cell.textContent)).toEqual(['Spy', 'Fornax Drowners', 'Fornax, Tau']);
+			expect(normal[3].querySelector('abbr')?.dataset.bsTitle).toBe('Fornax');
+			const steel = document.querySelectorAll('#sp-fissures-table td');
+			expect([...steel].slice(1).map(cell => cell.textContent)).toEqual(['Convoy', '', 'Basalt, Perita']);
+			expect(steel[3].querySelector('abbr')?.dataset.bsTitle).toBe('Perita');
+			expect(warn).not.toHaveBeenCalled();
+			warn.mockRestore();
+		});
+
+		test('keeps existing Spy and Convoy preferences', async () => {
+			localStorage.setItem('live.filter.fissures.MT_SPY', '0');
+			localStorage.setItem('live.filter.sp-fissures.MT_CONVOY_DEFENSE', '0');
+			await updateFissures(true);
+			expect(document.querySelector('#fissures-table')!.textContent).toContain('No missions to display');
+			expect(document.querySelector('#sp-fissures-table')!.textContent).toContain('No missions to display');
+		});
+
+		test.each(['fissures', 'sp-fissures'])('Survival controls both variants on %s', async card => {
+			document.body.innerHTML = loadFixture('live');
+			const missions = (window as any).worldState.ActiveMissions;
+			const mission = {...missions[0], Hard: card === 'sp-fissures', MissionType: 'MT_SURVIVAL'};
+			missions.splice(0, missions.length, {...mission, Node: 'TauNode124'}, {...mission, Node: 'TauNode152'});
+			localStorage.setItem(`live.filter.${card}.MT_SANDSTORM_SURVIVAL`, '0');
+			initializeCardFilters(card);
+			await updateFissures(true);
+
+			const panel = document.querySelector(`#${card}-filters`)!;
+			expect(panel.querySelector('[data-filter-type="MT_SANDSTORM_SURVIVAL"]')).toBeNull();
+			const table = document.querySelector(`#${card}-table`)!;
+			const names = [...table.querySelectorAll('td:nth-child(3)')].map(cell => cell.textContent);
+			expect(names).toEqual(['Survival', 'Sandstorm Survival']);
+
+			panel.querySelector<HTMLInputElement>('[data-filter-type="MT_SURVIVAL"]')!.click();
+			await updateFissures(true);
+			expect(table.textContent).toContain('No missions to display');
+		});
+
+		test.each([
+			['TauNode113', 'Mayhem'],
+			['TauNode121', 'Racket'],
+			['TauNode154', 'Engineer Defense'],
+			['TauNode155', 'Harvest'],
+			['TauNode156', 'Convoy'],
+		])('filters %s by its own %s checkbox on each card', async (nodeId, label) => {
+			document.body.innerHTML = loadFixture('live');
+			const missions = (window as any).worldState.ActiveMissions;
+			for (const mission of missions) {
+				mission.Node = nodeId;
+				mission.MissionType = 'MT_DEFENSE';
+			}
+
+			const cards = ['fissures', 'sp-fissures'];
+			for (const card of cards) {
+				localStorage.setItem(`live.filter.${card}.MT_DEFENSE`, '0');
+				initializeCardFilters(card);
+			}
+
+			await updateFissures(true);
+			for (const card of cards) {
+				const table = document.querySelector(`#${card}-table`)!;
+				expect(table.textContent).toContain(label);
+				const labels = document.querySelectorAll<HTMLLabelElement>(`#${card}-filters label`);
+				const checkbox = [...labels].find(element => element.textContent?.trim() === label)?.control;
+				expect(checkbox).toBeTruthy();
+				checkbox!.click();
+				await updateFissures(true);
+				expect(table.textContent).toContain('No missions to display');
+			}
+		});
+
+		test('uses published translations and leaves an unresolved faction blank', async () => {
+			const regions = await fetchExport('ExportRegions');
+			regions.TauNode122 = {
+				missionName: 'mission', name: 'node', systemName: 'planet', faction: 'unpublished',
+			};
+			vi.stubGlobal('getDictPromise', async () => ({mission: 'Translated Spy', node: 'Hub', planet: 'Planet'}));
+			await updateFissures(true);
+			const cells = document.querySelectorAll('#fissures-table td');
+			expect([...cells].slice(1).map(cell => cell.textContent)).toEqual(['Translated Spy', '', 'Hub, Planet']);
+		});
+	});
+
 	describe('node missing from ExportRegions', () => {
 		const NOW = 1_768_131_600_000;
 
 		beforeEach(() => {
 			vi.setSystemTime(NOW);
-			(globalThis as any).worldState = {
+			vi.stubGlobal('worldState', {
 				ActiveMissions: [{
 					Activation: {$date: {$numberLong: String(NOW - 1000)}},
 					Expiry: {$date: {$numberLong: String(NOW + 7000)}},
@@ -294,7 +409,7 @@ describe('Void Fissures - updateFissures', () => {
 					Modifier: 'VoidT1',
 				}],
 				VoidStorms: [],
-			};
+			});
 		});
 
 		test('renders an untranslated row with the raw node and world state mission type', async () => {
@@ -319,38 +434,194 @@ describe('Void Fissures - updateFissures', () => {
 		});
 	});
 
-	describe('expiry cleanup', () => {
-		const NOW = 1_768_131_600_000;
-
-		test('schedules a single re-render per distinct expiry, ~60s after expiry passes', async () => {
-			const expiry = NOW + 5000;
-			vi.setSystemTime(NOW);
-			(globalThis as any).worldState = {
-				ActiveMissions: [{
-					_id: {$oid: 'a'},
-					Region: 6,
-					Seed: 1,
-					Activation: {$date: {$numberLong: String(NOW - 1000)}},
-					Expiry: {$date: {$numberLong: String(expiry)}},
-					Node: 'SolNode20',
-					MissionType: 'MT_EXTERMINATION',
-					Modifier: 'VoidT1',
-					Hard: false,
-				}],
-				VoidStorms: [],
-			};
-
-			await updateFissures(true);
-			expect(document.querySelectorAll('#fissures-table tbody tr')).toHaveLength(1);
-
-			// Just past real expiry, but still within the 60s grace period: row should remain
-			await vi.advanceTimersByTimeAsync(6000);
-			expect(document.querySelectorAll('#fissures-table tbody tr')).toHaveLength(1);
-
-			// Past expiry + 60s: the scheduled setTimeout should fire and clear the row
-			await vi.advanceTimersByTimeAsync(60_000);
-			const emptyStateRow = document.querySelector('#fissures-table tbody tr td');
-			expect(emptyStateRow?.textContent).toContain('No missions to display');
+	describe('same-node conflicts', () => {
+		const now = 1_768_131_600_000;
+		const mission = (isHard: boolean, activation: number, expiry = 90_000) => ({
+			Node: 'SolNode20',
+			Hard: isHard,
+			Modifier: 'VoidT2',
+			Activation: {$date: {$numberLong: String(now + activation)}},
+			Expiry: {$date: {$numberLong: String(now + expiry)}},
 		});
+		const icon = (card: string) => document.querySelector<HTMLElement>(`#${card}-table [role="img"]`);
+		const withoutTimestamps = (title?: string) => title?.replace(
+			/from [^(]+ to [^(]+ \(/u,
+			'from <start> to <end> (',
+		);
+
+		beforeEach(() => {
+			vi.setSystemTime(now);
+		});
+
+		test.each([true, false])('the later activation wins even when its tier is filtered out (Steel Path wins = %s)', async hard => {
+			const winner = hard ? 'sp-fissures' : 'fissures';
+			const older = hard ? 'fissures' : 'sp-fissures';
+			vi.stubGlobal('worldState', {
+				ActiveMissions: [mission(hard, -1000, 5000), mission(!hard, -2000)],
+				VoidStorms: [],
+			});
+			await updateFissures(true);
+			expect(icon(winner)?.dataset.bsTitle).toBe(
+				`This fissure has overridden the ${hard ? 'Normal' : 'Steel Path'} fissure on this node.`,
+			);
+			expect(withoutTimestamps(icon(older)?.dataset.bsTitle)).toBe(
+				`Available again from <start> to <end> (~1 minute), after the newer ${hard ? 'Steel Path' : 'Normal'} fissure expires.`,
+			);
+
+			localStorage.setItem(`live.filter.${winner}.VoidT2`, '0');
+			await updateFissures(true);
+			expect(icon(winner)).toBeNull();
+			expect(icon(older)).toBeTruthy();
+
+			await vi.advanceTimersByTimeAsync(6000);
+			expect(icon(older)).toBeNull();
+			expect(document.querySelector(`#${older}-table abbr`)).toBeTruthy();
+		});
+
+		test.each([
+			[false, 'Normal', 'fissures'],
+			[true, 'Steel Path', 'sp-fissures'],
+		] as const)('distinguishes two fissures in the same mode (Steel Path = %s)', async (isHard, mode, card) => {
+			vi.stubGlobal('worldState', {
+				ActiveMissions: [mission(isHard, -2000), mission(isHard, -1000)],
+				VoidStorms: [],
+			});
+			await updateFissures(true);
+			const icons = document.querySelectorAll<HTMLElement>(`#${card}-table [role="img"]`);
+			expect(icons[0].dataset.bsTitle).toBe(`This fissure has been overridden by the other ${mode} fissure on this node.`);
+			expect(icons[1].dataset.bsTitle).toBe(`This fissure has overridden the other ${mode} fissure on this node.`);
+		});
+
+		test.each([
+			[1000, '1 second'],
+			[59_000, '59 seconds'],
+			[60_000, '~1 minute'],
+			[110_000, '~2 minutes'],
+		] as const)('shows the approximate duration of a %i ms availability window', async (duration, expected) => {
+			vi.stubGlobal('worldState', {
+				ActiveMissions: [mission(false, -2000, 5000 + duration), mission(true, -1000, 5000)],
+				VoidStorms: [],
+			});
+			await updateFissures(true);
+			expect(withoutTimestamps(icon('fissures')?.dataset.bsTitle)).toBe(
+				`Available again from <start> to <end> (${expected}), after the newer Steel Path fissure expires.`,
+			);
+		});
+
+		test('waits for all newer fissures and only promises a return if there is time left', async () => {
+			vi.stubGlobal('worldState', {
+				ActiveMissions: [
+					mission(false, -4000, 30_000),
+					mission(true, -3000, 10_000),
+					mission(true, -2000, 20_000),
+					mission(false, -1000, 5000),
+				],
+				VoidStorms: [],
+			});
+			await updateFissures(true);
+			const normal = document.querySelectorAll<HTMLElement>('#fissures-table [role="img"]');
+			expect(withoutTimestamps(normal[1].dataset.bsTitle)).toBe(
+				'Available again from <start> to <end> (10 seconds), after all newer fissures on this node have expired.',
+			);
+			expect(icon('sp-fissures')?.dataset.bsTitle).toBe('This fissure has been overridden by the newest Normal fissure on this node.');
+
+			await vi.advanceTimersByTimeAsync(6000);
+			expect(withoutTimestamps(icon('fissures')?.dataset.bsTitle)).toBe(
+				'Available again from <start> to <end> (10 seconds), after the newer Steel Path fissure expires.',
+			);
+			await vi.advanceTimersByTimeAsync(15_000);
+			expect(icon('fissures')).toBeNull();
+			expect(document.querySelector('#fissures-table abbr')).toBeTruthy();
+		});
+
+		test('identifies the newest fissure when three share a mode', async () => {
+			vi.stubGlobal('worldState', {
+				ActiveMissions: [mission(false, -3000), mission(false, -2000), mission(false, -1000)],
+				VoidStorms: [],
+			});
+			await updateFissures(true);
+			const icons = document.querySelectorAll<HTMLElement>('#fissures-table [role="img"]');
+			expect(icons[0].dataset.bsTitle).toBe('This fissure has been overridden by the newest Normal fissure on this node.');
+			expect(icons[2].dataset.bsTitle).toBe('This fissure has overridden the other Normal fissures on this node.');
+		});
+
+		test.each([true, false])('tied older fissures share a return time regardless of input order (Steel Path first = %s)', async isSteelFirst => {
+			const normal = mission(false, -2000, 30_000);
+			const steel = mission(true, -2000, 40_000);
+			const tied = isSteelFirst ? [steel, normal] : [normal, steel];
+			vi.stubGlobal('worldState', {
+				ActiveMissions: [mission(false, -1000, 20_000), ...tied, mission(true, -3000, 50_000)],
+				VoidStorms: [],
+			});
+			await updateFissures(true);
+
+			const titles = (card: string) => [...document.querySelectorAll<HTMLElement>(`#${card}-table [role="img"]`)]
+				.map(element => withoutTimestamps(element.dataset.bsTitle));
+			expect(titles('fissures')).toEqual([
+				'This fissure has overridden the other Normal and Steel Path fissures on this node.',
+				'Available again from <start> to <end> (10 seconds), after the newer Normal fissure expires.',
+			]);
+			expect(titles('sp-fissures')).toEqual([
+				'Available again from <start> to <end> (20 seconds), after the newer Normal fissure expires.',
+				'Available again from <start> to <end> (10 seconds), after all newer fissures on this node have expired.',
+			]);
+		});
+
+		test('rechecks a tied lead at expiry without waiting for a poll or the cleanup grace period', async () => {
+			vi.stubGlobal('worldState', {
+				ActiveMissions: [mission(false, -1000, 5000), mission(true, -1000, 20_000), mission(false, -2000, 30_000)],
+				VoidStorms: [],
+			});
+			await updateFissures(true);
+			expect(icon('fissures')).toBeNull();
+			expect(icon('sp-fissures')).toBeNull();
+
+			await vi.advanceTimersByTimeAsync(5000);
+			expect(icon('sp-fissures')?.dataset.bsTitle).toBe('This fissure has overridden the Normal fissure on this node.');
+			expect(withoutTimestamps(icon('fissures')?.dataset.bsTitle)).toBe(
+				'Available again from <start> to <end> (10 seconds), after the newer Steel Path fissure expires.',
+			);
+		});
+
+		test('ignores ties, inactive missions and Void Storms, and detects a change below the latest activation', async () => {
+			const active = [mission(true, -2000), mission(false, -2000), mission(false, 5000), mission(true, -3000, -1)];
+			vi.stubGlobal('worldState', {
+				ActiveMissions: active,
+				VoidStorms: [{...mission(false, -500), ActiveMissionTier: 'VoidT2'}],
+			});
+			await updateFissures(true);
+			expect(icon('fissures')).toBeNull();
+			expect(icon('sp-fissures')).toBeNull();
+			expect(icon('rj-fissures')).toBeNull();
+
+			active[0] = mission(true, -1000);
+			await updateFissures();
+			expect(icon('fissures')?.dataset.bsTitle).toBe('This fissure has been overridden by the Steel Path fissure on this node.');
+			expect(icon('rj-fissures')).toBeNull();
+		});
+	});
+
+	test('keeps ordinary expiries through a poll and removes each after its 60-second grace period', async () => {
+		const worldState = loadMock('worldState-fissures-expiry.json');
+		vi.stubGlobal('worldState', worldState);
+		vi.setSystemTime(worldState.Time * 1000);
+		const table = document.querySelector('#fissures-table')!;
+
+		// Telesto expires at +5s and Ose at +100s.
+		await updateFissures(true);
+		expect(table.textContent).toContain('Telesto');
+		expect(table.textContent).toContain('Ose');
+
+		await vi.advanceTimersByTimeAsync(64_000);
+		worldState.ActiveMissions.shift();
+		await updateFissures();
+		expect(table.textContent).toContain('Telesto');
+
+		await vi.advanceTimersByTimeAsync(1000);
+		expect(table.textContent).not.toContain('Telesto');
+		expect(table.textContent).toContain('Ose');
+
+		await vi.advanceTimersByTimeAsync(95_000);
+		expect(table.textContent).toContain('No missions to display');
 	});
 });

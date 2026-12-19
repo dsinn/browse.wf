@@ -2,18 +2,117 @@ import {isFilterEnabled} from '../card-filters.js';
 import {fetchExport} from '../public-export-fetcher.js';
 import {canonicalizeMissionType} from '../helpers/mission-helpers.js';
 import {getTileset, formatTileset} from '../helpers/tileset-helpers.js';
-import {addTooltip} from '../tooltip.js';
+import {addTooltip, disposeTooltips} from '../tooltip.js';
 import {scheduleAt} from '../timer-registry.js';
 
-let latestRenderedFissureTime = 0;
-const fissuresScheduledExpiries = new Set<number>();
+let renderedFissures: Fissure[] | undefined;
+let cancelExpiryRefresh: (() => void) | undefined;
 const warnedUnknownNodes = new Set<string>();
+
+type FissureConflict = {
+	status: 'overriding' | 'overridden' | 'waiting';
+	message: string;
+};
+
+const conflictIcons = {
+	overriding: 'ℹ️',
+	overridden: '❌',
+	waiting: '⏳',
+} satisfies Record<FissureConflict['status'], string>;
+
+type Fissure = {
+	Category: 'fissures' | 'sp-fissures' | 'rj-fissures';
+	activation: number;
+	expiry: number;
+	Node: string;
+	MissionType?: string;
+	Modifier: string;
+	hasCompetition?: boolean;
+	conflict?: FissureConflict;
+};
+
+function availabilityDuration(durationMs: number): string {
+	const shouldUseMinutes = durationMs >= 60_000;
+	const unit = shouldUseMinutes ? 'minute' : 'second';
+	const count = Math.max(1, Math.round(durationMs / (shouldUseMinutes ? 60_000 : 1000)));
+	return `${shouldUseMinutes ? '~' : ''}${count} ${unit}${count === 1 ? '' : 's'}`;
+}
+
+/**
+ Marks active Normal and Steel Path fissures before filtering. The latest activation
+ wins each node. An older fissure can return only if it outlasts every newer one.
+ @see [Void Fissure conflicts](../../docs/fissure-conflicts.md)
+ */
+function markConflicts(fissures: Fissure[]): void {
+	const byNode = Map.groupBy(fissures, f => f.Node);
+	for (const group of byNode.values()) {
+		if (group.length < 2) {
+			continue;
+		}
+
+		// Even an unmarked tie needs an immediate refresh when a contender expires.
+		for (const fissure of group) {
+			fissure.hasCompetition = true;
+		}
+
+		// List Normal first for tied activations, without giving it priority.
+		group.sort((a, b) => b.activation - a.activation || a.Category.localeCompare(b.Category));
+		const [winner, ...others] = group;
+		if (winner.activation === others[0].activation) {
+			continue;
+		}
+
+		const mode = (f: Fissure) => f.Category === 'sp-fissures' ? 'Steel Path' : 'Normal';
+		const modes = new Set(others.map(f => mode(f)));
+		const winnerMode = mode(winner);
+		const hasSameMode = modes.has(winnerMode);
+		const overriddenModes = (hasSameMode ? 'other ' : '') + [...modes].join(' and ');
+		const qualifier = group.length === 2 ? 'other' : 'newest';
+		const overridingMode = hasSameMode ? `${qualifier} ${winnerMode}` : winnerMode;
+		winner.conflict = {
+			status: 'overriding',
+			message: `This fissure has overridden the ${overriddenModes} ${others.length === 1 ? 'fissure' : 'fissures'} on this node.`,
+		};
+		// Only strictly newer activations can delay a fissure's return.
+		let blockedUntil = winner.expiry;
+		for (const peers of Map.groupBy(others, f => f.activation).values()) {
+			const reason = blockedUntil === winner.expiry
+				? `the newer ${winnerMode} fissure expires`
+				: 'all newer fissures on this node have expired';
+			for (const other of peers) {
+				other.conflict = other.expiry > blockedUntil
+					? {status: 'waiting', message: availabilityMessage(blockedUntil, other.expiry, reason)}
+					: {status: 'overridden', message: `This fissure has been overridden by the ${overridingMode} fissure on this node.`};
+			}
+
+			blockedUntil = Math.max(blockedUntil, ...peers.map(f => f.expiry));
+		}
+	}
+}
+
+function availabilityMessage(startMs: number, endMs: number, reason: string): string {
+	const start = new Date(startMs).toLocaleTimeString();
+	const end = new Date(endMs).toLocaleTimeString();
+	const duration = availabilityDuration(endMs - startMs);
+	return `Available again from ${start} to ${end} (${duration}), after ${reason}.`;
+}
+
+function getFissureMissionType(node: any, fissure: Fissure): string {
+	// Railjack filters use the mission name without its localization prefix.
+	return fissure.Category === 'rj-fissures'
+		? node?.missionName?.replace('/Lotus/Language/Missions/MissionName_', '') ?? ''
+		: node?.missionType ?? fissure.MissionType ?? '';
+}
+
+function resolveFissureLabel(mission: string | undefined, missionType: string): string {
+	return window.toTitleCase(mission || missionType.replace(/^MT_/u, '').replaceAll('_', ' ').toLowerCase() || 'unknown');
+}
 
 function buildFissureRow(
 	dict: Record<string, string>,
 	exports: {regions: any; factions: any; tiers: any},
 	renderedTierHeadings: Record<string, Set<string>>,
-	fissure: any,
+	fissure: Fissure,
 ): HTMLTableRowElement | undefined {
 	const node = exports.regions[fissure.Node];
 	// Node not in the public export yet (e.g. added by a game update); render what the world state gives us
@@ -24,13 +123,7 @@ function buildFissureRow(
 
 	const tier = fissure.Modifier; // VoidT1 = Lith, VoidT2 = Meso, etc.
 	const cardName = fissure.Category; // "fissures", "sp-fissures", or "rj-fissures"
-	// Railjack missions use node.missionName (strip prefix for cleaner localStorage keys)
-	// Unknown nodes fall back to the world state's MissionType (absent for Void Storms)
-	const missionType: string = node
-		? (cardName === 'rj-fissures'
-			? node.missionName.replace('/Lotus/Language/Missions/MissionName_', '')
-			: node.missionType)
-		: (fissure.MissionType ?? '');
+	const missionType = getFissureMissionType(node, fissure);
 
 	if (!isFilterEnabled(cardName, tier) || !isFilterEnabled(cardName, canonicalizeMissionType(missionType))) {
 		return undefined;
@@ -52,27 +145,25 @@ function buildFissureRow(
 	// Expiry column
 	{
 		const td = document.createElement('td');
-		td.append(window.createExpiryBadge(fissure.Expiry.$date.$numberLong, 'Expired'));
+		td.append(window.createExpiryBadge(fissure.expiry, 'Expired'));
 		tr.append(td);
 	}
 
 	// Mission type + Level range column
-	{
-		const td = document.createElement('td');
-		td.textContent = node
-			? window.toTitleCase(dict[node.missionName])
-			: window.toTitleCase(missionType.replace(/^MT_/u, '').replaceAll('_', ' ').toLowerCase() || 'unknown');
-		if (node && cardName === 'rj-fissures') {
-			// Void Storms: show level range with +10 adjustment
-			const adjustedMin = (node.minEnemyLevel as number) + 10;
-			const adjustedMax = (node.maxEnemyLevel as number) + 10;
-			td.textContent += ` (${adjustedMin}-${adjustedMax})`;
-		} else {
-			// Normal and Steel Path fissures: omit level range (inconsistent/incorrect data)
-		}
-
-		tr.append(td);
+	const missionCell = document.createElement('td');
+	missionCell.textContent = resolveFissureLabel(node && dict[node.missionName], missionType);
+	if (cardName === 'rj-fissures' && Number.isFinite(node?.minEnemyLevel) && Number.isFinite(node?.maxEnemyLevel)) {
+		// Normal Void Storms add 10 to the node levels. Steel Path adds another 50.
+		const adjustedMin = (node.minEnemyLevel as number) + 10;
+		const adjustedMax = (node.maxEnemyLevel as number) + 10;
+		const range = document.createElement('abbr');
+		range.textContent = `(${adjustedMin}-${adjustedMax})`;
+		range.tabIndex = 0;
+		addTooltip(range, `Steel Path: ${adjustedMin + 50}-${adjustedMax + 50}`);
+		missionCell.append(' ', range);
 	}
+
+	tr.append(missionCell);
 
 	// Faction column (only show when systemIndex != 21)
 	{
@@ -86,18 +177,42 @@ function buildFissureRow(
 
 	tr.append(buildLocationCell(dict, node, fissure.Node));
 
+	if (fissure.conflict) {
+		showConflict(tr, missionCell, fissure.conflict);
+	}
+
 	return tr;
+}
+
+function showConflict(tr: HTMLTableRowElement, missionCell: HTMLTableCellElement, {status, message}: FissureConflict) {
+	// Keep the shared tier heading and conflict icon at full opacity.
+	if (status !== 'overriding') {
+		const name = document.createElement('span');
+		name.classList.add('opacity-50');
+		name.textContent = missionCell.textContent;
+		missionCell.replaceChildren(name);
+		for (const cell of tr.querySelectorAll('td')) {
+			if (cell !== missionCell) {
+				cell.classList.add('opacity-50');
+			}
+		}
+	}
+
+	const icon = document.createElement('span');
+	icon.textContent = conflictIcons[status];
+	icon.tabIndex = 0;
+	icon.setAttribute('role', 'img');
+	icon.setAttribute('aria-label', message);
+	addTooltip(icon, message);
+	missionCell.prepend(icon, '\u{A0}');
 }
 
 function buildLocationCell(dict: Record<string, string>, node: any, nodeId: string): HTMLTableCellElement {
 	const td = document.createElement('td');
-	if (!node) {
-		td.textContent = nodeId;
-		return td;
-	}
-
-	const locationText = dict[node.name] + ', ' + dict[node.systemName];
-	const tileset = getTileset(node);
+	const name = node && dict[node.name];
+	const system = node && dict[node.systemName];
+	const locationText = name && system ? `${name}, ${system}` : nodeId;
+	const tileset = node && getTileset(node);
 	if (tileset) {
 		const abbr = document.createElement('abbr');
 		abbr.textContent = locationText;
@@ -117,48 +232,57 @@ export async function updateFissures(shouldForceRender = false) {
 		fetchExport('ExportFactions'),
 	]);
 
-	// Skip re-render if no new mission has entered the set
-	// (expiry-based re-renders handle removals; we only need to catch additions here)
 	const now = Date.now();
-	let maxActivation = 0;
-	for (const f of [...(window as any).worldState.ActiveMissions, ...(window as any).worldState.VoidStorms]) {
-		const activation = Number(f.Activation.$date.$numberLong);
-		if (activation <= now && now < Number(f.Expiry.$date.$numberLong)) {
-			maxActivation = Math.max(maxActivation, activation);
+	const {ActiveMissions, VoidStorms} = (window as any).worldState;
+	const fissures: Fissure[] = [];
+	function addActive(mission: any, category: Fissure['Category']) {
+		const activation = Number(mission.Activation.$date.$numberLong);
+		const expiry = Number(mission.Expiry.$date.$numberLong);
+		if (activation <= now && now < expiry) {
+			fissures.push({
+				Category: category,
+				activation,
+				expiry,
+				Node: mission.Node,
+				MissionType: mission.MissionType,
+				Modifier: category === 'rj-fissures' ? mission.ActiveMissionTier : mission.Modifier,
+			});
 		}
 	}
 
-	if (!shouldForceRender && maxActivation === latestRenderedFissureTime) {
-		return;
+	for (const mission of ActiveMissions) {
+		addActive(mission, mission.Hard ? 'sp-fissures' : 'fissures');
 	}
 
-	latestRenderedFissureTime = maxActivation;
+	// Resolve conflicts before applying card filters.
+	markConflicts(fissures);
 
-	const fissures: any[] = Array.from((window as any).worldState.ActiveMissions, (fissure: any) => ({
-		Category: fissure.Hard ? 'sp-fissures' : 'fissures',
-		Hard: fissure.Hard,
-		Activation: fissure.Activation,
-		Expiry: fissure.Expiry,
-		Node: fissure.Node,
-		MissionType: fissure.MissionType,
-		Modifier: fissure.Modifier,
-	}));
-
-	for (const fissure of (window as any).worldState.VoidStorms) {
-		fissures.push({
-			Category: 'rj-fissures',
-			Hard: false,
-			Activation: fissure.Activation,
-			Expiry: fissure.Expiry,
-			Node: fissure.Node,
-			Modifier: fissure.ActiveMissionTier,
-		});
+	// Each Railjack Void Storm is shared by Normal and Steel Path.
+	for (const storm of VoidStorms) {
+		addActive(storm, 'rj-fissures');
 	}
+
+	// Ordinary expiries alone shouldn't trigger a rebuild during the cleanup grace period.
+	// Keep expired conflicts in the comparison so their markers clear immediately.
+	if (!shouldForceRender && renderedFissures) {
+		const previous = renderedFissures.filter(f => f.hasCompetition || f.expiry > now);
+		if (JSON.stringify(fissures) === JSON.stringify(previous)) {
+			return;
+		}
+	}
+
+	renderedFissures = [...fissures];
+	// Clear conflict markers at expiry without waiting for the usual cleanup grace period.
+	cancelExpiryRefresh?.();
+	const nextRefresh = Math.min(...fissures.map(f => f.hasCompetition ? f.expiry : f.expiry + 60_000));
+	cancelExpiryRefresh = Number.isFinite(nextRefresh)
+		? scheduleAt(nextRefresh, async () => updateFissures(true))
+		: undefined;
 
 	// Sort by tier first, then by expiry within each tier
 	fissures.sort((a, b) => {
 		const tierDiff = (a.Modifier.codePointAt(5) ?? 0) - (b.Modifier.codePointAt(5) ?? 0);
-		return tierDiff === 0 ? Number(a.Expiry.$date.$numberLong) - Number(b.Expiry.$date.$numberLong) : tierDiff;
+		return tierDiff === 0 ? a.expiry - b.expiry : tierDiff;
 	});
 
 	const tbody = {
@@ -173,32 +297,12 @@ export async function updateFissures(shouldForceRender = false) {
 		'rj-fissures': new Set<string>(),
 	};
 
-	// Schedule re-render when each active fissure expires
-	const activeFissureExpiries = new Set(fissures
-		.filter(f => Date.now() >= Number(f.Activation.$date.$numberLong) && Date.now() < Number(f.Expiry.$date.$numberLong))
-		.map(f => Number(f.Expiry.$date.$numberLong)));
-	for (const expiry of activeFissureExpiries) {
-		if (fissuresScheduledExpiries.has(expiry)) {
-			continue;
-		}
-
-		fissuresScheduledExpiries.add(expiry);
-		scheduleAt(expiry + 60_000, () => {
-			fissuresScheduledExpiries.delete(expiry);
-			void updateFissures(true);
-		});
-	}
-
 	const {fissureTiers} = (globalThis as any);
 
 	for (const fissure of fissures) {
-		if (Date.now() < Number(fissure.Activation.$date.$numberLong)) {
-			// Not yet active; expiry-based re-render will handle it when worldState refreshes
-		} else if (Date.now() < Number(fissure.Expiry.$date.$numberLong)) {
-			const row = buildFissureRow(dict, {regions: ExportRegions, factions: ExportFactions, tiers: fissureTiers}, renderedTierHeadings, fissure);
-			if (row) {
-				tbody[fissure.Category as keyof typeof tbody].append(row);
-			}
+		const row = buildFissureRow(dict, {regions: ExportRegions, factions: ExportFactions, tiers: fissureTiers}, renderedTierHeadings, fissure);
+		if (row) {
+			tbody[fissure.Category].append(row);
 		}
 	}
 
@@ -215,9 +319,11 @@ export async function updateFissures(shouldForceRender = false) {
 		tbody[category as keyof typeof tbody].append(tr);
 	}
 
-	document.querySelector('#fissures-table')!.replaceChildren(tbody.fissures);
-	document.querySelector('#sp-fissures-table')!.replaceChildren(tbody['sp-fissures']);
-	document.querySelector('#rj-fissures-table')!.replaceChildren(tbody['rj-fissures']);
+	for (const [category, body] of Object.entries(tbody)) {
+		const table = document.querySelector(`#${category}-table`)!;
+		disposeTooltips(table);
+		table.replaceChildren(body);
+	}
 }
 
 window.updateFissures = updateFissures;

@@ -17,16 +17,22 @@ function renderFissureFilters(string $keyPrefix): void
 
 	$missionTypes = [
 		'MT_ALCHEMY' => 'Alchemy',
+		// Shouldn't be possible with fissures:
+		// 'MT_ASSASSINATION' => 'Assassination',
 		'MT_ASSAULT' => 'Assault',
 		'MT_CAPTURE' => 'Capture',
-		'MT_CONVOY_DEFENSE' => 'Convoy Defense',
+		'MT_CONVOY_DEFENSE' => 'Convoy',
 		'MT_DEFENSE' => 'Defense',
 		'MT_ARTIFACT' => 'Disruption',
+		'MT_ENGINEER_DEFENSE' => 'Engineer Defense',
 		'MT_EXCAVATE' => 'Excavation',
 		'MT_EXTERMINATION' => 'Exterminate',
+		'MT_HARVEST' => 'Harvest',
 		'MT_HIVE' => 'Hive',
 		'MT_TERRITORY' => 'Interception',
+		'MT_MAYHEM' => 'Mayhem',
 		'MT_MOBILE_DEFENSE' => 'Mobile Defense',
+		'MT_RACKET' => 'Racket',
 		'MT_RESCUE' => 'Rescue',
 		'MT_SABOTAGE' => 'Sabotage',
 		'MT_SPY' => 'Spy',

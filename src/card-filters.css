@@ -47,22 +47,13 @@
 
 /* Vertical grid layout for filter checkboxes (flows top-to-bottom, then left-to-right) */
 .filter-grid-vertical {
-	display: grid;
-	grid-auto-flow: column;
-	gap: 0.25rem 1rem;
-	grid-template-rows: repeat(16, auto); /* Mobile: 1 column, 16 rows */
+	columns: 12rem 3;
+	column-gap: 1rem;
 }
 
-@media (min-width: 576px) {
-	.filter-grid-vertical {
-		grid-template-rows: repeat(8, auto); /* Small: 2 columns, 8 rows each */
-	}
-}
-
-@media (min-width: 768px) {
-	.filter-grid-vertical {
-		grid-template-rows: repeat(6, auto); /* Medium+: 3 columns, 6 rows (distributes 16 items) */
-	}
+.filter-grid-vertical .form-check {
+	break-inside: avoid;
+	padding-bottom: 0.25rem;
 }
 
 /* Vertical grid for tier checkboxes (adapts to 4-6 items) */

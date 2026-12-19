@@ -1,7 +1,19 @@
 /**
  Canonicalizes a mission type string for filter key lookup.
- MT_INTEL and MT_SPY both represent "Spy" to players, so they share one filter key.
+ Mission variants can share a checkbox while keeping their own display names.
  */
 export function canonicalizeMissionType(missionType: string): string {
-	return missionType === 'MT_INTEL' ? 'MT_SPY' : missionType;
+	switch (missionType) {
+		case 'MT_INTEL': {
+			return 'MT_SPY';
+		}
+
+		case 'MT_SANDSTORM_SURVIVAL': {
+			return 'MT_SURVIVAL';
+		}
+
+		default: {
+			return missionType;
+		}
+	}
 }

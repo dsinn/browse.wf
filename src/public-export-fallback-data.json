@@ -58,6 +58,18 @@
 				{"level": 4, "name": "Celebrity", "minStanding": 141000, "maxStanding": 240000},
 				{"level": 5, "name": "Blockbuster", "minStanding": 240000, "maxStanding": 372000}
 			]
+		},
+		"HighMoonSyndicate": {
+			"name": "Cleaving Glaive",
+			"dailyLimitBin": "STANDING_LIMIT_BIN_GLAIVE",
+			"titles": [
+				{"level": 0, "name": "Neutral", "minStanding": 0, "maxStanding": 5000},
+				{"level": 1, "name": "Ancient Foe", "minStanding": 5000, "maxStanding": 27000},
+				{"level": 2, "name": "Distrusted", "minStanding": 27000, "maxStanding": 71000},
+				{"level": 3, "name": "Tolerated", "minStanding": 71000, "maxStanding": 141000},
+				{"level": 4, "name": "Sump-Killer", "minStanding": 141000, "maxStanding": 240000},
+				{"level": 5, "name": "Glaive-Friend", "minStanding": 240000, "maxStanding": 372000}
+			]
 		}
 	},
 	"ExportRegions": {

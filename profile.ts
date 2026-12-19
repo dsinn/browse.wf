@@ -58,12 +58,13 @@ const syndicateTags = [
 	"EntratiLabSyndicate",
 	"HexSyndicate",
 
-	"KahlSyndicate",
 	"NIGHTWAVE",
 	"LibrarySyndicate",
 	"TauFornaxSyndicate",
+	"HighMoonSyndicate",
 	"ConclaveSyndicate",
 	"EventSyndicate",
+	"KahlSyndicate",
 ];
 const vallisRaceNames = [0, "Puffin’ Pastures", "Bomb the Spaceport", "Shaving Nef", "Anyo’s Ointment", "Grinding the Void", "Fortuna’s Folley", "Taxman’s Curve", "Kubrodon Twist", "Mumsie Dadsie", "Catalyst", "Skeggin’ Out", "Deathgrip", "Dog Line", "River Run", "The Hard Way", "Sky-Eye", "Pobber’s Drop", "Lord of the Board", "Breakdown Or Bust", "Frost Merchant", "Roky’s Roll", "Meat and Greet"];
 const platformNames = {

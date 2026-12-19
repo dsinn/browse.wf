@@ -109,9 +109,16 @@ test.describe('Profile Page (/profile.php)', () => {
 			const response = await route.fetch();
 			const profile = await response.json();
 			profile.Results[0].Missions = [{Tag: 'TauNode104', Completes: 3}, {Tag: 'TauNode155', Completes: 2}, {Tag: 'PeritaHub', Completes: 1}];
-			profile.Results[0].Affiliations.push({Tag: 'TauFornaxSyndicate', Title: 2, Standing: 27_100});
+			profile.Results[0].Affiliations.push(
+				{Tag: 'TauFornaxSyndicate', Title: 2, Standing: 27_100},
+				{Tag: 'HighMoonSyndicate', Title: 3, Standing: 71_125},
+			);
+			profile.Results[0].DailyAffiliationGlaive = 0;
 			profile.Stats.Enemies = enemies;
 			await route.fulfill({response, json: profile});
+		});
+		await page.addInitScript(() => {
+			localStorage.setItem('profile.dataFetchedAt', String(Date.now()));
 		});
 		await page.goto('/profile');
 		await page.click('a[data-tab="missions"]');
@@ -151,6 +158,11 @@ test.describe('Profile Page (/profile.php)', () => {
 		const alliance = page.locator('#syndicates .card').filter({hasText: 'Fornax Alliance'});
 		await expect(alliance).toContainText('Rank 2 · Feature');
 		await expect(alliance).toContainText('Standing: 100 / 44,000');
+		const glaive = page.locator('#syndicates .card').filter({hasText: 'Cleaving Glaive'});
+		await expect(glaive).toContainText('Rank 3 · Tolerated');
+		await expect(glaive).toContainText('Standing: 125 / 70,000');
+		await expect(glaive).toContainText('Daily standing left: 0 /');
+		await expect(page.locator('#syndicates .card-title').last()).toHaveText('Garrison');
 
 		await page.click('a[data-tab="stats"]');
 		await showStatsTable(page, 'enemies', {Stats: {Enemies: enemies}});

@@ -31,7 +31,8 @@ This is a fork of Sainan-senpai's [calamity-inc/browse.wf](https://github.com/ca
   - Invasions: Filter by reward item
 - **Checkbox linking**: Checking/unchecking a Netracell or Narmer bounty box propagates to adjacent boxes; checking an Archimedea box auto-checks two Netracell boxes
 - **News card styling**: More closely resembles the in-game UI
-- **Improved void fissures UI**: Enhanced layout, sorted by expiry for each relic tier/era
+- **Improved Void Fissures UI**. Fissures are sorted by expiry within each relic tier, with indicators showing when a newer fissure overrides another on the same node. [Void Fissure conflict rules](docs/fissure-conflicts.md)
+- **Tau Alerts and Void Fissures**. Fornax and Perita missions show location and mission names, including Fornax hubs. Alerts use fallback names for Tau rewards such as Fornax Alliance cards and Chips.
 - **Enhanced invasion info**: Populated with and sorted by progress data; mission type icons replacing the unreliable dynamic mission type column; duplicate active-node invasions sorted to bottom
 - **Sortie locations**: Mission locations now displayed in the Sortie card
 - **Notification icons**: Bells now use a colour/fill pattern (coloured when enabled, grayscale when disabled) instead of bell/bell-slash icons, matching more modern UX patterns.
@@ -64,18 +65,20 @@ A rewrite of the upstream calculator (`/rivencalc` now redirects to `/riven-calc
     - Totals by category/faction above the entries
     - Sortable columns
     - Category/faction filter bar, a rank column that follows the sort
+    - Fallback names for Tau enemies and faction filters for Fornax Drowners and Sump Dazannah
     - Untranslated items normally hidden can be displayed by checking the "Show unnamed" box
     - Used %, Fired, and Hit % columns for equipment
   - **Abilities**: Per-ability cast counts, sortable by column and filterable by category
-  - **Missions**: Completions totalled by system, faction, mission type, or tileset, with each group's share of all completions and its Node Clears (nodes completed, and how many of those on the Steel Path, out of all nodes)
+  - **Missions**. Completions totalled by region, faction, mission type, or tileset, with each group's share of all completions and its Node Clears (nodes completed, and how many of those on the Steel Path, out of all nodes)
   - **Races**: K-Drive race high scores
   - **Quality of life improvements**: Sticky headers, increased precision for certain stats, tooltips with exact numbers, etc.
 - **Missions tab**:
-  - Sortable columns, each node's system, faction, mission type, level, mastery exp, tileset, and Dark Sector bonuses (with tiered icons by bonus amount)
+  - Sortable columns for each node's region, faction, mission type, level, mastery exp, tileset, and Dark Sector bonuses (with tiered icons by bonus amount)
+  - Region filters for Fornax and Perita, with starting hub names on Fornax mission rows and World-Seeder Oasis shown for Perita
   - Filters for most columns, with a search box for each dropdown
   - Sticky headers and sticky Node column
   - Less important columns are hidden on narrower screens
-- **Syndicate progress bars**: Visual standing progress bars on each syndicate card
+- **Syndicate standing**. Shows rank progress and remaining daily standing where available, including Fornax Alliance and Cleaving Glaive.
 
 #### Other pages
 

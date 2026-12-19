@@ -1,0 +1,279 @@
+{
+	"ExportChallenges": {
+		"/Lotus/Types/Challenges/EntratiLab/EntratiLabNearConduitVulnerabilityChallenge": {
+			"name": "/Lotus/Language/EntratiLab/EntratiGeneral/Challenge_EntratiLabNearConduitVulnerabilityChallenge_Name",
+			"description": "/Lotus/Language/EntratiLab/EntratiGeneral/Challenge_EntratiLabNearConduitVulnerabilityChallenge_Desc",
+			"requiredCount": 1
+		}
+	},
+	"ExportFactions": {
+		"FC_TAU_SENTIENT": {
+			"name": "Fornax Drowners"
+		}
+	},
+	"ExportMissionTypes": {
+		"MT_ASSASSINATION": {
+			"name": "/Lotus/Language/Missions/MissionName_Assassination"
+		},
+		"MT_VOID_CASCADE": {
+			"name": "/Lotus/Language/Missions/MissionName_VoidCascade"
+		},
+		"MT_MAYHEM": {
+			"name": "Mayhem"
+		},
+		"MT_RACKET": {
+			"name": "Racket"
+		},
+		"MT_SPY": {
+			"name": "/Lotus/Language/Missions/MissionName_Spy"
+		},
+		"MT_SURVIVAL": {
+			"name": "/Lotus/Language/Missions/MissionName_Survival"
+		},
+		"MT_EXTERMINATION": {
+			"name": "/Lotus/Language/Missions/MissionName_Exterminate"
+		},
+		"MT_SANDSTORM_SURVIVAL": {
+			"name": "Sandstorm Survival"
+		},
+		"MT_ENGINEER_DEFENSE": {
+			"name": "Engineer Defense"
+		},
+		"MT_HARVEST": {
+			"name": "Harvest"
+		},
+		"MT_CONVOY_DEFENSE": {
+			"name": "Convoy"
+		}
+	},
+	"ExportSyndicates": {
+		"TauFornaxSyndicate": {
+			"name": "Fornax Alliance",
+			"dailyLimitBin": "STANDING_LIMIT_BIN_TAUFORNAX",
+			"titles": [
+				{"level": 0, "name": "Neutral", "minStanding": 0, "maxStanding": 5000},
+				{"level": 1, "name": "Curiosity", "minStanding": 5000, "maxStanding": 27000},
+				{"level": 2, "name": "Feature", "minStanding": 27000, "maxStanding": 71000},
+				{"level": 3, "name": "Headliner", "minStanding": 71000, "maxStanding": 141000},
+				{"level": 4, "name": "Celebrity", "minStanding": 141000, "maxStanding": 240000},
+				{"level": 5, "name": "Blockbuster", "minStanding": 240000, "maxStanding": 372000}
+			]
+		}
+	},
+	"ExportRegions": {
+		"PeritaHub": {
+			"name": "World-Seeder Oasis",
+			"systemName": "Perita",
+			"systemIndex": 26,
+			"nodeType": 3,
+			"missionType": "MT_PVP",
+			"missionName": "/Lotus/Language/Missions/MissionName_PVP",
+			"tileset": "Perita",
+			"rewardManifests": []
+		},
+		"TauNode102": {
+			"hubName": "Lastbloom Lounge",
+			"name": "Fornax",
+			"systemName": "Tau",
+			"regionName": "Fornax",
+			"systemIndex": 25,
+			"missionType": "MT_ASSASSINATION",
+			"missionName": "/Lotus/Language/Missions/MissionName_Assassination",
+			"faction": "FC_TAU_SENTIENT",
+			"tileset": "Fornax",
+			"rewardManifests": []
+		},
+		"TauNode103": {
+			"hubName": "Elder Rustgarden",
+			"name": "Fornax",
+			"systemName": "Tau",
+			"regionName": "Fornax",
+			"systemIndex": 25,
+			"missionType": "MT_ASSASSINATION",
+			"missionName": "/Lotus/Language/Missions/MissionName_Assassination",
+			"faction": "FC_TAU_SENTIENT",
+			"tileset": "Fornax",
+			"rewardManifests": []
+		},
+		"TauNode104": {
+			"hubName": "Lastbloom Lounge",
+			"name": "Fornax",
+			"systemName": "Tau",
+			"regionName": "Fornax",
+			"systemIndex": 25,
+			"missionType": "MT_VOID_CASCADE",
+			"missionName": "/Lotus/Language/Missions/MissionName_VoidCascade",
+			"faction": "FC_TAU_SENTIENT",
+			"tileset": "Fornax",
+			"rewardManifests": []
+		},
+		"TauNode105": {
+			"hubName": "Elder Rustgarden",
+			"name": "Fornax",
+			"systemName": "Tau",
+			"regionName": "Fornax",
+			"systemIndex": 25,
+			"missionType": "MT_VOID_CASCADE",
+			"missionName": "/Lotus/Language/Missions/MissionName_VoidCascade",
+			"faction": "FC_TAU_SENTIENT",
+			"tileset": "Fornax",
+			"rewardManifests": []
+		},
+		"TauNode112": {
+			"hubName": "Lastbloom Lounge",
+			"name": "Fornax",
+			"systemName": "Tau",
+			"regionName": "Fornax",
+			"systemIndex": 25,
+			"missionType": "MT_MAYHEM",
+			"missionName": "Mayhem",
+			"faction": "FC_TAU_SENTIENT",
+			"tileset": "Fornax",
+			"rewardManifests": []
+		},
+		"TauNode113": {
+			"hubName": "Manifold 90-BF",
+			"name": "Fornax",
+			"systemName": "Tau",
+			"regionName": "Fornax",
+			"systemIndex": 25,
+			"missionType": "MT_MAYHEM",
+			"missionName": "Mayhem",
+			"faction": "FC_TAU_SENTIENT",
+			"tileset": "Fornax",
+			"rewardManifests": []
+		},
+		"TauNode120": {
+			"hubName": "Manifold 90-BF",
+			"name": "Fornax",
+			"systemName": "Tau",
+			"regionName": "Fornax",
+			"systemIndex": 25,
+			"missionType": "MT_RACKET",
+			"missionName": "Racket",
+			"faction": "FC_TAU_SENTIENT",
+			"tileset": "Fornax",
+			"rewardManifests": []
+		},
+		"TauNode121": {
+			"hubName": "Elder Rustgarden",
+			"name": "Fornax",
+			"systemName": "Tau",
+			"regionName": "Fornax",
+			"systemIndex": 25,
+			"missionType": "MT_RACKET",
+			"missionName": "Racket",
+			"faction": "FC_TAU_SENTIENT",
+			"tileset": "Fornax",
+			"rewardManifests": []
+		},
+		"TauNode122": {
+			"hubName": "Manifold 90-BF",
+			"name": "Fornax",
+			"systemName": "Tau",
+			"regionName": "Fornax",
+			"systemIndex": 25,
+			"missionType": "MT_SPY",
+			"missionName": "/Lotus/Language/Missions/MissionName_Spy",
+			"faction": "FC_TAU_SENTIENT",
+			"tileset": "Fornax",
+			"rewardManifests": []
+		},
+		"TauNode123": {
+			"hubName": "Elder Rustgarden",
+			"name": "Fornax",
+			"systemName": "Tau",
+			"regionName": "Fornax",
+			"systemIndex": 25,
+			"missionType": "MT_SPY",
+			"missionName": "/Lotus/Language/Missions/MissionName_Spy",
+			"faction": "FC_TAU_SENTIENT",
+			"tileset": "Fornax",
+			"rewardManifests": []
+		},
+		"TauNode124": {
+			"hubName": "Lastbloom Lounge",
+			"name": "Fornax",
+			"systemName": "Tau",
+			"regionName": "Fornax",
+			"systemIndex": 25,
+			"missionType": "MT_SURVIVAL",
+			"missionName": "/Lotus/Language/Missions/MissionName_Survival",
+			"faction": "FC_TAU_SENTIENT",
+			"tileset": "Fornax",
+			"rewardManifests": []
+		},
+		"TauNode125": {
+			"hubName": "Manifold 90-BF",
+			"name": "Fornax",
+			"systemName": "Tau",
+			"regionName": "Fornax",
+			"systemIndex": 25,
+			"missionType": "MT_SURVIVAL",
+			"missionName": "/Lotus/Language/Missions/MissionName_Survival",
+			"faction": "FC_TAU_SENTIENT",
+			"tileset": "Fornax",
+			"rewardManifests": []
+		},
+		"TauNode151": {
+			"name": "Olivine",
+			"systemName": "Perita",
+			"systemIndex": 26,
+			"missionType": "MT_EXTERMINATION",
+			"missionName": "/Lotus/Language/Missions/MissionName_Exterminate",
+			"factionName": "Sump Dazannah",
+			"tileset": "Perita",
+			"rewardManifests": []
+		},
+		"TauNode152": {
+			"name": "Ooid",
+			"systemName": "Perita",
+			"systemIndex": 26,
+			"missionType": "MT_SANDSTORM_SURVIVAL",
+			"missionName": "Sandstorm Survival",
+			"factionName": "Sump Dazannah",
+			"tileset": "Perita",
+			"rewardManifests": []
+		},
+		"TauNode153": {
+			"name": "Garnet",
+			"systemName": "Perita",
+			"systemIndex": 26,
+			"missionType": "MT_ASSASSINATION",
+			"missionName": "/Lotus/Language/Missions/MissionName_Assassination",
+			"factionName": "Sump Dazannah",
+			"tileset": "Perita",
+			"rewardManifests": []
+		},
+		"TauNode154": {
+			"name": "Silica",
+			"systemName": "Perita",
+			"systemIndex": 26,
+			"missionType": "MT_ENGINEER_DEFENSE",
+			"missionName": "Engineer Defense",
+			"factionName": "Sump Dazannah",
+			"tileset": "Perita",
+			"rewardManifests": []
+		},
+		"TauNode155": {
+			"name": "Coral",
+			"systemName": "Perita",
+			"systemIndex": 26,
+			"missionType": "MT_HARVEST",
+			"missionName": "Harvest",
+			"factionName": "Sump Dazannah",
+			"tileset": "Perita",
+			"rewardManifests": []
+		},
+		"TauNode156": {
+			"name": "Basalt",
+			"systemName": "Perita",
+			"systemIndex": 26,
+			"missionType": "MT_CONVOY_DEFENSE",
+			"missionName": "Convoy",
+			"factionName": "Sump Dazannah",
+			"tileset": "Perita",
+			"rewardManifests": []
+		}
+	}
+}

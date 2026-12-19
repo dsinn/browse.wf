@@ -1,7 +1,7 @@
 /**
  Filters for the Missions tab table: a row of buttons/icons of which one is picked at a time, and "All" to pick none.
  There is a group for each filter, in a panel that is collapsed until opened. A filter with many values
- (system, mission type, tileset) is a dropdown list instead, with a search box (see dropdown-search.ts),
+ (region, mission type, tileset) is a dropdown list instead, with a search box (see dropdown-search.ts),
  and one with a yes or no (completed, Steel Path, Dark Sector) has a ✔ and a ❌ button.
 
  A mission shows when it has the picked value of every filter that has one picked.
@@ -64,7 +64,7 @@ export const MISSION_FILTERS: MissionFilter[] = [
 	yesNoFilter('completed', 'Completed', 'Not Completed', row => Number(row.dataset.completions) > 0),
 	yesNoFilter('steelPath', 'Steel Path', 'Not Steel Path', row => Boolean(row.dataset.steelPath)),
 	yesNoFilter('darkSector', 'Dark Sector', 'Not Dark Sector', row => Boolean(row.dataset.darkSector)),
-	attributeFilter('system', 'System', 'dropdown'),
+	attributeFilter('system', 'Region', 'dropdown'),
 	attributeFilter('missionType', 'Mission Type', 'dropdown'),
 	attributeFilter('tileset', 'Tileset', 'dropdown'),
 ];

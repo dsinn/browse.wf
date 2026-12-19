@@ -313,7 +313,7 @@ describe('Void Fissures - updateFissures', () => {
 			await updateFissures(true);
 
 			const normal = document.querySelectorAll('#fissures-table td');
-			expect([...normal].slice(1).map(cell => cell.textContent)).toEqual(['Spy', 'Fornax Drowners', 'Fornax, Tau']);
+			expect([...normal].slice(1).map(cell => cell.textContent)).toEqual(['Spy', 'Fornax Drowners', 'Fornax (Manifold 90-BF), Tau']);
 			expect(normal[3].querySelector('abbr')?.dataset.bsTitle).toBe('Fornax');
 			const steel = document.querySelectorAll('#sp-fissures-table td');
 			expect([...steel].slice(1).map(cell => cell.textContent)).toEqual(['Convoy', '', 'Basalt, Perita']);

@@ -43,7 +43,7 @@ const STALKER_ICON = '/Lotus/Interface/Icons/MarkedForDeathStalker.png';
  Multiple source faction strings may map to the same display bucket.
  Icons are sourced from faction-icons.ts; Stalker is a special case with no TFaction.
  */
-export const ENEMY_FACTIONS: Array<{tooltip: string; icon?: string; factions: string[]}> = [
+export const ENEMY_FACTIONS: Array<{tooltip: string; icon?: string; label?: string; factions: string[]}> = [
 	{tooltip: 'Grineer', icon: getFactionIconPath('Grineer'), factions: ['Grineer']},
 	{tooltip: 'Corpus', icon: getFactionIconPath('Corpus'), factions: ['Corpus']},
 	{tooltip: 'Infested', icon: getFactionIconPath('Infestation'), factions: ['Infestation', 'Infested']},
@@ -54,6 +54,12 @@ export const ENEMY_FACTIONS: Array<{tooltip: string; icon?: string; factions: st
 	{tooltip: 'Scaldra', icon: getFactionIconPath('Scaldra'), factions: ['Scaldra']},
 	{tooltip: 'Techrot', icon: getFactionIconPath('Techrot'), factions: ['Techrot']},
 	{tooltip: 'Duviri', icon: getFactionIconPath('Duviri'), factions: ['Duviri']},
+	{
+		tooltip: 'Fornax Drowners', icon: '', label: 'Fornax', factions: ['Fornax Drowners'],
+	},
+	{
+		tooltip: 'Sump Dazannah', icon: '', label: 'Sump', factions: ['Sump Dazannah'],
+	},
 	{tooltip: 'Stalker', icon: STALKER_ICON, factions: ['Stalker']},
 ];
 
@@ -155,15 +161,15 @@ export function clearStatsFilterBar(filterBar: Element): void {
  @param tbody - The <tbody> whose rows carry data-category attributes.
  @param entries - Ordered list of { key, tooltip, icon } to show as buttons.
  key must match the data-category values on the rows; entries no row has are skipped.
- icon is a Warframe asset path resolved via setImageSource;
- pass an empty string to fall back to displayText.
+ icon is a Warframe asset path resolved via setImageSource.
+ Without an icon, displayText supplies a symbol and label supplies plain text.
  @param onFilter - Optional callback invoked after each filter change,
  including when "All" is selected.
  */
 export function initStatsFilterBar(
 	filterBar: HTMLElement,
 	tbody: HTMLElement,
-	entries: Array<{key: string; tooltip: string; icon?: string; displayText?: string}>,
+	entries: Array<{key: string; tooltip: string; icon?: string; displayText?: string; label?: string}>,
 	onFilter?: () => void,
 ): void {
 	const presentKeys = new Set<string | undefined>();
@@ -202,7 +208,7 @@ export function initStatsFilterBar(
 	filterBar.append(allBtn);
 	addTooltip(allBtn, 'All');
 
-	for (const {key, tooltip, icon, displayText} of entries) {
+	for (const {key, tooltip, icon, displayText, label} of entries) {
 		if (!presentKeys.has(key)) {
 			continue;
 		}
@@ -217,8 +223,8 @@ export function initStatsFilterBar(
 			btn.append(img);
 		} else {
 			const span = document.createElement('span');
-			span.className = 'filter-emoji';
-			span.textContent = displayText ?? tooltip;
+			span.classList.toggle('filter-emoji', Boolean(displayText));
+			span.textContent = displayText ?? label ?? tooltip;
 			btn.append(span);
 		}
 

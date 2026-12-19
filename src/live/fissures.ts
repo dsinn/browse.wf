@@ -1,6 +1,7 @@
 import {isFilterEnabled} from '../card-filters.js';
 import {fetchExport} from '../public-export-fetcher.js';
 import {canonicalizeMissionType} from '../helpers/mission-helpers.js';
+import {getRegionName} from '../helpers/region-names.js';
 import {getTileset, formatTileset} from '../helpers/tileset-helpers.js';
 import {addTooltip, disposeTooltips} from '../tooltip.js';
 import {scheduleAt} from '../timer-registry.js';
@@ -209,7 +210,7 @@ function showConflict(tr: HTMLTableRowElement, missionCell: HTMLTableCellElement
 
 function buildLocationCell(dict: Record<string, string>, node: any, nodeId: string): HTMLTableCellElement {
 	const td = document.createElement('td');
-	const name = node && dict[node.name];
+	const name = node && getRegionName(node, dict);
 	const system = node && dict[node.systemName];
 	const locationText = name && system ? `${name}, ${system}` : nodeId;
 	const tileset = node && getTileset(node);

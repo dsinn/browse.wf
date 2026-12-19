@@ -61,6 +61,7 @@ const syndicateTags = [
 	"KahlSyndicate",
 	"NIGHTWAVE",
 	"LibrarySyndicate",
+	"TauFornaxSyndicate",
 	"ConclaveSyndicate",
 	"EventSyndicate",
 ];
@@ -301,6 +302,10 @@ function renderProfile(): void
 	{
 		const syndicate = ExportSyndicates[tag];
 		const affiliation = profile.Results[0].Affiliations?.find(x => x.Tag == tag);
+		if (!syndicate || (!syndicate.icon && !affiliation))
+		{
+			continue;
+		}
 
 		const col = document.createElement("div");
 		col.className = "col-md-6 p-1";
@@ -310,6 +315,7 @@ function renderProfile(): void
 			{
 				const row = document.createElement("div");
 				row.className = "row g-0";
+				if (syndicate.icon)
 				{
 					const logo = makeSyndicateLogoElement(syndicate);
 					logo.className = "col-xxl-2 col-lg-3 col-md-4 col-3 rounded-start";
@@ -318,7 +324,7 @@ function renderProfile(): void
 				}
 				{
 					const body = document.createElement("div");
-					body.className = "col-xxl-10 col-lg-9 col-md-8 col-9";
+					body.className = syndicate.icon ? "col-xxl-10 col-lg-9 col-md-8 col-9" : "col";
 					body.style.padding = "14px 16px";
 					{
 						const title = document.createElement("h5");

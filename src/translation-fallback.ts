@@ -13,7 +13,13 @@ const literalNames: Record<string, string> = {};
 for (const name of [
 	...Object.values(exportsData.ExportFactions).map(faction => faction.name),
 	...Object.values(exportsData.ExportMissionTypes).map(mission => mission.name),
-	...Object.values(exportsData.ExportRegions).flatMap(node => [node.name, node.systemName, 'hubName' in node && node.hubName]),
+	...Object.values(exportsData.ExportSyndicates).flatMap(syndicate => [syndicate.name, ...syndicate.titles.map(title => title.name)]),
+	...Object.values(exportsData.ExportRegions).flatMap(node => [
+		node.name,
+		node.systemName,
+		'regionName' in node && node.regionName,
+		'hubName' in node && node.hubName,
+	]),
 ]) {
 	if (name && !name.startsWith('/')) {
 		literalNames[name] = name;

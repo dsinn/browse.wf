@@ -1,5 +1,6 @@
 import {test, expect} from '@playwright/test';
 import {setupMockRoutes} from '../helpers/api-mocks';
+import {showStatsTable} from '../helpers/stats-tables';
 
 /**
  Smoke tests for Profile Viewer (/profile.php)
@@ -90,6 +91,76 @@ test.describe('Profile Page (/profile.php)', () => {
 		expect(locationCell).toBeTruthy();
 		expect(locationCell?.length).toBeGreaterThan(0);
 		expect(completionsCell).toMatch(/\d+/u); // Should contain a number
+	});
+
+	test('shows Tau mission and enemy names while their exports are missing', async ({page}) => {
+		const enemies = [
+			{type: '/Lotus/Types/Enemies/TauHighMoon/HMTauDaxHammerLeap/TauDaxJetpackAvatar', kills: 3},
+			{type: '/Lotus/Types/Enemies/TauFornax/Sentients/TscAerolyst/TscAerolystLeaderAvatarA', kills: 2},
+			{type: '/Lotus/Types/Enemies/TauFornax/Sentients/TscRaspos/TscRasposAvatar', kills: 1},
+			{type: '/Lotus/Types/Enemies/TauFornax/Sentients/TscEsoptrolyst/TscEsoptrolystAvatarB', kills: 1},
+			{type: '/Lotus/Types/Enemies/TauFornax/Sentients/TscEsoptrolyst/TscEsoptrolystAvatarBQuest', kills: 1},
+			{
+				type: '/Lotus/Types/Enemies/TauHighMoon/HMTauMountedUnits/HMTauMountedBomber/HMTauDaxMountedBomberCommanderAvatar',
+				kills: 1,
+			},
+		];
+		await page.route('**/supplemental-data/profile-*Rebecca.json', async route => {
+			const response = await route.fetch();
+			const profile = await response.json();
+			profile.Results[0].Missions = [{Tag: 'TauNode104', Completes: 3}, {Tag: 'TauNode155', Completes: 2}, {Tag: 'PeritaHub', Completes: 1}];
+			profile.Results[0].Affiliations.push({Tag: 'TauFornaxSyndicate', Title: 2, Standing: 27_100});
+			profile.Stats.Enemies = enemies;
+			await route.fulfill({response, json: profile});
+		});
+		await page.goto('/profile');
+		await page.click('a[data-tab="missions"]');
+		const missions = page.locator('#missions tbody');
+		const lounge = missions.getByRole('row').filter({has: page.getByRole('cell', {name: 'Lastbloom Lounge', exact: true})});
+		await expect(lounge.getByRole('cell', {name: 'Void Cascade', exact: true})).toBeVisible();
+		await expect(lounge.getByRole('cell', {name: 'Survival', exact: true})).toBeVisible();
+		const coral = missions.getByRole('row').filter({hasText: 'Coral'});
+		await expect(coral.getByRole('cell', {name: 'Harvest', exact: true})).toBeVisible();
+		await expect(page.locator('#missions tbody').getByText('World-Seeder Oasis', {exact: true})).toBeVisible();
+		await page.getByRole('button', {name: 'Filters', exact: true}).click();
+		const region = page.getByRole('group', {name: 'Region'});
+		await region.getByRole('button', {name: 'All', exact: true}).first().click();
+		await expect(region.getByRole('button', {name: 'Perita', exact: true})).toBeVisible();
+		await expect(region.getByRole('button', {name: 'Tau', exact: true})).toHaveCount(0);
+		await region.getByRole('button', {name: 'Fornax', exact: true}).click();
+		const regionColumn = await page.getByRole('columnheader', {name: 'Region'}).evaluate(th => (th as HTMLTableCellElement).cellIndex);
+		await expect(lounge.first().locator('td').nth(regionColumn)).toHaveText('Fornax');
+		await expect(lounge.first().getByRole('cell', {name: 'Fornax Drowners', exact: true})).toBeVisible();
+		await expect(coral).toHaveCount(0);
+
+		const viewport = page.viewportSize()!;
+		await page.setViewportSize({width: 600, height: 800});
+		await expect(missions.locator('td:first-child').getByText('Void Cascade', {exact: true}).first()).toBeVisible();
+		await page.setViewportSize(viewport);
+
+		await page.click('a[data-tab="syndicates"]');
+		const alliance = page.locator('#syndicates .card').filter({hasText: 'Fornax Alliance'});
+		await expect(alliance).toContainText('Rank 2 · Feature');
+		await expect(alliance).toContainText('Standing: 100 / 44,000');
+
+		await page.click('a[data-tab="stats"]');
+		await showStatsTable(page, 'enemies', {Stats: {Enemies: enemies}});
+		await expect(page.getByRole('cell', {name: 'Sump Marauder'})).toBeVisible();
+		await expect(page.getByRole('cell', {name: 'Drowner Aerofolis'})).toBeVisible();
+		await expect(page.getByRole('cell', {name: 'Raspos'})).toBeVisible();
+		await expect(page.getByRole('cell', {name: 'Hokra-Sten', exact: true})).toBeVisible();
+		await expect(page.getByRole('cell', {name: 'Hokra-Sten (Quest)', exact: true})).toBeVisible();
+		await expect(page.getByRole('cell', {name: 'Sump Grenadier (Commander)', exact: true})).toBeVisible();
+		const enemyFilters = page.locator('#enemy-filter-bar');
+		const fornaxFilter = enemyFilters.getByRole('button', {name: 'Fornax', exact: true});
+		await fornaxFilter.hover();
+		await expect(page.getByRole('tooltip', {name: 'Fornax Drowners'})).toBeVisible();
+		const sumpFilter = enemyFilters.getByRole('button', {name: 'Sump', exact: true});
+		await sumpFilter.hover();
+		await expect(page.getByRole('tooltip', {name: 'Sump Dazannah'})).toBeVisible();
+		await sumpFilter.click();
+		await expect(page.getByRole('cell', {name: 'Sump Marauder'})).toBeVisible();
+		await expect(page.getByRole('cell', {name: 'Drowner Aerofolis'})).toBeHidden();
 	});
 
 	test('tab navigation works correctly', async ({page}) => {

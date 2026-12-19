@@ -1,5 +1,5 @@
 /**
- The aggregate table of the Stats > Missions sub-tab: completions totalled by system, faction, mission type, or
+ The aggregate table of the Stats > Missions sub-tab: completions totalled by region, faction, mission type, or
  tileset. The pills above the table pick which one, and the table shows each group's completions and share of all
  completions, and its node clears: how many of its nodes have been cleared (and how many of those on the Steel Path)
  out of how many there are.
@@ -23,7 +23,7 @@ import {createRow, type AggregateRow} from './aggregate-stats.js';
 export type MissionGroup = {key: string; label: string; fallback: string; note?: string};
 
 export const MISSION_GROUPS: MissionGroup[] = [
-	{key: 'system', label: 'System', fallback: 'Other'},
+	{key: 'system', label: 'Region', fallback: 'Other'},
 	{
 		key: 'faction',
 		label: 'Faction',

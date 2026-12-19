@@ -56,7 +56,13 @@ test('Perita Harvest renders without a faction and filters independently of Defe
 		modifyWorldState(worldState) {
 			// Both missions report MT_DEFENSE. Reuse the active Defense fissure's timing.
 			const defense = worldState.ActiveMissions.find((mission: {Node: string}) => mission.Node === 'SolNode122');
-			worldState.ActiveMissions = [defense, {...defense, Node: 'TauNode155'}];
+			worldState.ActiveMissions = [
+				defense,
+				{...defense, Node: 'TauNode155'},
+				{
+					...defense, Node: 'TauNode104', MissionType: 'MT_VOID_CASCADE', Modifier: 'VoidT6', Hard: true,
+				},
+			];
 		},
 	});
 	await page.goto('/live');
@@ -66,6 +72,9 @@ test('Perita Harvest renders without a faction and filters independently of Defe
 	const harvest = table.getByRole('row').filter({hasText: 'Coral, Perita'});
 	await expect(defense).toBeVisible();
 	await expect(harvest.getByRole('cell')).toHaveText([/\S/u, 'Harvest', '', 'Coral, Perita']);
+	await expect(page.locator('#sp-fissures-table tbody tr').getByRole('cell')).toHaveText([
+		/\S/u, 'Void Cascade', 'Fornax Drowners', 'Fornax (Lastbloom Lounge), Tau',
+	]);
 
 	await openFilterPanel(page, 'fissures');
 	const filters = page.locator('#fissures-filters');

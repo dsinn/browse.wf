@@ -1,6 +1,6 @@
 /**
  Augments the upstream enemy stats table with rank column and faction
- filter bar. Enemies without an entry in the export data are shown by
+ filter bar. Enemies without a published or fallback entry are shown by
  internal name under the "Unnamed" category.
 
  Called via (window as any).augmentEnemyStats() immediately after the
@@ -14,11 +14,16 @@ import {
 	appendUnnamedToggle,
 	clearStatsFilterBar,
 	ENEMY_FACTIONS,
+	getEnemyFactionLabel,
 	initStatsFilterBar,
 	makeRenumber,
 	UNNAMED_CATEGORY,
 	UNNAMED_DISPLAY_TEXT,
 } from './stats-filters.js';
+import tauEnemies from './tau-enemy-fallback-data.json' with {type: 'json'};
+
+// Match the avatar IDs used by profile stats to the names in the wiki's enemy data.
+const fallbackEnemies = new Map(Object.entries(tauEnemies));
 
 let enemyRankObserver: MutationObserver | undefined;
 
@@ -64,12 +69,15 @@ export function augmentEnemyStats(profile: any): void {
 
 	for (const [rowIndex, enemy] of enemies.entries()) {
 		const type = ExportEnemies.avatars[enemy.type];
+		const fallback = fallbackEnemies.get(enemy.type);
 		const tr = rows[rowIndex];
 
 		let factionLabel = UNNAMED_CATEGORY;
-		if (type) {
-			const bucket = ENEMY_FACTIONS.find(f => f.factions.includes(type.faction));
-			factionLabel = bucket ? bucket.tooltip : '';
+		if (type || fallback) {
+			factionLabel = getEnemyFactionLabel(type?.faction ?? fallback?.faction ?? '') ?? '';
+			if (fallback && !tr.cells[0].textContent) {
+				tr.cells[0].textContent = fallback.name;
+			}
 		} else {
 			renderInternalName(tr.cells[0], enemy.type);
 		}
@@ -86,7 +94,9 @@ export function augmentEnemyStats(profile: any): void {
 	}
 
 	const enemyEntries = [
-		...ENEMY_FACTIONS.map(({tooltip, icon}) => ({key: tooltip, tooltip, icon})),
+		...ENEMY_FACTIONS.map(({tooltip, icon, label}) => ({
+			key: tooltip, tooltip, icon, label,
+		})),
 		{
 			key: UNNAMED_CATEGORY, tooltip: 'Unnamed', icon: '', displayText: UNNAMED_DISPLAY_TEXT,
 		},

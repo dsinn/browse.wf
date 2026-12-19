@@ -118,8 +118,8 @@ describe('augmentMissionRow', () => {
 
 		expect(row.cells).toHaveLength(HEADERS.length);
 		expect(Object.fromEntries(HEADERS.map(header => [header, cellOf(row, header).textContent]))).toEqual({
-			Node: 'Cytherean',
-			System: 'Venus',
+			Location: 'Cytherean',
+			Region: 'Venus',
 			Faction: 'Grineer',
 			'Mission Type': 'Defense',
 			Level: '6–11',
@@ -141,11 +141,11 @@ describe('augmentMissionRow', () => {
 		expect(row.dataset.factionKey).toBe('FC_GRINEER');
 	});
 
-	it('sorts the system by its place on the star chart, and the level by its maximum', () => {
+	it('sorts the region by its place on the star chart, and the level by its maximum', () => {
 		const row = makeRow('Cytherean');
 		augmentMissionRow(row, {Tag: 'SolNode23'});
 
-		expect(cellOf(row, 'System').dataset.sort).toBe('1');
+		expect(cellOf(row, 'Region').dataset.sort).toBe('1');
 		expect(cellOf(row, 'Level').dataset.sort).toBe('11');
 		expect(cellOf(row, 'Mastery Exp').dataset.sort).toBe('51');
 	});
@@ -246,19 +246,19 @@ describe('augmentMissionRow', () => {
 		const row = makeRow('Cytherean');
 		augmentMissionRow(row, {Tag: 'SolNode23'});
 
-		expect(cellOf(row, 'Node').querySelector('code')).toBeNull();
-		expect(cellOf(row, 'Node').dataset.sort).toBe('Cytherean');
+		expect(cellOf(row, 'Location').querySelector('code')).toBeNull();
+		expect(cellOf(row, 'Location').dataset.sort).toBe('Cytherean');
 	});
 
 	it('shows a tag without a known region in teletype, with the full tag as a tooltip', () => {
 		const row = makeRow(RAID_TAG);
 		augmentMissionRow(row, {Tag: RAID_TAG});
 
-		const code = cellOf(row, 'Node').querySelector<HTMLElement>('code.internal-name');
+		const code = cellOf(row, 'Location').querySelector<HTMLElement>('code.internal-name');
 		expect(code?.textContent).toBe('Raid01Stage03KeyItem');
 		expect(code?.dataset.bsTitle).toBe(RAID_TAG);
 		expect(cellOf(row, 'High Score').textContent).toBe('12');
-		expect(cellOf(row, 'Node').dataset.sort).toBe('Raid01Stage03KeyItem');
+		expect(cellOf(row, 'Location').dataset.sort).toBe('Raid01Stage03KeyItem');
 	});
 
 	it('gives a tag without a known region the same number of cells as any other row', () => {

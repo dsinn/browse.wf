@@ -3,6 +3,7 @@
  */
 import type {IRegion} from 'warframe-public-export-plus';
 import {makeArchwingIcon} from '../archwing-icon.js';
+import {getRegionName} from '../helpers/region-names.js';
 import {formatTileset, getTileset} from '../helpers/tileset-helpers.js';
 import {fetchExport} from '../public-export-fetcher.js';
 import {addTooltip} from '../tooltip.js';
@@ -23,7 +24,7 @@ function formatIdentifier(id: string): string {
 // New alerts can arrive before their public exports or translations.
 export function resolveAlertStrings({location, missionType, faction}: {location: string; missionType: string; faction: string}) {
 	const node = ExportRegions[location];
-	const name = node && dict[node.name];
+	const name = node && getRegionName(node, dict);
 	const system = node && dict[node.systemName];
 	const mission = dict[ExportMissionTypes[missionType]?.name]
 		?? (node?.missionType === missionType ? dict[node.missionName] : undefined);

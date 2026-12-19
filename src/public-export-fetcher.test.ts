@@ -12,14 +12,15 @@ afterEach(() => {
 });
 
 test('Tau regions resolve through the shared faction, mission and translation lookups', async () => {
+	const pvpName = '/Lotus/Language/Missions/MissionName_PVP';
 	vi.mocked(fetch)
 		.mockResolvedValueOnce(Response.json({}))
 		.mockResolvedValueOnce(Response.json({}))
-		.mockResolvedValueOnce(Response.json({}));
+		.mockResolvedValueOnce(Response.json({MT_PVP: {name: pvpName}}));
 	const regions = await fetchExport('ExportRegions');
 	const factions = await fetchExport('ExportFactions');
 	const missions = await fetchExport('ExportMissionTypes');
-	const dict = withTranslationFallback({});
+	const dict = withTranslationFallback({[pvpName]: 'Conclave'});
 
 	for (const node of Object.values<any>(regions)) {
 		// Homepage search iterates every region's reward manifests.
@@ -44,6 +45,7 @@ test('Tau regions resolve through the shared faction, mission and translation lo
 	expect(dict[coral.name]).toBe('Coral');
 	expect(dict[coral.missionName]).toBe('Harvest');
 	expect(coral.faction).toBeUndefined();
+	expect(dict[regions.PeritaHub.name]).toBe('World-Seeder Oasis');
 });
 
 test('published regions and factions take precedence over Tau fallbacks', async () => {

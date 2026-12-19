@@ -35,7 +35,7 @@ test('alerts missing from public exports render alongside known alerts', async (
 	const blocks = page.locator('#alerts-body .card-block');
 	await expect(blocks).toHaveCount(3);
 	const tau = blocks.filter({hasText: 'Fornax Drowners'});
-	await expect(tau).toContainText('Survival - Fornax Drowners (70-75) @ Fornax, Tau');
+	await expect(tau).toContainText('Survival - Fornax Drowners (70-75) @ Fornax (Lastbloom Lounge), Tau');
 	await expect(tau.locator('abbr')).toHaveAttribute('data-bs-title', 'Fornax');
 	await expect(tau.locator('.alert-rewards')).toHaveText('1X Fornax Alliance Ace Card, 20000X Chips, 10,000 Credits');
 	const unknown = blocks.filter({hasText: 'FutureNode1'});

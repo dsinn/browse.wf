@@ -33,30 +33,33 @@
 				<div class="card h-100">
 					<h5 class="card-header">Stats</h5>
 					<div class="card-body">
-						<div class="row">
-							<div class="col-12 col-sm-4 mb-2 mb-sm-0">
-								<label for="rank" class="form-label">Rank</label>
-								<div class="input-group riven-stepper">
-									<button type="button" class="btn btn-outline-secondary control-button" data-riven-step="-1" aria-label="Decrease Rank">&minus;</button>
-									<input id="rank" type="number" class="form-control text-center" min="0" max="8" value="8" />
-									<button type="button" class="btn btn-outline-secondary control-button" data-riven-step="1" aria-label="Increase Rank">+</button>
+						<div class="mb-3 riven-rank-field">
+							<div class="riven-rank-controls">
+								<label for="rank" class="form-label mb-0">Rank</label>
+								<button type="button" class="btn btn-outline-secondary control-button" data-riven-rank="min" aria-label="Minimum rank">Min</button>
+								<input id="rank" type="range" class="form-range riven-rank-slider" min="0" max="8" step="1" value="8" />
+								<button type="button" class="btn btn-outline-secondary control-button" data-riven-rank="max" aria-label="Maximum rank">Max</button>
+								<div class="riven-rank-notches" aria-hidden="true">
+									<?php for ($rankNotch = 0; $rankNotch <= 8; $rankNotch++): ?>
+										<span><?= $rankNotch ?></span>
+									<?php endfor; ?>
 								</div>
 							</div>
-							<div class="col-12 col-sm-4 mb-2 mb-sm-0">
-								<label for="positive-traits" class="form-label">Buffs<span aria-hidden="true">*</span></label>
-								<div class="input-group riven-stepper">
-									<button type="button" class="btn btn-outline-secondary control-button" data-riven-step="-1" aria-label="Decrease Buffs">&minus;</button>
-									<input id="positive-traits" type="number" class="form-control text-center" min="2" max="3" value="3" aria-describedby="positive-traits-note" />
-									<button type="button" class="btn btn-outline-secondary control-button" data-riven-step="1" aria-label="Increase Buffs">+</button>
-								</div>
+						</div>
+						<div class="riven-layout-controls">
+							<h6 id="positive-traits-heading" class="fw-normal mb-0 text-center">Buffs<span aria-hidden="true">*</span></h6>
+							<h6 id="negative-traits-heading" class="fw-normal mb-0 text-center">Curses</h6>
+							<div id="positive-traits" class="riven-layout-options" role="radiogroup" aria-labelledby="positive-traits-heading" aria-describedby="positive-traits-note">
+								<input class="btn-check" type="radio" name="riven-buffs" id="riven-buffs-two" value="2" />
+								<label class="btn btn-outline-primary" for="riven-buffs-two">2</label>
+								<input class="btn-check" type="radio" name="riven-buffs" id="riven-buffs-three" value="3" checked />
+								<label class="btn btn-outline-primary" for="riven-buffs-three">3</label>
 							</div>
-							<div class="col-12 col-sm-4 mb-2 mb-sm-0">
-								<label for="negative-traits" class="form-label">Curses</label>
-								<div class="input-group riven-stepper">
-									<button type="button" class="btn btn-outline-secondary control-button" data-riven-step="-1" aria-label="Decrease Curses">&minus;</button>
-									<input id="negative-traits" type="number" class="form-control text-center" min="0" max="1" value="1" />
-									<button type="button" class="btn btn-outline-secondary control-button" data-riven-step="1" aria-label="Increase Curses">+</button>
-								</div>
+							<div id="negative-traits" class="riven-layout-options" role="radiogroup" aria-labelledby="negative-traits-heading">
+								<input class="btn-check" type="radio" name="riven-curses" id="riven-curses-zero" value="0" />
+								<label class="btn btn-outline-primary" for="riven-curses-zero">0</label>
+								<input class="btn-check" type="radio" name="riven-curses" id="riven-curses-one" value="1" checked />
+								<label class="btn btn-outline-primary" for="riven-curses-one">1</label>
 							</div>
 						</div>
 						<p id="positive-traits-note" class="form-text mt-3 mb-0"><span aria-hidden="true">*</span> A spliced trait counts as one of the buffs.</p>

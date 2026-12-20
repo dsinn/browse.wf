@@ -16,21 +16,137 @@
 	padding: 0.5rem var(--riven-card-padding-x);
 }
 
-/* The - and + buttons are bigger targets than the browser's own spinner, which is hidden (the arrow keys still step) */
-.riven-stepper {
-	flex-wrap: nowrap;
+.riven-rank-field {
+	container-type: inline-size;
 }
 
-.riven-stepper input {
+.riven-rank-controls {
+	display: grid;
+	grid-template-columns: auto auto minmax(0, 1fr) auto;
+	grid-template-areas:
+		"label min slider max"
+		". . notches .";
+	align-items: center;
+	column-gap: 0.5rem;
+}
+
+.riven-rank-controls > label {
+	grid-area: label;
+}
+
+.riven-rank-controls > [data-riven-rank="min"] {
+	grid-area: min;
+}
+
+.riven-rank-controls > [data-riven-rank="max"] {
+	grid-area: max;
+}
+
+@container (width < 18rem) {
+	.riven-rank-controls {
+		column-gap: 0.375rem;
+	}
+
+	.riven-rank-controls > button {
+		--bs-btn-padding-x: 0.375rem;
+	}
+}
+
+@container (width < 15rem) {
+	.riven-rank-controls {
+		grid-template-areas:
+			"label min slider slider"
+			". . notches notches"
+			". . . max";
+	}
+
+	.riven-rank-controls > [data-riven-rank="max"] {
+		margin-top: 0.25rem;
+	}
+}
+
+.riven-rank-slider {
+	grid-area: slider;
 	min-width: 0;
-	-moz-appearance: textfield;
-	appearance: textfield;
 }
 
-.riven-stepper input::-webkit-inner-spin-button,
-.riven-stepper input::-webkit-outer-spin-button {
-	-webkit-appearance: none;
-	margin: 0;
+.riven-rank-notches {
+	grid-area: notches;
+	display: flex;
+	justify-content: space-between;
+	/* Keep the ticks close to the track when the buttons set the row height. */
+	margin-top: -0.375rem;
+	/* Account for half the 1rem Bootstrap thumb and half a digit at each end. */
+	padding-inline: calc(0.5rem - 0.5ch);
+	font-size: 1rem;
+	line-height: 1.25;
+	font-variant-numeric: tabular-nums;
+	color: var(--bs-body-color);
+	pointer-events: none;
+}
+
+.riven-rank-notches span {
+	display: grid;
+	justify-items: center;
+	gap: 0.125rem;
+	width: 1ch;
+}
+
+.riven-rank-notches span::before {
+	content: '';
+	width: 1px;
+	height: 0.25rem;
+	background: currentColor;
+}
+
+.riven-layout-controls {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.2rem 1.5rem;
+}
+
+@media (min-width: 576px) {
+	.riven-layout-controls {
+		column-gap: 3rem;
+	}
+}
+
+.riven-layout-options {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) var(--bs-border-width) minmax(0, 1fr);
+	border: var(--bs-border-width) solid var(--bs-secondary-color);
+	border-radius: var(--bs-border-radius);
+	overflow: hidden;
+}
+
+.riven-layout-options::after {
+	content: '';
+	grid-area: 1 / 2;
+	background-color: var(--bs-secondary-color);
+}
+
+.riven-layout-options > .btn {
+	--bs-btn-color: var(--bs-body-color);
+	--bs-btn-hover-color: var(--bs-body-color);
+	--bs-btn-hover-bg: var(--bs-tertiary-bg);
+	/* Darken the primary fill to give the white text sufficient contrast. */
+	--bs-btn-active-bg: #0b5ed7;
+	border: 0;
+	border-radius: 0;
+	padding-inline: 0.375rem;
+}
+
+.riven-layout-options > .btn-check:checked + .btn {
+	font-weight: 600;
+}
+
+.riven-layout-options > .btn-check:focus-visible + .btn {
+	outline: 2px solid var(--bs-primary-text-emphasis);
+	outline-offset: -3px;
+}
+
+.riven-layout-options > .btn-check:checked:focus-visible + .btn {
+	outline-color: var(--bs-btn-active-color);
 }
 
 /* Reduce layout shift */

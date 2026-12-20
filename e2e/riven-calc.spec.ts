@@ -106,20 +106,26 @@ test.describe('Riven calculator (/riven-calc)', () => {
 		const damage = statRow(page, 'buffs', 'WeaponDamageAmountMod');
 		const slider = damage.locator('.riven-grade-slider');
 		const box = damage.locator('.riven-grade-input');
+		const grade = damage.locator('.riven-grade-result');
+		const middle = await slider.inputValue();
+
+		await slider.click();
+		await expect(box).toHaveValue(middle);
+		await expect(grade).toHaveText('B (1.00x)');
 
 		await slider.focus();
 		await page.keyboard.press('End');
 		await expect(box).toHaveValue('204.2');
-		await expect(damage.locator('.riven-grade-result')).toHaveText('S (1.10x)');
+		await expect(grade).toHaveText('S (1.10x)');
 
 		await box.fill('185.1');
 		await expect(slider).toHaveValue('185.1');
-		await expect(damage.locator('.riven-grade-result')).toHaveText('B (1.00x)');
+		await expect(grade).toHaveText('B (1.00x)');
 
 		await slider.focus();
 		await page.keyboard.press('Home');
 		await expect(box).toHaveValue('167.1');
-		await expect(damage.locator('.riven-grade-result')).toHaveText('F (0.90x)');
+		await expect(grade).toHaveText('F (0.90x)');
 	});
 
 	test('the reset button puts the slider and the box in the middle and removes the grade', async ({page}) => {
@@ -172,31 +178,67 @@ test.describe('Riven calculator (/riven-calc)', () => {
 		});
 	}
 
-	test('the - and + buttons change the number of buffs and curses, recalculating the ranges', async ({page}) => {
-		await page.getByRole('button', {name: 'Decrease Buffs'}).click();
-		await page.getByRole('button', {name: 'Decrease Curses'}).click();
+	test('selects buffs and curses with the mouse or keyboard and recalculates the ranges', async ({page}) => {
+		const buffs = page.getByRole('radiogroup', {name: 'Buffs'});
+		const curses = page.getByRole('radiogroup', {name: 'Curses'});
+		const bounds = statRow(page, 'buffs', 'WeaponDamageAmountMod').locator('.riven-grade-bounds span');
+		const cursesCard = page.locator('[data-riven-card="curses"]');
 
-		await expect(page.locator('#positive-traits')).toHaveValue('2');
-		await expect(page.locator('#negative-traits')).toHaveValue('0');
-		await expect(statRow(page, 'buffs', 'WeaponDamageAmountMod').locator('.riven-grade-bounds span')).toHaveText(['176.4', '215.6']);
-		await expect(page.locator('[data-riven-card="curses"]')).toBeHidden();
+		await buffs.locator('label[for="riven-buffs-two"]').click();
+		await curses.locator('label[for="riven-curses-zero"]').click();
+
+		await expect(buffs.getByRole('radio', {name: '2'})).toBeChecked();
+		await expect(curses.getByRole('radio', {name: '0'})).toBeChecked();
+		await expect(bounds).toHaveText(['176.4', '215.6']);
+		await expect(cursesCard).toBeHidden();
+
+		await buffs.getByRole('radio', {name: '2'}).press('ArrowRight');
+		await curses.getByRole('radio', {name: '0'}).press('ArrowRight');
+
+		await expect(buffs.getByRole('radio', {name: '3'})).toBeChecked();
+		await expect(curses.getByRole('radio', {name: '1'})).toBeChecked();
+		await expect(bounds).toHaveText(['167.1', '204.2']);
+		await expect(cursesCard).toBeVisible();
+	});
+
+	test('jumps between rank 0 and 8 and recalculates the ranges', async ({page}) => {
+		const rank = page.getByRole('slider', {name: 'Rank', exact: true});
+		const bounds = statRow(page, 'buffs', 'WeaponDamageAmountMod').locator('.riven-grade-bounds span');
+		const minButton = page.getByRole('button', {name: 'Minimum rank'});
+		const maxButton = page.getByRole('button', {name: 'Maximum rank'});
+
+		await minButton.click();
+		await expect(rank).toHaveValue('0');
+		await expect(bounds).toHaveText(['18.6', '22.7']);
+
+		await maxButton.click();
+		await expect(rank).toHaveValue('8');
+		await expect(bounds).toHaveText(['167.1', '204.2']);
+
+		await rank.press('Home');
+		await expect(rank).toHaveValue('0');
+		await rank.press('End');
+		await expect(rank).toHaveValue('8');
 	});
 
 	test('keeps the settings in the URL, and restores them on reload', async ({page}) => {
 		await page.locator('#weapon-name').fill('Skana');
 		await page.locator('#weapon-name').blur();
-		await page.locator('#rank').fill('5');
-		await page.locator('#rank').blur();
-		await page.locator('#negative-traits').fill('0');
-		await page.locator('#negative-traits').blur();
+		const rank = page.getByRole('slider', {name: 'Rank', exact: true});
+		await rank.press('ArrowLeft');
+		await rank.press('ArrowLeft');
+		await rank.press('ArrowLeft');
+		await page.locator('label[for="riven-buffs-two"]').click();
+		await page.locator('label[for="riven-curses-zero"]').click();
 
-		await expect(page).toHaveURL(/#weapon=Skana&lvl=5&buffs=3&curses=0$/u);
+		await expect(page).toHaveURL(/#weapon=Skana&lvl=5&buffs=2&curses=0$/u);
 
 		await page.reload();
 
 		await expect(page.locator('#weapon-name')).toHaveValue('Skana');
 		await expect(page.locator('#rank')).toHaveValue('5');
-		await expect(page.locator('#negative-traits')).toHaveValue('0');
+		await expect(page.getByRole('radiogroup', {name: 'Buffs'}).getByRole('radio', {name: '2'})).toBeChecked();
+		await expect(page.getByRole('radiogroup', {name: 'Curses'}).getByRole('radio', {name: '0'})).toBeChecked();
 		await expect(page.locator('#riven-class')).toHaveValue(MELEE);
 	});
 });
@@ -249,8 +291,7 @@ test.describe('Riven calculator (/riven-calc) as it opens', () => {
 		await input.fill('0.97');
 		await expect(grade).toHaveText('F – S');
 
-		await page.locator('#rank').fill('1');
-		await page.locator('#rank').blur();
+		await page.getByRole('slider', {name: 'Rank', exact: true}).press('ArrowRight');
 		await expect(slider).toBeVisible();
 		await expect(grade).toBeEmpty();
 	});

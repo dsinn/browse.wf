@@ -4,13 +4,11 @@
  */
 import {RIVEN_CLASSES} from './data.js';
 import {
-	clampRank,
 	computeValue,
 	getDisplayRange,
 	getDisplayStep,
 	gradeDisplayValue,
 	gradeTraitRoll,
-	normalizeLayout,
 	toDisplayValue,
 	type TraitContext,
 	type TraitKind,
@@ -167,9 +165,9 @@ function createStatRow({
 	slider.min = String(sliderMin);
 	slider.max = String(sliderMax);
 	slider.step = String(getDisplayStep(stat));
-	slider.value = String((range.min + range.max) / 2);
-	// The browser snaps the middle to the slider's step, so remember where it landed
-	const sliderMiddle = slider.value;
+	// Use a value the game can display even when the midpoint of the displayed endpoints falls between steps.
+	const sliderMiddle = String(toDisplayValue(stat, computeValue(stat, trait, 0.5)));
+	slider.value = sliderMiddle;
 	slider.setAttribute('aria-label', `Your Riven's ${statName} value (slider)`);
 	let fixedValueButton: HTMLButtonElement | undefined;
 	if (hasSingleDisplayValue) {
@@ -258,6 +256,11 @@ function createStatRow({
 	};
 
 	slider.addEventListener('input', enterSliderValue);
+	slider.addEventListener('click', () => {
+		if (!result.hasChildNodes() || input.value !== slider.value) {
+			enterSliderValue();
+		}
+	});
 	fixedValueButton?.addEventListener('click', enterSliderValue);
 
 	reset.addEventListener('click', () => {
@@ -355,8 +358,12 @@ export function initRivenCalc(data: CalcData, root: ParentNode = document): Rive
 	const weaponList = getElement<HTMLDataListElement>(root, '#weapons-datalist');
 	const classSelect = getElement<HTMLSelectElement>(root, '#riven-class');
 	const rankInput = getElement<HTMLInputElement>(root, '#rank');
-	const buffsInput = getElement<HTMLInputElement>(root, '#positive-traits');
-	const cursesInput = getElement<HTMLInputElement>(root, '#negative-traits');
+	const minRankButton = getElement<HTMLButtonElement>(root, '[data-riven-rank="min"]');
+	const maxRankButton = getElement<HTMLButtonElement>(root, '[data-riven-rank="max"]');
+	const layoutControls = [
+		[getElement(root, '#positive-traits'), 'buffs'],
+		[getElement(root, '#negative-traits'), 'curses'],
+	] as const;
 	const buffsBody = getElement(root, '[data-riven-section="buffs"]');
 	const splicedBody = getElement(root, '[data-riven-section="spliced"]');
 	const recipesTable = getElement<HTMLTableElement>(root, '[data-riven-section="recipes"]');
@@ -380,27 +387,20 @@ export function initRivenCalc(data: CalcData, root: ParentNode = document): Rive
 		}));
 	};
 
-	// The - and + buttons beside the number boxes, which step them
-	const stepButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-riven-step]')].map(button => ({
-		button,
-		input: getElement<HTMLInputElement>(button.parentElement!, 'input'),
-		step: button.dataset.rivenStep === '1' ? 1 : -1,
-	}));
-
-	// A button has nothing to do once its box is at the end of its range
-	const syncStepButtons = (): void => {
-		for (const {button, input, step} of stepButtons) {
-			button.disabled = step > 0 ? input.valueAsNumber >= Number(input.max) : input.valueAsNumber <= Number(input.min);
-		}
+	const syncRankButtons = (): void => {
+		minRankButton.disabled = rankInput.value === rankInput.min;
+		maxRankButton.disabled = rankInput.value === rankInput.max;
 	};
 
 	const syncControls = (): void => {
 		weaponInput.value = state.weapon?.label ?? '';
 		classSelect.value = state.rivenClassKey;
 		rankInput.value = String(state.rank);
-		buffsInput.value = String(state.layout.buffs);
-		cursesInput.value = String(state.layout.curses);
-		syncStepButtons();
+		for (const [control, kind] of layoutControls) {
+			getElement<HTMLInputElement>(control, `input[value="${state.layout[kind]}"]`).checked = true;
+		}
+
+		syncRankButtons();
 	};
 
 	const render = ({preserveAmbiguousValues = false} = {}): void => {
@@ -565,43 +565,37 @@ export function initRivenCalc(data: CalcData, root: ParentNode = document): Rive
 		update();
 	});
 
-	rankInput.addEventListener('change', () => {
-		// An emptied box keeps the previous rank
-		const rank = rankInput.valueAsNumber;
-		if (!Number.isNaN(rank)) {
-			state.rank = clampRank(rank);
+	const updateRank = (): void => {
+		if (rankInput.valueAsNumber === state.rank) {
+			return;
 		}
 
-		syncControls();
-		update();
-	});
-
-	// The buttons step the box, and apply the new value as a typed one would be
-	for (const {button, input, step} of stepButtons) {
-		button.addEventListener('click', () => {
-			if (step > 0) {
-				input.stepUp();
-			} else {
-				input.stepDown();
-			}
-
-			input.dispatchEvent(new Event('change', {bubbles: true}));
-		});
-		// Typing or the arrow keys can reach an end of the range too
-		input.addEventListener('input', syncStepButtons);
-	}
-
-	const onLayoutChange = (): void => {
-		// An emptied box keeps the previous count
-		const buffs = buffsInput.valueAsNumber;
-		const curses = cursesInput.valueAsNumber;
-		state.layout = normalizeLayout(Number.isNaN(buffs) ? state.layout.buffs : buffs, Number.isNaN(curses) ? state.layout.curses : curses);
-		syncControls();
-		update();
+		state.rank = rankInput.valueAsNumber;
+		syncRankButtons();
+		render();
 	};
 
-	buffsInput.addEventListener('change', onLayoutChange);
-	cursesInput.addEventListener('change', onLayoutChange);
+	const commitRank = (): void => {
+		updateRank();
+		saveHash();
+	};
+
+	rankInput.addEventListener('input', updateRank);
+	rankInput.addEventListener('change', commitRank);
+	for (const [button, rank] of [[minRankButton, rankInput.min], [maxRankButton, rankInput.max]] as const) {
+		button.addEventListener('click', () => {
+			rankInput.value = rank;
+			commitRank();
+		});
+	}
+
+	for (const [control, kind] of layoutControls) {
+		control.addEventListener('change', () => {
+			const selected = getElement<HTMLInputElement>(control, 'input:checked');
+			state.layout = {...state.layout, [kind]: Number(selected.value)};
+			update();
+		});
+	}
 
 	return {
 		getState: () => state,

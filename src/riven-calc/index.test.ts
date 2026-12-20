@@ -57,6 +57,10 @@ function choose(selector: string, value: string): void {
 	element.dispatchEvent(new Event('change'));
 }
 
+function countOption(kind: 'buffs' | 'curses', count: number): HTMLInputElement {
+	return document.querySelector<HTMLInputElement>(`input[name="riven-${kind}"][value="${count}"]`)!;
+}
+
 function typeGrade(section: 'buffs' | 'spliced' | 'curses', tag: string, value: string): string {
 	const input = row(section, tag)!.querySelector<HTMLInputElement>('.riven-grade-input')!;
 	input.value = value;
@@ -142,6 +146,8 @@ describe('initRivenCalc', () => {
 		expect(calculator.getState()).toMatchObject({rivenClassKey: RIFLE, rank: 8, layout: {buffs: 3, curses: 1}});
 		expect(document.querySelector<HTMLSelectElement>('#riven-class')!.value).toBe(RIFLE);
 		expect(document.querySelector<HTMLInputElement>('#rank')!.value).toBe('8');
+		expect(countOption('buffs', 3).checked).toBe(true);
+		expect(countOption('curses', 1).checked).toBe(true);
 	});
 
 	test('lists the seven Riven types and every weapon that takes one', () => {
@@ -193,85 +199,43 @@ describe('initRivenCalc', () => {
 		expect(boxOf('buffs', 'WeaponDamageAmountMod').value).toBe('190');
 	});
 
-	describe('the - and + buttons', () => {
-		const stepButton = (inputId: string, direction: '-1' | '1') => document.querySelector<HTMLButtonElement>(`#${inputId}`)!.parentElement!
-			.querySelector<HTMLButtonElement>(`[data-riven-step="${direction}"]`)!;
+	describe('rank selection', () => {
+		const rankButton = (bound: 'min' | 'max') => document.querySelector<HTMLButtonElement>(`[data-riven-rank="${bound}"]`)!;
 
-		test('step the rank, and apply it at once', () => {
+		test('jumps to the minimum and maximum ranks', () => {
 			const calculator = initRivenCalc(data);
-			stepButton('rank', '-1').click();
-			expect(calculator.getState().rank).toBe(7);
-			expect(document.querySelector<HTMLInputElement>('#rank')!.value).toBe('7');
-			stepButton('rank', '1').click();
+			expect(rankButton('max').disabled).toBe(true);
+			rankButton('min').click();
+			expect(calculator.getState().rank).toBe(0);
+			expect(rankButton('min').disabled).toBe(true);
+			rankButton('max').click();
 			expect(calculator.getState().rank).toBe(8);
 		});
 
-		test('stop at the ends of the range', () => {
+		test('updates the rank and buttons while the slider moves', () => {
 			const calculator = initRivenCalc(data);
-			stepButton('rank', '1').click();
-			expect(calculator.getState().rank).toBe(8);
-			stepButton('positive-traits', '1').click();
-			expect(calculator.getState().layout.buffs).toBe(3);
-			stepButton('negative-traits', '1').click();
-			expect(calculator.getState().layout.curses).toBe(1);
-		});
-
-		test('are greyed out at the end of the range they would step towards', () => {
-			initRivenCalc(data);
-			expect(stepButton('rank', '1').disabled).toBe(true);
-			expect(stepButton('rank', '-1').disabled).toBe(false);
-			expect(stepButton('positive-traits', '1').disabled).toBe(true);
-			expect(stepButton('negative-traits', '1').disabled).toBe(true);
-
-			stepButton('negative-traits', '-1').click();
-			expect(stepButton('negative-traits', '-1').disabled).toBe(true);
-			expect(stepButton('negative-traits', '1').disabled).toBe(false);
-
-			choose('#rank', '0');
-			expect(stepButton('rank', '-1').disabled).toBe(true);
-			expect(stepButton('rank', '1').disabled).toBe(false);
-		});
-
-		test('follow a number typed or changed with the arrow keys', () => {
-			initRivenCalc(data);
 			const rank = document.querySelector<HTMLInputElement>('#rank')!;
 			rank.value = '3';
 			rank.dispatchEvent(new Event('input', {bubbles: true}));
-			expect(stepButton('rank', '1').disabled).toBe(false);
+			expect(calculator.getState().rank).toBe(3);
+			expect(rankButton('max').disabled).toBe(false);
 
 			rank.value = '8';
 			rank.dispatchEvent(new Event('input', {bubbles: true}));
-			expect(stepButton('rank', '1').disabled).toBe(true);
+			expect(rankButton('max').disabled).toBe(true);
 		});
+	});
 
-		test('change the number of buffs and curses', () => {
-			const calculator = initRivenCalc(data);
-			stepButton('positive-traits', '-1').click();
-			stepButton('negative-traits', '-1').click();
-			expect(calculator.getState().layout).toEqual({buffs: 2, curses: 0});
-			expect(document.querySelector('[data-riven-card="curses"]')!.classList.contains('d-none')).toBe(true);
-		});
-
-		test('an emptied box keeps its previous value when it loses focus', () => {
-			const calculator = initRivenCalc(data);
-			choose('#rank', '5');
-			choose('#rank', '');
-			expect(calculator.getState().rank).toBe(5);
-			expect(document.querySelector<HTMLInputElement>('#rank')!.value).toBe('5');
-
-			stepButton('positive-traits', '-1').click();
-			choose('#positive-traits', '');
-			choose('#negative-traits', '');
-			expect(calculator.getState().layout).toEqual({buffs: 2, curses: 1});
-			expect(document.querySelector<HTMLInputElement>('#positive-traits')!.value).toBe('2');
-			expect(document.querySelector<HTMLInputElement>('#negative-traits')!.value).toBe('1');
-		});
-
-		test('have names for screen readers', () => {
-			initRivenCalc(data);
-			expect(stepButton('positive-traits', '-1').getAttribute('aria-label')).toBe('Decrease Buffs');
-			expect(stepButton('negative-traits', '1').getAttribute('aria-label')).toBe('Increase Curses');
-		});
+	test('changes each trait count independently', () => {
+		const calculator = initRivenCalc(data);
+		countOption('buffs', 2).click();
+		expect(calculator.getState().layout).toEqual({buffs: 2, curses: 1});
+		countOption('curses', 0).click();
+		expect(calculator.getState().layout).toEqual({buffs: 2, curses: 0});
+		countOption('buffs', 3).click();
+		expect(calculator.getState().layout).toEqual({buffs: 3, curses: 0});
+		countOption('curses', 1).click();
+		expect(calculator.getState().layout).toEqual({buffs: 3, curses: 1});
 	});
 
 	test('names each positive trait, leaving its range to the slider', () => {
@@ -400,9 +364,8 @@ describe('initRivenCalc', () => {
 	});
 
 	test('shows spliced Ammo Efficiency as a positive range, though its base value is negative', () => {
-		choose('#positive-traits', '3');
 		initRivenCalc(data);
-		choose('#negative-traits', '0');
+		countOption('curses', 0).click();
 		expect(labelOf('spliced', 'WeaponAmmoEfficiency')).toBe('Ammo Efficiency');
 	});
 
@@ -526,7 +489,7 @@ describe('initRivenCalc', () => {
 
 	test('with no negative trait, the negative traits card is hidden and positive values use the 3+0 multiplier', () => {
 		initRivenCalc(data);
-		choose('#negative-traits', '0');
+		countOption('curses', 0).click();
 		expect(document.querySelector('[data-riven-card="curses"]')!.classList.contains('d-none')).toBe(true);
 		expect(document.querySelectorAll('[data-riven-section="curses"] .riven-stat')).toHaveLength(0);
 		expect(labelOf('buffs', 'WeaponCritChanceMod')).toBe('Critical Chance');
@@ -534,7 +497,7 @@ describe('initRivenCalc', () => {
 
 	test('with two positive traits, positive values use the 2+1 multiplier', () => {
 		initRivenCalc(data);
-		choose('#positive-traits', '2');
+		countOption('buffs', 2).click();
 		expect(labelOf('buffs', 'WeaponCritChanceMod')).toBe('Critical Chance');
 	});
 
@@ -621,7 +584,7 @@ describe('initRivenCalc', () => {
 		test.each(['Larkspur', 'Larkspur Prime'])('grades the reported Impact curse on %s', weapon => {
 			const calculator = initRivenCalc(data);
 			choose('#weapon-name', weapon);
-			choose('#positive-traits', '2');
+			countOption('buffs', 2).click();
 			expect(calculator.getState().weapon?.label).toBe(weapon);
 			const slider = sliderOf('curses', 'WeaponImpactDamageMod');
 			expect([slider.min, slider.max]).toEqual(['-117.6', '-96.2']);
@@ -631,7 +594,7 @@ describe('initRivenCalc', () => {
 		test('shows grade ranges at both rounded endpoints of a Range curse at max rank', () => {
 			initRivenCalc(data);
 			choose('#weapon-name', 'Skana');
-			choose('#positive-traits', '2');
+			countOption('buffs', 2).click();
 			const tag = 'WeaponMeleeRangeIncMod';
 			expect(typeGrade('curses', tag, '-1')).toBe('A+\u{A0}– S');
 			expect(typeGrade('curses', tag, '-1.3')).toBe('F\u{A0}– C-');
@@ -639,7 +602,7 @@ describe('initRivenCalc', () => {
 
 		test('a roll slightly beyond the Damage range is graded X', () => {
 			initRivenCalc(data);
-			choose('#positive-traits', '2');
+			countOption('buffs', 2).click();
 			expect(typeGrade('buffs', 'WeaponDamageAmountMod', '272.5')).toBe('X (1.11x)');
 		});
 
@@ -656,8 +619,8 @@ describe('initRivenCalc', () => {
 
 		test('grades against the current layout', () => {
 			initRivenCalc(data);
-			choose('#positive-traits', '2');
-			choose('#negative-traits', '0');
+			countOption('buffs', 2).click();
+			countOption('curses', 0).click();
 			// 2+0 Damage tops out at 215.6%
 			expect(typeGrade('buffs', 'WeaponDamageAmountMod', '215.6')).toBe('S (1.10x)');
 		});
@@ -677,15 +640,14 @@ describe('initRivenCalc', () => {
 			expect(bounds('buffs', 'WeaponDamageAmountMod')).toEqual(['167.1', '204.2']);
 			expect(bounds('curses', 'WeaponCritChanceMod')).toEqual(['-148.5', '-121.5']);
 
-			choose('#positive-traits', '2');
-			choose('#negative-traits', '0');
+			countOption('buffs', 2).click();
+			countOption('curses', 0).click();
 			expect(bounds('buffs', 'WeaponDamageAmountMod')).toEqual(['176.4', '215.6']);
 		});
 
-		test('starts the slider in the middle of the range', () => {
+		test('starts the slider at the displayed middle roll', () => {
 			initRivenCalc(data);
-			// Browsers snap the middle to the step, jsdom does not
-			expect(sliderOf('buffs', 'WeaponDamageAmountMod').valueAsNumber).toBeCloseTo(185.65, 1);
+			expect(sliderOf('buffs', 'WeaponDamageAmountMod').value).toBe('185.6');
 		});
 
 		test('a negative trait\'s slider still runs from its lowest number to its highest', () => {
@@ -709,8 +671,8 @@ describe('initRivenCalc', () => {
 
 		test('the slider re-spans the range when the layout changes', () => {
 			initRivenCalc(data);
-			choose('#positive-traits', '2');
-			choose('#negative-traits', '0');
+			countOption('buffs', 2).click();
+			countOption('curses', 0).click();
 			const slider = sliderOf('buffs', 'WeaponDamageAmountMod');
 			expect([slider.min, slider.max]).toEqual(['176.4', '215.6']);
 		});
@@ -719,6 +681,20 @@ describe('initRivenCalc', () => {
 			initRivenCalc(data);
 			expect(resultOf('buffs', 'WeaponDamageAmountMod')).toBe('');
 			expect(boxOf('buffs', 'WeaponDamageAmountMod').value).toBe(sliderOf('buffs', 'WeaponDamageAmountMod').value);
+		});
+
+		test('clicking the slider grades its current value without moving it', () => {
+			initRivenCalc(data);
+			const tag = 'WeaponDamageAmountMod';
+			const slider = sliderOf('buffs', tag);
+			const initialValue = slider.value;
+
+			slider.focus();
+			expect(resultOf('buffs', tag)).toBe('');
+			slider.click();
+
+			expect(boxOf('buffs', tag).value).toBe(initialValue);
+			expect(resultOf('buffs', tag)).toBe('B (1.00x)');
 		});
 
 		test('moving the slider fills in the box and grades the value', () => {
@@ -911,7 +887,7 @@ describe('initRivenCalc', () => {
 			initRivenCalc(data);
 			const box = boxOf('buffs', 'WeaponDamageAmountMod');
 			expect(box.value).toBe(sliderOf('buffs', 'WeaponDamageAmountMod').value);
-			expect(Number(box.value)).toBeCloseTo(185.65, 1);
+			expect(box.value).toBe('185.6');
 		});
 
 		test('steps the spinner from the middle, grading the new value', () => {
@@ -1007,8 +983,7 @@ describe('initRivenCalc', () => {
 				const before = [position('buffs', 'WeaponCritChanceMod'), position('curses', 'WeaponCritChanceMod')];
 				const grades = [resultOf('buffs', 'WeaponCritChanceMod'), resultOf('curses', 'WeaponCritChanceMod')];
 
-				choose('#positive-traits', '2');
-				choose('#negative-traits', '1');
+				countOption('buffs', 2).click();
 
 				expect(position('buffs', 'WeaponCritChanceMod')).toBeCloseTo(before[0], 1);
 				expect(position('curses', 'WeaponCritChanceMod')).toBeCloseTo(before[1], 1);
@@ -1063,8 +1038,8 @@ describe('initRivenCalc', () => {
 			initRivenCalc(data);
 			choose('#weapon-name', 'Skana');
 			choose('#rank', '5');
-			choose('#positive-traits', '2');
-			choose('#negative-traits', '0');
+			countOption('buffs', 2).click();
+			countOption('curses', 0).click();
 			expect(location.hash).toBe('#weapon=Skana&lvl=5&buffs=2&curses=0');
 		});
 
@@ -1078,8 +1053,8 @@ describe('initRivenCalc', () => {
 			});
 			expect(document.querySelector<HTMLInputElement>('#weapon-name')!.value).toBe('Skana');
 			expect(document.querySelector<HTMLInputElement>('#rank')!.value).toBe('5');
-			expect(document.querySelector<HTMLInputElement>('#positive-traits')!.value).toBe('2');
-			expect(document.querySelector<HTMLInputElement>('#negative-traits')!.value).toBe('0');
+			expect(countOption('buffs', 2).checked).toBe(true);
+			expect(countOption('curses', 0).checked).toBe(true);
 		});
 
 		test('accepts links from the original calculator, which ended in a disposition', () => {

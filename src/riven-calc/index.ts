@@ -8,8 +8,8 @@ import {
 	computeValue,
 	getDisplayRange,
 	getDisplayStep,
-	getRollFromDisplayValue,
 	gradeDisplayValue,
+	gradeTraitRoll,
 	normalizeLayout,
 	toDisplayValue,
 	type TraitContext,
@@ -24,13 +24,19 @@ import {
 	type CalcState,
 } from './state.js';
 import {getRivenStats, type StatDef} from './stats.js';
-import {buildWeaponOptions, canWeaponRollStat, type WeaponOption} from './weapons.js';
+import {
+	buildWeaponOptions,
+	canWeaponRollStat,
+	type RivenUnrollables,
+	type WeaponOption,
+} from './weapons.js';
 
 export type CalcData = {
 	dict: Record<string, string>;
 	exportWeapons: Record<string, any>;
 	exportUpgrades: Record<string, any>;
 	exportTextIcons: Record<string, any>;
+	rivenUnrollables: RivenUnrollables;
 };
 
 const VALUE_PLACEHOLDER = /\|(?:val|STAT1)\|/gu;
@@ -83,19 +89,21 @@ export function getStatName(template: string): string {
 		.trim();
 }
 
+type GradedValue = {roll: number} | {displayValue: number};
+
 export type RowContext = {
 	stat: StatDef;
 	kind: TraitKind;
 	state: CalcState;
 	data: CalcData;
 	/**
-	Where each graded trait sits in its range (0 to 1), by trait, so that it can be kept when the range changes.
+	A roll can be carried across range changes. An ambiguous display value can only be reused when the range stays the same.
 	*/
-	rolls: Map<string, number>;
+	gradedValues: Map<string, GradedValue>;
 };
 
 function createStatRow({
-	stat, kind, state, data, rolls,
+	stat, kind, state, data, gradedValues,
 }: RowContext): HTMLElement {
 	// A stat the dictionary does not name still shows its range, under its tag
 	const template = data.dict[stat.labelKey] ?? `|val| ${stat.tag}`;
@@ -118,7 +126,7 @@ function createStatRow({
 	let unavailableNote: string | undefined;
 	if (!(kind === 'buff' ? stat.canBeBuff : stat.canBeCurse)) {
 		unavailableNote = kind === 'buff' ? 'Negative only' : 'Positive only';
-	} else if (!canWeaponRollStat(weaponData, stat.tag, kind === 'buff')) {
+	} else if (!canWeaponRollStat(weaponData, stat.tag, kind === 'buff', state.weapon?.unrollablePhysicalStats)) {
 		// Only a picked weapon can make a trait unrollable
 		unavailableNote = `Unrollable for ${state.weapon!.label}`;
 	}
@@ -138,6 +146,7 @@ function createStatRow({
 	// beside it takes any value you read off your Riven.
 	const sliderMin = Math.min(range.min, range.max);
 	const sliderMax = Math.max(range.min, range.max);
+	const hasSingleDisplayValue = sliderMin === sliderMax;
 
 	const sliderGroup = document.createElement('div');
 	sliderGroup.className = 'riven-grade-slider-group';
@@ -145,7 +154,8 @@ function createStatRow({
 	const bounds = document.createElement('div');
 	bounds.className = 'riven-grade-bounds';
 	bounds.setAttribute('aria-hidden', 'true');
-	for (const bound of [sliderMin, sliderMax]) {
+	const displayBounds = hasSingleDisplayValue ? ['-', sliderMin, '-'] : [sliderMin, sliderMax];
+	for (const bound of displayBounds) {
 		const boundElement = document.createElement('span');
 		boundElement.textContent = String(bound);
 		bounds.append(boundElement);
@@ -161,13 +171,20 @@ function createStatRow({
 	// The browser snaps the middle to the slider's step, so remember where it landed
 	const sliderMiddle = slider.value;
 	slider.setAttribute('aria-label', `Your Riven's ${statName} value (slider)`);
-	sliderGroup.append(bounds, slider);
+	let fixedValueButton: HTMLButtonElement | undefined;
+	if (hasSingleDisplayValue) {
+		fixedValueButton = document.createElement('button');
+		fixedValueButton.type = 'button';
+		fixedValueButton.className = 'riven-fixed-slider';
+		fixedValueButton.setAttribute('aria-label', `Grade ${statName} at ${sliderMiddle}`);
+	}
+
+	sliderGroup.append(bounds, fixedValueButton ?? slider);
 	row.append(sliderGroup);
 
 	const input = document.createElement('input');
 	input.type = 'number';
-	// The same limits and step as the slider. The box starts at the slider's middle, so the spinner arrows step from
-	// there; it is not graded until something is entered (see the listeners below).
+	// The box starts at the middle of the range, so the spinner arrows step from there.
 	input.min = slider.min;
 	input.max = slider.max;
 	input.step = slider.step;
@@ -195,38 +212,53 @@ function createStatRow({
 	result.setAttribute('aria-live', 'polite');
 	row.append(result);
 
-	const showGrade = (value: number): void => {
-		if (Number.isNaN(value)) {
-			result.replaceChildren();
-			return;
-		}
-
-		const {factor, grade} = gradeDisplayValue(stat, trait, value);
+	const gradeLetter = (grade: string): HTMLElement => {
 		// The letter's colour comes from its data-grade (see riven-calc.css)
 		const letter = document.createElement('span');
 		letter.className = 'riven-grade-letter';
 		letter.dataset.grade = grade;
 		letter.textContent = grade;
-		result.replaceChildren(`${factor.toFixed(2)}x = `, letter);
+		return letter;
 	};
 
-	// Remembers where the value sits in the range, so that a change of rank or layout can move it along with the range
-	const rollKey = `${kind}:${stat.tag}`;
+	const showGrade = ({factor, grade}: ReturnType<typeof gradeTraitRoll>): void => {
+		const factorText = Number.isFinite(factor) ? ` (${factor.toFixed(2)}x)` : '';
+		result.replaceChildren(gradeLetter(grade), factorText);
+	};
+
+	const traitKey = `${kind}:${stat.tag}`;
 	const enter = (value: number): void => {
 		if (Number.isNaN(value)) {
-			rolls.delete(rollKey);
-		} else {
-			rolls.set(rollKey, getRollFromDisplayValue(stat, trait, value));
+			gradedValues.delete(traitKey);
+			result.replaceChildren();
+			return;
 		}
 
-		showGrade(value);
+		const graded = gradeDisplayValue(stat, trait, value);
+		if ('grades' in graded) {
+			gradedValues.set(traitKey, {displayValue: value});
+			const [worst, best] = graded.grades;
+			result.replaceChildren(gradeLetter(worst), '\u{A0}– ', gradeLetter(best));
+			return;
+		}
+
+		if (graded.grade === 'X') {
+			gradedValues.delete(traitKey);
+		} else {
+			gradedValues.set(traitKey, {roll: graded.roll});
+		}
+
+		showGrade(graded);
 	};
 
-	slider.addEventListener('input', () => {
+	const enterSliderValue = (): void => {
 		reset.disabled = false;
 		input.value = slider.value;
 		enter(slider.valueAsNumber);
-	});
+	};
+
+	slider.addEventListener('input', enterSliderValue);
+	fixedValueButton?.addEventListener('click', enterSliderValue);
 
 	reset.addEventListener('click', () => {
 		slider.value = sliderMiddle;
@@ -250,14 +282,19 @@ function createStatRow({
 		enter(input.valueAsNumber);
 	});
 
-	// A value entered before the range changed keeps its place on the slider, and so its grade
-	const remembered = rolls.get(rollKey);
-	if (remembered !== undefined) {
-		const value = toDisplayValue(stat, computeValue(stat, trait, remembered));
+	const remembered = gradedValues.get(traitKey);
+	if (remembered) {
+		const value = 'roll' in remembered
+			? toDisplayValue(stat, computeValue(stat, trait, remembered.roll))
+			: remembered.displayValue;
 		slider.value = String(value);
 		input.value = String(value);
 		reset.disabled = false;
-		showGrade(value);
+		if ('roll' in remembered) {
+			showGrade(gradeTraitRoll(remembered.roll, kind));
+		} else {
+			enter(value);
+		}
 	}
 
 	return row;
@@ -331,11 +368,10 @@ export function initRivenCalc(data: CalcData, root: ParentNode = document): Rive
 
 	let weapons: WeaponOption[] = [];
 	let state = createDefaultState();
-	// The graded values, for the traits of the Riven being looked at (see createStatRow)
-	const rolls = new Map<string, number>();
+	const gradedValues = new Map<string, GradedValue>();
 
 	const fillWeaponList = (): void => {
-		weapons = buildWeaponOptions(data.exportWeapons, data.exportUpgrades, data.dict);
+		weapons = buildWeaponOptions(data.exportWeapons, data.exportUpgrades, data.dict, data.rivenUnrollables);
 		// Variants are left out of the suggestions: they take the same Riven as their base weapon
 		weaponList.replaceChildren(...weapons.filter(weapon => !weapon.isVariant).map(weapon => {
 			const option = document.createElement('option');
@@ -367,7 +403,15 @@ export function initRivenCalc(data: CalcData, root: ParentNode = document): Rive
 		syncStepButtons();
 	};
 
-	const render = (): void => {
+	const render = ({preserveAmbiguousValues = false} = {}): void => {
+		if (!preserveAmbiguousValues) {
+			for (const [key, value] of gradedValues) {
+				if ('displayValue' in value) {
+					gradedValues.delete(key);
+				}
+			}
+		}
+
 		const stats = getRivenStats(state.rivenClassKey, data.exportUpgrades);
 
 		// One block of rows per group, so that related traits sit together and the groups are set apart
@@ -378,7 +422,7 @@ export function initRivenCalc(data: CalcData, root: ParentNode = document): Rive
 			element.setAttribute('role', 'group');
 			element.setAttribute('aria-label', group.label);
 			element.append(...group.stats.map(stat => createStatRow({
-				stat, kind, state, data, rolls,
+				stat, kind, state, data, gradedValues,
 			})));
 			return element;
 		});
@@ -497,7 +541,7 @@ export function initRivenCalc(data: CalcData, root: ParentNode = document): Rive
 		state.weapon = weapon;
 		state.rivenClassKey = weapon.rivenClassKey;
 		// A different weapon is a different Riven
-		rolls.clear();
+		gradedValues.clear();
 		syncControls();
 		update();
 	};
@@ -516,7 +560,7 @@ export function initRivenCalc(data: CalcData, root: ParentNode = document): Rive
 		state.rivenClassKey = classSelect.value;
 		// The picked weapon no longer matches the class
 		delete state.weapon;
-		rolls.clear();
+		gradedValues.clear();
 		syncControls();
 		update();
 	});
@@ -568,7 +612,7 @@ export function initRivenCalc(data: CalcData, root: ParentNode = document): Rive
 			state.weapon &&= weapons.find(candidate => candidate.uniqueName === state.weapon!.uniqueName) ?? state.weapon;
 
 			syncControls();
-			render();
+			render({preserveAmbiguousValues: true});
 		},
 	};
 }

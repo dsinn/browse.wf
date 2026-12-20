@@ -34,6 +34,7 @@ beforeAll(() => {
 		exportWeapons: loadExportJson('ExportWeapons.json'),
 		exportUpgrades: loadExportJson('ExportUpgrades.json'),
 		exportTextIcons: loadExportJson('ExportTextIcons.json'),
+		rivenUnrollables: loadExportJson('supplementals/riven_unrollables.json'),
 	};
 });
 
@@ -590,20 +591,61 @@ describe('initRivenCalc', () => {
 	describe('grading', () => {
 		test('grades a positive trait from the value on the Riven', () => {
 			initRivenCalc(data);
-			expect(typeGrade('buffs', 'WeaponDamageAmountMod', '204.2')).toBe('1.10x = S');
-			expect(typeGrade('buffs', 'WeaponDamageAmountMod', '167.1')).toBe('0.90x = F');
+			expect(typeGrade('buffs', 'WeaponDamageAmountMod', '204.2')).toBe('S (1.10x)');
+			expect(typeGrade('buffs', 'WeaponDamageAmountMod', '167.1')).toBe('F (0.90x)');
 		});
 
 		test('grades a negative trait by how weak it is', () => {
 			initRivenCalc(data);
-			expect(typeGrade('curses', 'WeaponCritChanceMod', '-121.5')).toBe('0.90x = S');
-			expect(typeGrade('curses', 'WeaponCritChanceMod', '-148.5')).toBe('1.10x = F');
+			expect(typeGrade('curses', 'WeaponCritChanceMod', '-121.5')).toBe('S (0.90x)');
+			expect(typeGrade('curses', 'WeaponCritChanceMod', '-148.5')).toBe('F (1.10x)');
+		});
+
+		test.each([
+			'WeaponImpactDamageMod',
+			'WeaponArmorPiercingDamageMod',
+			'WeaponSlashDamageMod',
+		])('shows the post-Tau Rifle curse range for %s', tag => {
+			initRivenCalc(data);
+			const slider = sliderOf('curses', tag);
+			expect([slider.min, slider.max]).toEqual(['-178.2', '-145.8']);
+		});
+
+		test('grades a -147.3% Puncture roll on a Prime Laser Rifle Riven', () => {
+			const calculator = initRivenCalc(data);
+			choose('#weapon-name', 'Prime Laser Rifle');
+			expect(calculator.getState().weapon?.label).toBe('Prime Laser Rifle');
+			expect(typeGrade('curses', 'WeaponArmorPiercingDamageMod', '-147.3')).toBe('A+ (0.91x)');
+		});
+
+		test.each(['Larkspur', 'Larkspur Prime'])('grades the reported Impact curse on %s', weapon => {
+			const calculator = initRivenCalc(data);
+			choose('#weapon-name', weapon);
+			choose('#positive-traits', '2');
+			expect(calculator.getState().weapon?.label).toBe(weapon);
+			const slider = sliderOf('curses', 'WeaponImpactDamageMod');
+			expect([slider.min, slider.max]).toEqual(['-117.6', '-96.2']);
+			expect(typeGrade('curses', 'WeaponImpactDamageMod', '-99.1')).toBe('A (0.93x)');
+		});
+
+		test('shows grade ranges at both rounded endpoints of a Range curse at max rank', () => {
+			initRivenCalc(data);
+			choose('#weapon-name', 'Skana');
+			choose('#positive-traits', '2');
+			const tag = 'WeaponMeleeRangeIncMod';
+			expect(typeGrade('curses', tag, '-1')).toBe('A+\u{A0}– S');
+			expect(typeGrade('curses', tag, '-1.3')).toBe('F\u{A0}– C-');
+		});
+
+		test('a roll slightly beyond the Damage range is graded X', () => {
+			initRivenCalc(data);
+			choose('#positive-traits', '2');
+			expect(typeGrade('buffs', 'WeaponDamageAmountMod', '272.5')).toBe('X (1.11x)');
 		});
 
 		test('grades a spliced trait', () => {
 			initRivenCalc(data);
-			// Weak Point Damage at 3+1 ranges from 227.8% to 278.5%
-			expect(typeGrade('spliced', 'WeaponWeakpointDamage', '278.5')).toBe('1.10x = S');
+			expect(typeGrade('spliced', 'WeaponWeakpointDamage', '278.4')).toBe('S (1.10x)');
 		});
 
 		test('clearing the box clears the grade', () => {
@@ -617,7 +659,7 @@ describe('initRivenCalc', () => {
 			choose('#positive-traits', '2');
 			choose('#negative-traits', '0');
 			// 2+0 Damage tops out at 215.6%
-			expect(typeGrade('buffs', 'WeaponDamageAmountMod', '215.6')).toBe('1.10x = S');
+			expect(typeGrade('buffs', 'WeaponDamageAmountMod', '215.6')).toBe('S (1.10x)');
 		});
 
 		test('puts a slider spanning the values the trait can roll before the number box', () => {
@@ -683,11 +725,11 @@ describe('initRivenCalc', () => {
 			initRivenCalc(data);
 			moveSlider('buffs', 'WeaponDamageAmountMod', '204.2');
 			expect(boxOf('buffs', 'WeaponDamageAmountMod').value).toBe('204.2');
-			expect(resultOf('buffs', 'WeaponDamageAmountMod')).toBe('1.10x = S');
+			expect(resultOf('buffs', 'WeaponDamageAmountMod')).toBe('S (1.10x)');
 
 			moveSlider('buffs', 'WeaponDamageAmountMod', '167.1');
 			expect(boxOf('buffs', 'WeaponDamageAmountMod').value).toBe('167.1');
-			expect(resultOf('buffs', 'WeaponDamageAmountMod')).toBe('0.90x = F');
+			expect(resultOf('buffs', 'WeaponDamageAmountMod')).toBe('F (0.90x)');
 		});
 
 		test('shows the grade letter in its own element, tagged with the grade for colouring', () => {
@@ -718,7 +760,7 @@ describe('initRivenCalc', () => {
 
 		test('a typed value beyond what the trait can roll pins the slider to its end, and is graded X', () => {
 			initRivenCalc(data);
-			expect(typeGrade('buffs', 'WeaponDamageAmountMod', '400')).toBe('2.15x = X');
+			expect(typeGrade('buffs', 'WeaponDamageAmountMod', '400')).toBe('X (2.15x)');
 			expect(sliderOf('buffs', 'WeaponDamageAmountMod').value).toBe('204.2');
 			expect(boxOf('buffs', 'WeaponDamageAmountMod').value).toBe('400');
 		});
@@ -733,7 +775,7 @@ describe('initRivenCalc', () => {
 		test('the slider of a negative trait is graded by how weak the trait is', () => {
 			initRivenCalc(data);
 			moveSlider('curses', 'WeaponCritChanceMod', '-121.5');
-			expect(resultOf('curses', 'WeaponCritChanceMod')).toBe('0.90x = S');
+			expect(resultOf('curses', 'WeaponCritChanceMod')).toBe('S (0.90x)');
 			expect(boxOf('curses', 'WeaponCritChanceMod').value).toBe('-121.5');
 		});
 
@@ -941,13 +983,26 @@ describe('initRivenCalc', () => {
 
 				expect(boxOf('buffs', 'WeaponDamageAmountMod').value).not.toBe(boxBefore);
 				expect(position('buffs', 'WeaponDamageAmountMod')).toBeCloseTo(before, 1);
-				expect(resultOf('buffs', 'WeaponDamageAmountMod')).toBe('1.10x = S');
+				expect(resultOf('buffs', 'WeaponDamageAmountMod')).toBe('S (1.10x)');
 				expect(row('buffs', 'WeaponDamageAmountMod')!.querySelector<HTMLButtonElement>('.riven-grade-reset')!.disabled).toBe(false);
+			});
+
+			test('clears an invalid value when the rank changes', () => {
+				initRivenCalc(data);
+				const tag = 'WeaponDamageAmountMod';
+				typeGrade('buffs', tag, '190');
+				expect(typeGrade('buffs', tag, '204.3')).toBe('X (1.10x)');
+				expect(boxOf('buffs', tag).value).toBe('204.3');
+
+				choose('#rank', '0');
+
+				expect(resultOf('buffs', tag)).toBe('');
+				expect(boxOf('buffs', tag).value).toBe(boxOf('buffs', tag).placeholder);
 			});
 
 			test('keeps the place of a value typed in the middle of the range, and of a negative trait, when the layout changes', () => {
 				initRivenCalc(data);
-				typeGrade('buffs', 'WeaponCritChanceMod', '150');
+				typeGrade('buffs', 'WeaponCritChanceMod', '170');
 				typeGrade('curses', 'WeaponCritChanceMod', '-130');
 				const before = [position('buffs', 'WeaponCritChanceMod'), position('curses', 'WeaponCritChanceMod')];
 				const grades = [resultOf('buffs', 'WeaponCritChanceMod'), resultOf('curses', 'WeaponCritChanceMod')];
@@ -1050,6 +1105,26 @@ describe('initRivenCalc', () => {
 			expect(labelOf('buffs', 'WeaponCritChanceMod')).toBe('Probabilité critique');
 			expect(document.querySelector<HTMLInputElement>('#weapon-name')!.value).toBe('Bratón');
 			expect(calculator.getState().weapon?.label).toBe('Bratón');
+		});
+
+		test('keeps an ambiguous grade when changing language and clears it when changing rank', () => {
+			history.replaceState(null, '', '#weapon=Skana&lvl=8&buffs=2&curses=1');
+			const calculator = initRivenCalc({...data});
+			const tag = 'WeaponMeleeRangeIncMod';
+			expect(typeGrade('curses', tag, '-1.3')).toBe('F\u{A0}– C-');
+
+			calculator.setDict({
+				...data.dict,
+				'/Lotus/Language/Upgrades/WeaponRangeModDesc': '|val| Portée',
+			});
+
+			expect(labelOf('curses', tag)).toBe('Portée');
+			expect(boxOf('curses', tag).value).toBe('-1.3');
+			expect(resultOf('curses', tag)).toBe('F\u{A0}– C-');
+
+			choose('#rank', '0');
+			expect(boxOf('curses', tag).value).toBe(boxOf('curses', tag).placeholder);
+			expect(resultOf('curses', tag)).toBe('');
 		});
 
 		test('shows the range under the stat tag for a trait the dictionary does not name', () => {

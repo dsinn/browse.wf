@@ -89,11 +89,22 @@ export function getLayoutMultiplier(layout: Layout, kind: TraitKind): number {
 }
 
 /**
-The stat's value (as the game stores it, before display rounding) for a roll between 0 (worst) and 1 (best).
+The stat's value (as the game stores it, before display rounding) for a roll between 0 (lowest) and 1 (highest).
 */
 export function computeValue(stat: StatMaths, trait: TraitContext, roll: number): number {
 	return stat.baseValue * 10 * (trait.rank + 1) * DISPOSITION * getLayoutMultiplier(trait.layout, trait.kind)
 		* rollToFactor(roll);
+}
+
+function getDisplayScale(stat: StatMaths): number {
+	return stat.displayKind === 'multiplier' ? 100 : 10;
+}
+
+// One unit here is one display step. Math.round rounds at half-unit boundaries.
+function toDisplayUnits(stat: StatMaths, value: number): number {
+	const signed = stat.reverseDisplay ? -value : value;
+	const scale = stat.displayKind === 'percent' ? 1000 : 10;
+	return stat.displayKind === 'multiplier' ? (1 + signed) * 100 : signed * scale;
 }
 
 /**
@@ -101,25 +112,7 @@ export function computeValue(stat: StatMaths, trait: TraitContext, roll: number)
  shown as a total, so a bonus of 0.45 reads x1.45 and a penalty of 0.3 reads x0.7.
  */
 export function toDisplayValue(stat: StatMaths, value: number): number {
-	const signed = stat.reverseDisplay ? -value : value;
-	let rounded = 0;
-	switch (stat.displayKind) {
-		case 'multiplier': {
-			rounded = Math.round((1 + signed) * 100) / 100;
-			break;
-		}
-
-		case 'decimal': {
-			rounded = Math.round(signed * 10) / 10;
-			break;
-		}
-
-		case 'percent': {
-			rounded = Math.round(signed * 1000) / 10;
-			break;
-		}
-	}
-
+	const rounded = Math.round(toDisplayUnits(stat, value)) / getDisplayScale(stat);
 	// Avoid displaying "-0"
 	return rounded === 0 ? 0 : rounded;
 }
@@ -128,7 +121,7 @@ export function toDisplayValue(stat: StatMaths, value: number): number {
 The smallest difference between two displayed values: the precision {@link toDisplayValue} rounds to.
 */
 export function getDisplayStep(stat: StatMaths): number {
-	return stat.displayKind === 'multiplier' ? 0.01 : 0.1;
+	return 1 / getDisplayScale(stat);
 }
 
 /**
@@ -146,22 +139,14 @@ export function fromDisplayValue(stat: StatMaths, displayValue: number): number 
 }
 
 /**
-The displayed lowest and highest values of a stat (roll 0 and roll 1).
+Returns the displayed values at roll 0 (`min`) and roll 1 (`max`).
+For a trait whose displayed value decreases as the roll increases, `min` can be greater than `max`.
 */
 export function getDisplayRange(stat: StatMaths, trait: TraitContext): {min: number; max: number} {
 	return {
 		min: toDisplayValue(stat, computeValue(stat, trait, 0)),
 		max: toDisplayValue(stat, computeValue(stat, trait, 1)),
 	};
-}
-
-/**
-The roll (0 to 1, though out-of-range input gives values outside it) that produces the displayed value.
-*/
-export function getRollFromDisplayValue(stat: StatMaths, trait: TraitContext, displayValue: number): number {
-	const atRollZero = computeValue(stat, trait, 0);
-	const atRollOne = computeValue(stat, trait, 1);
-	return (fromDisplayValue(stat, displayValue) - atRollZero) / (atRollOne - atRollZero);
 }
 
 /**
@@ -191,11 +176,11 @@ const GRADE_THRESHOLDS: ReadonlyArray<readonly [number, string]> = [
 Letter grade for a roll where 1 is the best possible. Anything outside the possible rolls is "X".
 */
 export function gradeRoll(roll: number): string {
-	const score = -10 + (20 * roll);
-	if (Math.abs(score) > 11.5) {
+	if (!Number.isFinite(roll) || roll < 0 || roll > 1) {
 		return 'X';
 	}
 
+	const score = -10 + (20 * roll);
 	for (const [threshold, grade] of GRADE_THRESHOLDS) {
 		if (score >= threshold) {
 			return grade;
@@ -206,17 +191,71 @@ export function gradeRoll(roll: number): string {
 }
 
 /**
-Grades a displayed value. A negative trait is better the weaker it is, so its roll is inverted.
+Grades a trait roll and reports its multiplier.
+A negative trait is better the weaker it is, so invert its roll when grading.
 */
+export function gradeTraitRoll(
+	roll: number,
+	kind: TraitKind,
+): {roll: number; factor: number; grade: string} {
+	return {
+		roll,
+		factor: rollToFactor(roll),
+		grade: gradeRoll(kind === 'curse' ? 1 - roll : roll),
+	};
+}
+
 export function gradeDisplayValue(
 	stat: StatMaths,
 	trait: TraitContext,
 	displayValue: number,
-): {roll: number; factor: number; grade: string} {
-	const roll = getRollFromDisplayValue(stat, trait, displayValue);
-	return {
-		roll,
-		factor: rollToFactor(roll),
-		grade: gradeRoll(trait.kind === 'curse' ? 1 - roll : roll),
-	};
+): ReturnType<typeof gradeTraitRoll> | {grades: readonly [string, string]} {
+	const atRollZero = computeValue(stat, trait, 0);
+	const atRollOne = computeValue(stat, trait, 1);
+	const start = toDisplayUnits(stat, atRollZero);
+	const end = toDisplayUnits(stat, atRollOne);
+	const firstDisplayed = Math.round(start);
+	const lastDisplayed = Math.round(end);
+	const scale = getDisplayScale(stat);
+	const scaledValue = Math.round(displayValue * scale);
+	if (scaledValue / scale !== displayValue
+		|| scaledValue < Math.min(firstDisplayed, lastDisplayed)
+		|| scaledValue > Math.max(firstDisplayed, lastDisplayed)) {
+		const unroundedRoll = (fromDisplayValue(stat, displayValue) - atRollZero) / (atRollOne - atRollZero);
+		return {...gradeTraitRoll(unroundedRoll, trait.kind), grade: 'X'};
+	}
+
+	if (firstDisplayed === lastDisplayed) {
+		return {grades: ['F', 'S']};
+	}
+
+	const lower = scaledValue - 0.5;
+	const upper = scaledValue + 0.5;
+	const isBetterAtHigherValue = (end > start) !== (trait.kind === 'curse');
+	let worstGrade = 'F';
+	let bestGrade = 'F';
+	for (const [score, grade] of GRADE_THRESHOLDS) {
+		const quality = (score + 10) / 20;
+		const roll = trait.kind === 'curse' ? 1 - quality : quality;
+		const cutoff = toDisplayUnits(stat, computeValue(stat, trait, roll));
+		// The lower display bound is inclusive, while the upper bound rounds to the next value.
+		if (bestGrade === 'F' && (isBetterAtHigherValue ? cutoff < upper : cutoff >= lower)) {
+			bestGrade = grade;
+		}
+
+		if (isBetterAtHigherValue ? cutoff <= lower : cutoff >= upper) {
+			worstGrade = grade;
+			break;
+		}
+	}
+
+	if (worstGrade !== bestGrade) {
+		return {grades: [worstGrade, bestGrade]};
+	}
+
+	const rollAtLower = (lower - start) / (end - start);
+	const rollAtUpper = (upper - start) / (end - start);
+	const low = Math.max(0, Math.min(rollAtLower, rollAtUpper));
+	const high = Math.min(1, Math.max(rollAtLower, rollAtUpper));
+	return {...gradeTraitRoll((low + high) / 2, trait.kind), grade: worstGrade};
 }

@@ -1,4 +1,11 @@
-import {KITGUN, RIVEN_CLASSES, ZAW} from './data.js';
+import {
+	KITGUN,
+	PHYSICAL_DAMAGE_BY_STAT_TAG,
+	RIVEN_CLASSES,
+	ZAW,
+} from './data.js';
+
+export type RivenUnrollables = Readonly<Record<string, readonly string[]>>;
 
 export type WeaponOption = {
 	/**
@@ -16,6 +23,7 @@ export type WeaponOption = {
 	 still understood (e.g. in links).
 	 */
 	isVariant: boolean;
+	unrollablePhysicalStats?: readonly string[];
 };
 
 const UPGRADES_PREFIX = '/Lotus/Upgrades/Mods/Randomized/';
@@ -52,6 +60,7 @@ export function buildWeaponOptions(
 	exportWeapons: Record<string, any>,
 	exportUpgrades: Record<string, any>,
 	dict: Record<string, string>,
+	rivenUnrollables: RivenUnrollables = {},
 ): WeaponOption[] {
 	const options: WeaponOption[] = [];
 	for (const [uniqueName, weapon] of Object.entries(exportWeapons)) {
@@ -78,57 +87,84 @@ export function buildWeaponOptions(
 	const uniqueNames = new Set(options.map(option => option.uniqueName));
 	for (const option of options) {
 		option.isVariant = uniqueNames.has(exportWeapons[option.uniqueName].parentName);
+		// Restrictions can be keyed to an inheritance base that has no picker entry or weapon data.
+		let family = option.uniqueName;
+		let ancestor: string | undefined = option.uniqueName;
+		while (ancestor && !Object.hasOwn(rivenUnrollables, ancestor)) {
+			if (uniqueNames.has(ancestor)) {
+				family = ancestor;
+			}
+
+			ancestor = exportWeapons[ancestor]?.parentName;
+		}
+
+		option.unrollablePhysicalStats = rivenUnrollables[ancestor ?? ''] ?? Object.entries(PHYSICAL_DAMAGE_BY_STAT_TAG)
+			.filter(([, damageType]) => !canWeaponRollDamageType(exportWeapons[family], damageType))
+			.map(([tag]) => tag);
 	}
 
 	return options;
 }
 
 const DAMAGE_TYPE_BY_STAT_TAG: Record<string, string> = {
-	WeaponImpactDamageMod: 'DT_IMPACT',
-	WeaponArmorPiercingDamageMod: 'DT_PUNCTURE',
-	WeaponSlashDamageMod: 'DT_SLASH',
+	...PHYSICAL_DAMAGE_BY_STAT_TAG,
 	WeaponElectricityDamageMod: 'DT_ELECTRICITY',
 	WeaponFireDamageMod: 'DT_FIRE',
 	WeaponFreezeDamageMod: 'DT_FREEZE',
 	WeaponToxinDamageMod: 'DT_POISON',
 };
 
-const PHYSICAL_DAMAGE_TYPES = new Set(['DT_IMPACT', 'DT_PUNCTURE', 'DT_SLASH']);
+function getTotalDamage(damageTable?: Record<string, number>): number {
+	// The table also holds non-damage fields such as procChance.
+	return Object.entries(damageTable ?? {})
+		.filter(([key]) => key.startsWith('DT_'))
+		.reduce((sum, [, damage]) => sum + damage, 0);
+}
 
 /**
- A damage type can only be rolled if it makes up more than a fifth of the weapon's damage.
+ Estimates damage trait eligibility when no weapon-specific restriction is available. A damage type can qualify
+ if it makes up 20% or more of the weapon's damage in any firing mode's direct attack, including charged
+ alternate fire. When the projectile table has no damage, use the mode's impact table.
 
- Only the first attack mode counts.
-
- This appears to be a bug in the upstream calculator: it read `weapon.behaviors`, but ExportWeapons spells the key
- "behaviours", so it never found any damage data. It treated every weapon as able to roll every damage type, and
- only its Projectile Speed warning ever appeared, even though its own test vectors (kept in weapons.test.ts) expect
- the damage types to be limited. This follows those vectors.
+ The upstream calculator only checked the first attack mode. It read `weaponData.behaviors`, but ExportWeapons
+ spells the key `behaviours`, so it never found any damage data. It treated every weapon as able to roll every
+ damage type, and only its Projectile Speed warning ever appeared, even though its own test vectors
+ (kept in `weapons.test.ts`) expect the damage types to be limited.
  */
 export function canWeaponRollDamageType(weapon: Record<string, any>, damageType: string): boolean {
-	const behaviour = weapon.behaviours?.[0];
-	const damageTable: Record<string, number> | undefined = behaviour?.projectile?.attack ?? behaviour?.impact;
-	if (!damageTable) {
-		return true;
+	let hasDamageData = false;
+	for (const behaviour of weapon.behaviours ?? []) {
+		let damageTable: Record<string, number> | undefined = behaviour.projectile?.attack;
+		let totalDamage = getTotalDamage(damageTable);
+		if (totalDamage <= 0) {
+			damageTable = behaviour.impact;
+			totalDamage = getTotalDamage(damageTable);
+		}
+
+		if (totalDamage <= 0) {
+			continue;
+		}
+
+		hasDamageData = true;
+		// Compare to one fifth without rounding the ratio down at the cutoff.
+		if ((damageTable?.[damageType] ?? 0) * 5 >= totalDamage) {
+			return true;
+		}
 	}
 
-	const damage: number | undefined = damageTable[damageType];
-	if (damage !== undefined) {
-		// The table also holds non-damage fields such as procChance
-		const totalDamage = Object.entries(damageTable)
-			.filter(([key]) => key.startsWith('DT_'))
-			.reduce((sum, [, tableDamage]) => sum + tableDamage, 0);
-		return (damage / totalDamage) > 0.2;
-	}
-
-	return false;
+	return !hasDamageData;
 }
 
 /**
  Whether the weapon can currently roll the stat as a buff (or, if `isBuff` is false, as a curse).
  Unknown weapons can roll anything.
  */
-export function canWeaponRollStat(weapon: Record<string, any> | undefined, tag: string, isBuff: boolean): boolean {
+export function canWeaponRollStat(
+	weapon: Record<string, any> | undefined,
+	tag: string,
+	isBuff: boolean,
+	unrollablePhysicalStats?: readonly string[],
+): boolean {
 	if (!weapon) {
 		return true;
 	}
@@ -137,7 +173,12 @@ export function canWeaponRollStat(weapon: Record<string, any> | undefined, tag: 
 		return false;
 	}
 
+	const isPhysical = Object.hasOwn(PHYSICAL_DAMAGE_BY_STAT_TAG, tag);
+	if (isPhysical && unrollablePhysicalStats) {
+		return !unrollablePhysicalStats.includes(tag);
+	}
+
 	// Elemental damage can be rolled as a buff on any weapon; everything else needs the damage type
 	const damageType = DAMAGE_TYPE_BY_STAT_TAG[tag];
-	return !damageType || canWeaponRollDamageType(weapon, damageType) || (isBuff && !PHYSICAL_DAMAGE_TYPES.has(damageType));
+	return !damageType || (isBuff && !isPhysical) || canWeaponRollDamageType(weapon, damageType);
 }

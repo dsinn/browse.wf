@@ -6,8 +6,11 @@ import {loadExportJson} from '../../test/helpers/api-mocks';
 import {
 	ARCHGUN,
 	MELEE,
+	PHYSICAL_DAMAGE_BY_STAT_TAG,
 	RIFLE,
+	RIVEN_CLASSES,
 } from './data.js';
+import {getDisplayRange, type Layout} from './formula.js';
 import {getRivenStats} from './stats.js';
 
 const exportUpgrades = loadExportJson('ExportUpgrades.json');
@@ -17,6 +20,16 @@ function find(rivenClassKey: string, tag: string) {
 }
 
 describe('getRivenStats', () => {
+	test.each(RIVEN_CLASSES)('uses the Tau physical damage ranges for $label buffs and curses', ({key}) => {
+		const physicalStats = getRivenStats(key, exportUpgrades).filter(stat => Object.hasOwn(PHYSICAL_DAMAGE_BY_STAT_TAG, stat.tag));
+		const layout: Layout = {buffs: 3, curses: 1};
+		expect(physicalStats).toHaveLength(3);
+		for (const stat of physicalStats) {
+			expect(getDisplayRange(stat, {rank: 8, layout, kind: 'buff'}), stat.tag).toEqual({min: 182.3, max: 222.8});
+			expect(getDisplayRange(stat, {rank: 8, layout, kind: 'curse'}), stat.tag).toEqual({min: -145.8, max: -178.2});
+		}
+	});
+
 	test('includes every stat in the export', () => {
 		for (const rivenClassKey of [ARCHGUN, MELEE, RIFLE]) {
 			const tags = new Set(getRivenStats(rivenClassKey, exportUpgrades).map(stat => stat.tag));

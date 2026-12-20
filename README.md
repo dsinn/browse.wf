@@ -42,6 +42,7 @@ This is a fork of Sainan-senpai's [calamity-inc/browse.wf](https://github.com/ca
 A rewrite of the upstream calculator (`/rivencalc` now redirects to `/riven-calc`):
 
 - **Fixed 1.2x multiplier**: Dispositions were retired in October 2026 via [Hotfix 44.1.3](https://www.warframe.com/en/patch-notes/pc/44-1-3). Prime, Lich, Wraith, Vandal, and other variants that only differ by disposition are hidden to keep the weapon list short
+- **Updated IPS values**: IPS traits on Rivens were buffed in [Update 45](https://www.warframe.com/en/patch-notes/pc/45-0-0#:~:text=IPS%20Mod%20Rework,-In)
 - **Spliced traits**: Ranges and grades for the single positive trait a Riven can gain from Riven Splicing, which counts as one of the buffs
   - **Recipes reference**: On large screens, hovering over a spliced trait highlights the corresponding recipe(s) and vice versa
 - **Player-centric design**: Traits sorted and grouped logically. Faction damage buffs display as "1.##" instead of the internal "0.##"

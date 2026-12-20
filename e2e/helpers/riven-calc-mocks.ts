@@ -6,10 +6,12 @@ import {type Page} from '@playwright/test';
 const EXPORT_PLUS_DIR = path.join(process.cwd(), 'node_modules', 'warframe-public-export-plus');
 
 /**
-Weapons the Riven calculator tests pick, one per Riven type they use.
+Weapons the Riven calculator tests pick.
 */
 const WEAPON_NAMES = new Set([
 	'Braton', // Rifle
+	'Fulmin', // Rifle that can roll Impact at the damage threshold
+	'Mandonel', // Archgun with a weapon-specific Impact restriction
 	'Lex', // Pistol
 	'Skana', // Melee
 	'Convectrix', // Shotgun
@@ -20,7 +22,7 @@ function readExport(name: string): any {
 	return JSON.parse(fs.readFileSync(path.join(EXPORT_PLUS_DIR, `${name}.json`), 'utf8'));
 }
 
-let cachedData: {weapons: string; upgrades: string; dict: string; textIcons: string} | undefined;
+let cachedData: Record<string, string> | undefined;
 
 /**
  Trims the (multi-megabyte) game data down to what the Riven calculator tests need, keeping the real
@@ -51,12 +53,15 @@ function getTrimmedData() {
 	const allUpgrades = readExport('ExportUpgrades');
 	const upgrades = Object.fromEntries(Object.entries(allUpgrades)
 		.filter(([key]) => key.startsWith('/Lotus/Upgrades/Mods/Randomized/') && !key.includes('/Raw')));
+	const rivenUnrollables = Object.fromEntries(Object.entries(readExport('supplementals/riven_unrollables'))
+		.filter(([key]) => Object.hasOwn(weapons, key)));
 
 	cachedData = {
-		weapons: JSON.stringify(weapons),
-		upgrades: JSON.stringify(upgrades),
-		dict: JSON.stringify(dict),
-		textIcons: JSON.stringify(readExport('ExportTextIcons')),
+		ExportWeapons: JSON.stringify(weapons),
+		ExportUpgrades: JSON.stringify(upgrades),
+		'dict.en': JSON.stringify(dict),
+		ExportTextIcons: JSON.stringify(readExport('ExportTextIcons')),
+		'supplementals/riven_unrollables': JSON.stringify(rivenUnrollables),
 	};
 	return cachedData;
 }
@@ -66,14 +71,7 @@ function getTrimmedData() {
  page load quickly and keeps the tests from being flaky under CI load. Call after setupMockRoutes.
  */
 export async function mockRivenCalcData(page: Page): Promise<void> {
-	const data = getTrimmedData();
-	const files: Record<string, string> = {
-		ExportWeapons: data.weapons,
-		ExportUpgrades: data.upgrades,
-		'dict.en': data.dict,
-		ExportTextIcons: data.textIcons,
-	};
-	for (const [file, body] of Object.entries(files)) {
+	for (const [file, body] of Object.entries(getTrimmedData())) {
 		await page.route(`**/warframe-public-export-plus/${file}.json`, route => {
 			void route.fulfill({status: 200, contentType: 'application/json', body});
 		});

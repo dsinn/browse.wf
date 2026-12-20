@@ -42,7 +42,7 @@ test.describe('Riven calculator (/riven-calc)', () => {
 
 		// One small step up from the middle, rather than the lowest value or a whole number
 		await expect(box).toHaveValue(/^185\.[789]\d?$/u);
-		await expect(damage.locator('.riven-grade-result')).toContainText(/\dx = [A-Z]/u);
+		await expect(damage.locator('.riven-grade-result')).toHaveText(/^[A-Z][+-]? \(\d+\.\d{2}x\)$/u);
 		await expect(reset).toBeEnabled();
 	});
 
@@ -83,10 +83,23 @@ test.describe('Riven calculator (/riven-calc)', () => {
 		const damage = statRow(page, 'buffs', 'WeaponDamageAmountMod');
 
 		await damage.locator('.riven-grade-input').fill('204.2');
-		await expect(damage.locator('.riven-grade-result')).toHaveText('1.10x = S');
+		await expect(damage.locator('.riven-grade-result')).toHaveText('S (1.10x)');
 
 		await damage.locator('.riven-grade-input').fill('167.1');
-		await expect(damage.locator('.riven-grade-result')).toHaveText('0.90x = F');
+		await expect(damage.locator('.riven-grade-result')).toHaveText('F (0.90x)');
+	});
+
+	test('grades Fulmin Impact and applies weapon-specific IPS restrictions', async ({page}) => {
+		await page.locator('#weapon-name').fill('Fulmin');
+		await page.locator('#weapon-name').blur();
+		const impact = statRow(page, 'buffs', 'WeaponImpactDamageMod');
+		await expect(impact.locator('.riven-grade-bounds span')).toHaveText(['182.3', '222.8']);
+		await impact.locator('.riven-grade-input').fill('196');
+		await expect(impact.locator('.riven-grade-result')).toHaveText('B- (0.97x)');
+
+		await page.locator('#weapon-name').fill('Mandonel');
+		await page.locator('#weapon-name').blur();
+		await expect(impact).toContainText('Unrollable for Mandonel');
 	});
 
 	test('grades with the slider, which stays in sync with the number box', async ({page}) => {
@@ -97,16 +110,16 @@ test.describe('Riven calculator (/riven-calc)', () => {
 		await slider.focus();
 		await page.keyboard.press('End');
 		await expect(box).toHaveValue('204.2');
-		await expect(damage.locator('.riven-grade-result')).toHaveText('1.10x = S');
+		await expect(damage.locator('.riven-grade-result')).toHaveText('S (1.10x)');
 
 		await box.fill('185.1');
 		await expect(slider).toHaveValue('185.1');
-		await expect(damage.locator('.riven-grade-result')).toHaveText('1.00x = B');
+		await expect(damage.locator('.riven-grade-result')).toHaveText('B (1.00x)');
 
 		await slider.focus();
 		await page.keyboard.press('Home');
 		await expect(box).toHaveValue('167.1');
-		await expect(damage.locator('.riven-grade-result')).toHaveText('0.90x = F');
+		await expect(damage.locator('.riven-grade-result')).toHaveText('F (0.90x)');
 	});
 
 	test('the reset button puts the slider and the box in the middle and removes the grade', async ({page}) => {
@@ -116,7 +129,7 @@ test.describe('Riven calculator (/riven-calc)', () => {
 		await crit.locator('.riven-grade-input').fill('150');
 		await damage.locator('.riven-grade-slider').focus();
 		await page.keyboard.press('End');
-		await expect(damage.locator('.riven-grade-result')).toHaveText('1.10x = S');
+		await expect(damage.locator('.riven-grade-result')).toHaveText('S (1.10x)');
 
 		await damage.getByRole('button', {name: /Reset/u}).click();
 
@@ -206,6 +219,40 @@ test.describe('Riven calculator (/riven-calc) as it opens', () => {
 		await expect(statRow(page, 'curses', 'WeaponCritChanceMod').locator('.riven-grade-bounds span')).toHaveText(['-148.5', '-121.5']);
 		await expect(statRow(page, 'spliced', 'WeaponWeakpointDamage').locator('.riven-stat-label')).toHaveText('Weak Point Damage');
 		expect(errors).toEqual([]);
+	});
+
+	test('grades a single displayed value only after interaction', async ({page}) => {
+		await openCalculator(page, '#weapon=LotusRifleRandomModRare&lvl=0&buffs=2&curses=1');
+		const curse = statRow(page, 'curses', 'WeaponFactionDamageGrineer');
+		const input = curse.locator('.riven-grade-input');
+		const grade = curse.locator('.riven-grade-result');
+		const slider = curse.getByRole('slider');
+		const gradeButton = curse.getByRole('button', {name: 'Grade Damage to Grineer at 0.97'});
+		const reset = curse.getByRole('button', {name: 'Reset Damage to Grineer'});
+
+		await expect(input).toHaveValue('0.97');
+		await expect(slider).toHaveCount(0);
+		await expect(curse.locator('.riven-grade-bounds').getByText('0.97', {exact: true})).toBeVisible();
+		await expect(grade).toBeEmpty();
+		await gradeButton.click();
+		await expect(grade).toHaveText('F – S');
+
+		await reset.click();
+		await expect(grade).toBeEmpty();
+		await gradeButton.focus();
+		await expect(grade).toBeEmpty();
+		await gradeButton.press('Enter');
+		await expect(grade).toHaveText('F – S');
+
+		await input.fill('0.96');
+		await expect(grade).toContainText('X (');
+		await input.fill('0.97');
+		await expect(grade).toHaveText('F – S');
+
+		await page.locator('#rank').fill('1');
+		await page.locator('#rank').blur();
+		await expect(slider).toBeVisible();
+		await expect(grade).toBeEmpty();
 	});
 
 	test('opens links made by the original calculator, ignoring the disposition they carried', async ({page}) => {

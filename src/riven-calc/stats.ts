@@ -1,3 +1,4 @@
+import {PHYSICAL_DAMAGE_BY_STAT_TAG} from './data.js';
 import {type DisplayKind, type StatMaths} from './formula.js';
 
 export type StatDef = StatMaths & {
@@ -15,6 +16,10 @@ export type StatDef = StatMaths & {
 };
 
 const UPGRADES_PREFIX = '/Lotus/Upgrades/Mods/Randomized/';
+
+// Export Plus still ships these pre-Tau coefficients. Update 45's Public Export uses 0.02 across all Riven classes.
+const PRE_TAU_PHYSICAL_BASE_VALUES = new Set([0.01, 0.0133, 0.01333, 0.013333]);
+const TAU_PHYSICAL_BASE_VALUE = 0.02;
 
 /**
 Stats whose in-game number is a multiplier rather than a percentage.
@@ -55,16 +60,17 @@ function getDisplayKind(tag: string): DisplayKind {
 }
 
 /**
- Every stat that a Riven of the given class can roll: the ones in ExportUpgrades, plus the ones the page adds
- (see ./data.ts). A stat in the export always wins over an added one with the same tag.
+ Reads the stats a Riven of the given class can roll from ExportUpgrades and applies calculator overrides.
  */
 export function getRivenStats(rivenClassKey: string, exportUpgrades: Record<string, any>): StatDef[] {
 	const entries: any[] = exportUpgrades[UPGRADES_PREFIX + rivenClassKey]?.upgradeEntries ?? [];
 	const stats = entries.map((entry): StatDef => {
 		const upgradeValue = entry.upgradeValues[0];
+		const hasPreTauPhysicalBase = Object.hasOwn(PHYSICAL_DAMAGE_BY_STAT_TAG, entry.tag)
+			&& PRE_TAU_PHYSICAL_BASE_VALUES.has(upgradeValue.value);
 		return {
 			tag: entry.tag,
-			baseValue: upgradeValue.value,
+			baseValue: hasPreTauPhysicalBase ? TAU_PHYSICAL_BASE_VALUE : upgradeValue.value,
 			labelKey: upgradeValue.locTag,
 			displayKind: getDisplayKind(entry.tag),
 			reverseDisplay: upgradeValue.reverseValueSymbol === true || REVERSED_TAGS.has(entry.tag),

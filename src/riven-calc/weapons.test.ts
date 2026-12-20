@@ -12,6 +12,7 @@ import {
 	ARCHGUN,
 	KITGUN,
 	MELEE,
+	PHYSICAL_DAMAGE_BY_STAT_TAG,
 	PISTOL,
 	RIFLE,
 	SHOTGUN,
@@ -28,11 +29,12 @@ import {
 const exportWeapons = loadExportJson('ExportWeapons.json');
 const exportUpgrades = loadExportJson('ExportUpgrades.json');
 const dict = loadExportJson('dict.en.json');
+const rivenUnrollables = loadExportJson('supplementals/riven_unrollables.json');
 
 let options: WeaponOption[];
 
 beforeAll(() => {
-	options = buildWeaponOptions(exportWeapons, exportUpgrades, dict);
+	options = buildWeaponOptions(exportWeapons, exportUpgrades, dict, rivenUnrollables);
 });
 
 function weaponNamed(label: string): WeaponOption {
@@ -65,6 +67,7 @@ describe('buildWeaponOptions', () => {
 			uniqueName: '/Lotus/Weapons/SolarisUnited/Secondary/SUModularSecondarySet1/Barrel/SUModularSecondaryBarrelAPart',
 			rivenClassKey: KITGUN,
 			isVariant: false,
+			unrollablePhysicalStats: [],
 		}]);
 	});
 
@@ -120,23 +123,25 @@ describe('getCompatibleRivenClass', () => {
 });
 
 describe('which damage types a weapon can roll', () => {
-	// Test vectors from the original Riven calculator: physical damage types must be > 20% of the weapon's damage
-	function canRoll(label: string, damageType: string): boolean {
-		return canWeaponRollDamageType(exportWeapons[weaponNamed(label).uniqueName], damageType);
-	}
-
 	test.each([
 		// Weapons with a projectile
 		['Aeolak', ['DT_IMPACT', 'DT_PUNCTURE', 'DT_SLASH']],
 		['Afentis', ['DT_PUNCTURE']],
 		['Acceltra', ['DT_IMPACT']],
 		['Hystrix', ['DT_PUNCTURE']],
+		['Larkspur', ['DT_IMPACT']],
+		// These inherit damage from the Twin Gremlins impact table.
+		['Twin Gremlins', ['DT_PUNCTURE', 'DT_SLASH']],
+		['Prisma Twin Gremlins', ['DT_PUNCTURE', 'DT_SLASH']],
 		// Weapons without one
 		['Braton', ['DT_IMPACT', 'DT_PUNCTURE', 'DT_SLASH']],
 		['Bronco', ['DT_IMPACT']],
 		['Lex', ['DT_PUNCTURE']],
 	])('%s can roll exactly %j of the physical damage types', (label, expected) => {
-		const rollable = ['DT_IMPACT', 'DT_PUNCTURE', 'DT_SLASH'].filter(damageType => canRoll(label, damageType));
+		const {uniqueName, unrollablePhysicalStats} = weaponNamed(label);
+		const rollable = Object.entries(PHYSICAL_DAMAGE_BY_STAT_TAG)
+			.filter(([tag]) => canWeaponRollStat(exportWeapons[uniqueName], tag, false, unrollablePhysicalStats))
+			.map(([, damageType]) => damageType);
 		expect(rollable).toEqual(expected);
 	});
 
@@ -151,9 +156,9 @@ describe('which damage types a weapon can roll', () => {
 		expect(canWeaponRollDamageType(weapon, 'DT_SLASH')).toBe(false);
 	});
 
-	test('a damage type needs more than 20% of the total, ignoring non-damage fields such as procChance', () => {
+	test('a damage type needs at least 20% of the total, ignoring non-damage fields such as procChance', () => {
 		const damage = (slash: number) => ({behaviours: [{impact: {DT_IMPACT: 80, DT_SLASH: slash, procChance: 1000}}]});
-		expect(canWeaponRollDamageType(damage(21), 'DT_SLASH')).toBe(true);
+		expect(canWeaponRollDamageType(damage(20), 'DT_SLASH')).toBe(true);
 		expect(canWeaponRollDamageType(damage(19), 'DT_SLASH')).toBe(false);
 	});
 });
@@ -162,6 +167,26 @@ describe('canWeaponRollStat', () => {
 	function weaponData(label: string) {
 		return exportWeapons[weaponNamed(label).uniqueName];
 	}
+
+	test.each([
+		['Fulmin', true],
+		['Fulmin Prime', true],
+		['Mandonel', false],
+		['Trumna Prime', false],
+		['Braton Prime', true],
+	])('uses the Riven family to decide whether %s can roll Impact', (label, expected) => {
+		const {uniqueName, unrollablePhysicalStats} = weaponNamed(label);
+		expect(canWeaponRollStat(exportWeapons[uniqueName], 'WeaponImpactDamageMod', true, unrollablePhysicalStats)).toBe(expected);
+		expect(canWeaponRollStat(exportWeapons[uniqueName], 'WeaponImpactDamageMod', false, unrollablePhysicalStats)).toBe(expected);
+	});
+
+	test.each(['Hek', 'Vaykor Hek', 'Kuva Hek'])('uses the restrictions from the non-selectable Hek base for %s', label => {
+		const {uniqueName, unrollablePhysicalStats} = weaponNamed(label);
+		const weapon = exportWeapons[uniqueName];
+		expect(canWeaponRollStat(weapon, 'WeaponSlashDamageMod', true, unrollablePhysicalStats)).toBe(false);
+		expect(canWeaponRollStat(weapon, 'WeaponSlashDamageMod', false, unrollablePhysicalStats)).toBe(false);
+		expect(canWeaponRollStat(weapon, 'WeaponArmorPiercingDamageMod', true, unrollablePhysicalStats)).toBe(true);
+	});
 
 	test('an unknown weapon can roll anything', () => {
 		expect(canWeaponRollStat(undefined, 'WeaponSlashDamageMod', true)).toBe(true);

@@ -16,16 +16,17 @@ function withFallback(dict: Record<string, string>): Record<string, string> {
 	return (window as any).withTranslationFallback?.(dict) ?? dict;
 }
 
-const [dict, exportWeapons, exportUpgrades, exportTextIcons] = await Promise.all([
+const [dict, exportWeapons, exportUpgrades, exportTextIcons, rivenUnrollables] = await Promise.all([
 	getDictPromise(),
 	fetchExport('ExportWeapons'),
 	fetchExport('ExportUpgrades'),
 	fetchExport('ExportTextIcons'),
+	fetchExport('supplementals/riven_unrollables'),
 ]);
 
 (window as any).dict = withFallback(dict);
 const calculator = initRivenCalc({
-	dict: (window as any).dict, exportWeapons, exportUpgrades, exportTextIcons,
+	dict: (window as any).dict, exportWeapons, exportUpgrades, exportTextIcons, rivenUnrollables,
 });
 
 // Called by common.js after a language change, which replaces window.dict with the plain dictionary

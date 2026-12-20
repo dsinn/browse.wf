@@ -12,7 +12,6 @@ import {
 	getDisplayRange,
 	getDisplayStep,
 	getLayoutMultiplier,
-	getRollFromDisplayValue,
 	gradeDisplayValue,
 	gradeRoll,
 	normalizeLayout,
@@ -227,35 +226,6 @@ describe('fromDisplayValue', () => {
 	});
 });
 
-describe('getRollFromDisplayValue', () => {
-	const trait: TraitContext = {rank: 8, layout: layoutOf(3, 1), kind: 'buff'};
-
-	test('the lowest and highest displayed values are rolls 0 and 1', () => {
-		expect(getRollFromDisplayValue(DAMAGE, trait, 167.1)).toBeCloseTo(0, 2);
-		expect(getRollFromDisplayValue(DAMAGE, trait, 204.2)).toBeCloseTo(1, 2);
-	});
-
-	test('inverts computeValue for every roll', () => {
-		for (const roll of [0, 0.25, 0.5, 0.8, 1]) {
-			const displayed = toDisplayValue(DAMAGE, computeValue(DAMAGE, trait, roll));
-			expect(getRollFromDisplayValue(DAMAGE, trait, displayed)).toBeCloseTo(roll, 1);
-		}
-	});
-
-	test('works for curses, whose values are negative', () => {
-		const curse: TraitContext = {rank: 8, layout: layoutOf(3, 1), kind: 'curse'};
-		expect(getRollFromDisplayValue(DAMAGE, curse, -133.7)).toBeCloseTo(0, 2);
-		expect(getRollFromDisplayValue(DAMAGE, curse, -163.4)).toBeCloseTo(1, 2);
-	});
-
-	test('works for stats with a reversed display', () => {
-		const ammoEfficiency = stat(-0.005, 'percent', true);
-		const spliced: TraitContext = {rank: 8, layout: layoutOf(3, 0), kind: 'buff'};
-		expect(getRollFromDisplayValue(ammoEfficiency, spliced, 36.5)).toBeCloseTo(0, 1);
-		expect(getRollFromDisplayValue(ammoEfficiency, spliced, 44.6)).toBeCloseTo(1, 1);
-	});
-});
-
 describe('gradeRoll', () => {
 	test.each([
 		[1, 'S'],
@@ -272,8 +242,8 @@ describe('gradeRoll', () => {
 		[0, 'F'],
 		[0.03, 'C-'],
 		[0.02, 'F'],
-		[-0.1, 'X'],
-		[1.1, 'X'],
+		[-0.01, 'X'],
+		[1.01, 'X'],
 	])('roll %d is graded %s', (roll, expected) => {
 		expect(gradeRoll(roll)).toBe(expected);
 	});
@@ -283,24 +253,61 @@ describe('gradeDisplayValue', () => {
 	const layout = layoutOf(3, 1);
 
 	test('a maximum roll on a positive trait is an S', () => {
-		expect(gradeDisplayValue(DAMAGE, {rank: 8, layout, kind: 'buff'}, 204.2).grade).toBe('S');
+		expect(gradeDisplayValue(DAMAGE, {rank: 8, layout, kind: 'buff'}, 204.2)).toMatchObject({grade: 'S'});
 	});
 
 	test('a minimum roll on a positive trait is an F', () => {
-		expect(gradeDisplayValue(DAMAGE, {rank: 8, layout, kind: 'buff'}, 167.1).grade).toBe('F');
+		expect(gradeDisplayValue(DAMAGE, {rank: 8, layout, kind: 'buff'}, 167.1)).toMatchObject({grade: 'F'});
 	});
 
 	test('a negative trait is graded by how weak it is: the lowest magnitude is an S', () => {
-		expect(gradeDisplayValue(DAMAGE, {rank: 8, layout, kind: 'curse'}, -133.7).grade).toBe('S');
-		expect(gradeDisplayValue(DAMAGE, {rank: 8, layout, kind: 'curse'}, -163.4).grade).toBe('F');
+		expect(gradeDisplayValue(DAMAGE, {rank: 8, layout, kind: 'curse'}, -133.6)).toMatchObject({grade: 'S'});
+		expect(gradeDisplayValue(DAMAGE, {rank: 8, layout, kind: 'curse'}, -163.3)).toMatchObject({grade: 'F'});
+	});
+
+	test('estimates the roll for a stat with a reversed display', () => {
+		const ammoEfficiency = stat(-0.005, 'percent', true);
+		const spliced: TraitContext = {rank: 8, layout: layoutOf(3, 0), kind: 'buff'};
+		expect(gradeDisplayValue(ammoEfficiency, spliced, 36.5)).toMatchObject({roll: expect.closeTo(0, 1), grade: 'F'});
+		expect(gradeDisplayValue(ammoEfficiency, spliced, 44.6)).toMatchObject({roll: expect.closeTo(1, 1), grade: 'S'});
+	});
+
+	test('includes every grade if every possible roll displays the same multiplier', () => {
+		const factionDamage = stat(0.005, 'multiplier');
+		const curse: TraitContext = {rank: 0, layout: layoutOf(2, 1), kind: 'curse'};
+		expect(getDisplayRange(factionDamage, curse)).toEqual({min: 0.97, max: 0.97});
+		expect(gradeDisplayValue(factionDamage, curse, 0.97)).toEqual({grades: ['F', 'S']});
+	});
+
+	test('reports all possible grades for each unranked melee Range buff value', () => {
+		const range = stat(0.02158, 'decimal');
+		const buff: TraitContext = {rank: 0, layout: layoutOf(2, 1), kind: 'buff'};
+		expect(gradeDisplayValue(range, buff, 0.3)).toEqual({grades: ['F', 'A+']});
+		expect(gradeDisplayValue(range, buff, 0.4)).toEqual({grades: ['A+', 'S']});
+	});
+
+	test('excludes a grade that starts at the exclusive upper display bound', () => {
+		const buff: TraitContext = {rank: 0, layout: layoutOf(3, 0), kind: 'buff'};
+		// The first S roll lands on 0.35, which rounds up to 0.4.
+		const range = stat(0.35 / computeValue(stat(1), buff, 0.975), 'decimal');
+		expect(gradeDisplayValue(range, buff, 0.3)).toEqual({grades: ['F', 'A+']});
+		expect(gradeDisplayValue(range, buff, 0.4)).toMatchObject({grade: 'S'});
+	});
+
+	test('handles a grade cutoff at the rounding boundary in either display direction', () => {
+		const curse: TraitContext = {rank: 0, layout: layoutOf(3, 1), kind: 'curse'};
+		// The first A+ roll lands on -0.35, so only the display rounding direction determines its bucket.
+		const range = stat(0.04204204204204204, 'decimal');
+		expect(gradeDisplayValue(range, curse, -0.4)).toEqual({grades: ['F', 'A']});
+		expect(gradeDisplayValue(range, curse, -0.3)).toEqual({grades: ['A+', 'S']});
+		expect(gradeDisplayValue({...range, reverseDisplay: true}, curse, 0.4)).toEqual({grades: ['F', 'A+']});
 	});
 
 	test('reports the roll as a 0.9x to 1.1x multiplier', () => {
-		const {factor} = gradeDisplayValue(DAMAGE, {rank: 8, layout, kind: 'buff'}, 204.2);
-		expect(factor).toBeCloseTo(1.1, 2);
+		expect(gradeDisplayValue(DAMAGE, {rank: 8, layout, kind: 'buff'}, 204.2)).toMatchObject({factor: expect.closeTo(1.1, 2)});
 	});
 
-	test('a value no Riven can have is an X', () => {
-		expect(gradeDisplayValue(DAMAGE, {rank: 8, layout, kind: 'buff'}, 400).grade).toBe('X');
+	test.each([204.3, 400])('a value of %d outside the displayed range is an X', displayValue => {
+		expect(gradeDisplayValue(DAMAGE, {rank: 8, layout, kind: 'buff'}, displayValue)).toMatchObject({grade: 'X'});
 	});
 });

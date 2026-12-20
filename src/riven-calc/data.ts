@@ -14,6 +14,12 @@ export const RIFLE = 'LotusRifleRandomModRare';
 export const SHOTGUN = 'LotusShotgunRandomModRare';
 export const ZAW = 'LotusModularMeleeRandomModRare';
 
+export const PHYSICAL_DAMAGE_BY_STAT_TAG: Readonly<Record<string, string>> = {
+	WeaponImpactDamageMod: 'DT_IMPACT',
+	WeaponArmorPiercingDamageMod: 'DT_PUNCTURE',
+	WeaponSlashDamageMod: 'DT_SLASH',
+};
+
 /**
 In the order they are listed in the class selector, which is also the order compatibility is checked in.
 */

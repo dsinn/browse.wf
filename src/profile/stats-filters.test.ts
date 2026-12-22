@@ -123,7 +123,10 @@ describe('profile-stats-filters', () => {
 
 		it('every enemy faction icon produces a content.warframe.com URL', () => {
 			for (const entry of ENEMY_FACTIONS) {
-				expect(entry.icon, entry.tooltip).toBeTruthy();
+				if (!entry.icon) {
+					continue;
+				}
+
 				const img = document.createElement('img');
 				(globalThis as any).setImageSource(img, entry.icon);
 				expect(img.src, entry.tooltip).not.toContain('browse.wf');

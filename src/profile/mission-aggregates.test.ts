@@ -61,7 +61,7 @@ function addAggregateMarkup(): void {
 	document.body.innerHTML = `
 		<div id="mission-aggregates" class="d-none">
 			<ul id="mission-aggregate-nav">
-				<li><button type="button" class="active" data-group="system">System</button></li>
+				<li><button type="button" class="active" data-group="system">Region</button></li>
 				<li><button type="button" data-group="faction">Faction</button></li>
 			</ul>
 			<table>
@@ -126,7 +126,7 @@ describe('mission aggregates', () => {
 	describe('renderMissionAggregates', () => {
 		it('shows the table, totalled by the selected grouping', () => {
 			expect(document.querySelector('#mission-aggregates')!.classList.contains('d-none')).toBe(false);
-			expect(document.querySelector('#mission-aggregate-group')!.textContent).toBe('System');
+			expect(document.querySelector('#mission-aggregate-group')!.textContent).toBe('Region');
 			expect(cellTexts(document.querySelector<HTMLTableRowElement>('#mission-aggregate-total tr')!)[1]).toBe('40');
 		});
 

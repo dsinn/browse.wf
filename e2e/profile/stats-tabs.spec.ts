@@ -299,18 +299,18 @@ test.describe('Profile Stats sub-tabs and extra tabs', () => {
 			await expect(page.getByText(`Showing ${total} of ${total} missions`)).toBeVisible();
 		});
 
-		test('finds a system by typing in its dropdown, and picks the first match with Enter', async ({page}) => {
+		test('finds a region by typing in its dropdown, and picks the first match with Enter', async ({page}) => {
 			const total = await page.locator('#missions tbody tr').count();
 			const items = await page.locator('.dropdown-item[data-filter="system"]').allTextContents();
-			const systems = items.slice(1);
-			const query = systems.at(-1)!.toLowerCase();
-			const expected = systems.find(system => system.toLowerCase().includes(query))!;
-			// Its name is its value, so it is found as the only button in the System group while the menu is closed
-			const toggle = page.getByRole('group', {name: 'System'}).getByRole('button');
+			const regions = items.slice(1);
+			const query = regions.at(-1)!.toLowerCase();
+			const expected = regions.find(region => region.toLowerCase().includes(query))!;
+			// Its name is its value, so it is found as the only button in the Region group while the menu is closed
+			const toggle = page.getByRole('group', {name: 'Region'}).getByRole('button');
 
 			await page.getByRole('button', {name: /^Filters/u}).click();
 			await toggle.click();
-			await page.getByRole('searchbox', {name: 'Search system'}).fill(query);
+			await page.getByRole('searchbox', {name: 'Search region'}).fill(query);
 			await page.keyboard.press('Enter');
 
 			await expect(toggle).toHaveText(expected);
@@ -318,8 +318,8 @@ test.describe('Profile Stats sub-tabs and extra tabs', () => {
 		});
 
 		test('keeps keyboard focus on a dropdown\'s button after an item is picked from its menu', async ({page}) => {
-			// Its name is its value, so it is found as the only button in the System group while the menu is closed
-			const toggle = page.getByRole('group', {name: 'System'}).getByRole('button');
+			// Its name is its value, so it is found as the only button in the Region group while the menu is closed
+			const toggle = page.getByRole('group', {name: 'Region'}).getByRole('button');
 			await page.getByRole('button', {name: /^Filters/u}).click();
 			await toggle.focus();
 			await page.keyboard.press('Enter');
@@ -338,7 +338,7 @@ test.describe('Profile Stats sub-tabs and extra tabs', () => {
 
 			await page.click('a[data-tab="stats"]');
 			await page.click('a[data-subtab="missions"]');
-			for (const grouping of ['System', 'Faction', 'Mission Type', 'Tileset']) {
+			for (const grouping of ['Region', 'Faction', 'Mission Type', 'Tileset']) {
 				await page.locator('#mission-aggregate-nav').getByRole('button', {name: grouping, exact: true}).click();
 				await expect(page.locator('#mission-aggregate-group')).toHaveText(grouping);
 
@@ -350,9 +350,9 @@ test.describe('Profile Stats sub-tabs and extra tabs', () => {
 		});
 
 		test('sorts by a name from A to Z', async ({page}) => {
-			await page.locator('#missions th', {hasText: 'Node'}).click();
+			await page.getByRole('columnheader', {name: 'Node'}).click();
 
-			const names = await page.locator('#missions tbody tr td:first-child').allTextContents();
+			const names = await page.locator('#missions tbody tr td:first-child').allInnerTexts();
 			expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, undefined, {numeric: true, ignorePunctuation: true})));
 		});
 

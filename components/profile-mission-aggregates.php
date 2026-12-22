@@ -6,7 +6,7 @@
 <div id="mission-aggregates" class="mb-4 d-none">
 	<h6 class="text-body-secondary">Completions by</h6>
 	<ul id="mission-aggregate-nav" class="nav nav-pills mb-2">
-		<li class="nav-item"><button type="button" class="nav-link active" aria-pressed="true" data-group="system">System</button></li>
+		<li class="nav-item"><button type="button" class="nav-link active" aria-pressed="true" data-group="system">Region</button></li>
 		<li class="nav-item"><button type="button" class="nav-link" aria-pressed="false" data-group="faction">Faction</button></li>
 		<li class="nav-item"><button type="button" class="nav-link" aria-pressed="false" data-group="missionType">Mission Type</button></li>
 		<li class="nav-item"><button type="button" class="nav-link" aria-pressed="false" data-group="tileset">Tileset</button></li>
@@ -14,7 +14,7 @@
 	<div class="table-responsive-lg"><table class="table table-hover table-sm table-sort w-auto">
 		<thead>
 			<tr>
-				<th id="mission-aggregate-group">System</th>
+				<th id="mission-aggregate-group">Region</th>
 				<th class="data-sort numeric-sort order-by-desc text-end">Completions</th>
 				<th class="data-sort numeric-sort order-by-desc text-end">Share</th>
 				<th class="data-sort numeric-sort order-by-desc text-end">Node Clears</th>

@@ -17,7 +17,7 @@
 					</th>
 					<th>Note</th>
 					<th class="data-sort numeric-sort order-by-desc text-end">High Score</th>
-					<th class="data-sort numeric-sort d-none d-md-table-cell text-center">System</th>
+					<th class="data-sort numeric-sort d-none d-md-table-cell text-center">Region</th>
 					<th class="data-sort d-none d-lg-table-cell text-center">Faction</th>
 					<th class="data-sort d-none d-md-table-cell text-center">Mission Type</th>
 					<th class="data-sort numeric-sort order-by-desc d-none d-xxl-table-cell text-center">Level</th>

@@ -119,7 +119,7 @@ describe('augmentMissionRow', () => {
 		expect(row.cells).toHaveLength(HEADERS.length);
 		expect(Object.fromEntries(HEADERS.map(header => [header, cellOf(row, header).textContent]))).toEqual({
 			Node: 'Cytherean',
-			System: 'Venus',
+			Region: 'Venus',
 			Faction: 'Grineer',
 			'Mission Type': 'Defense',
 			Level: '6–11',
@@ -141,11 +141,11 @@ describe('augmentMissionRow', () => {
 		expect(row.dataset.factionKey).toBe('FC_GRINEER');
 	});
 
-	it('sorts the system by its place on the star chart, and the level by its maximum', () => {
+	it('sorts the region by its place on the star chart, and the level by its maximum', () => {
 		const row = makeRow('Cytherean');
 		augmentMissionRow(row, {Tag: 'SolNode23'});
 
-		expect(cellOf(row, 'System').dataset.sort).toBe('1');
+		expect(cellOf(row, 'Region').dataset.sort).toBe('1');
 		expect(cellOf(row, 'Level').dataset.sort).toBe('11');
 		expect(cellOf(row, 'Mastery Exp').dataset.sort).toBe('51');
 	});

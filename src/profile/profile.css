@@ -115,6 +115,8 @@ table:has(> #race-stats) th:nth-child(3) {
 #enemy-stats[data-filter="Scaldra"]  tr:not([data-category="Scaldra"]),
 #enemy-stats[data-filter="Techrot"]  tr:not([data-category="Techrot"]),
 #enemy-stats[data-filter="Duviri"]   tr:not([data-category="Duviri"]),
+#enemy-stats[data-filter="Fornax Drowners"] tr:not([data-category="Fornax Drowners"]),
+#enemy-stats[data-filter="Sump Dazannah"]   tr:not([data-category="Sump Dazannah"]),
 #enemy-stats[data-filter="Stalker"]  tr:not([data-category="Stalker"]),
 #enemy-stats[data-filter="Unnamed"]  tr:not([data-category="Unnamed"]),
 #equipment-stats:not([data-filter], [data-show-unnamed]) tr[data-category="Unnamed"],

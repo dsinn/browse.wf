@@ -11,6 +11,12 @@
 
 import type {IRegion} from 'warframe-public-export-plus';
 import {lastPathSegment} from '../helpers/path-helpers.js';
+import {
+	FORNAX_SYSTEM_INDEX,
+	getFornaxHubName,
+	getRegionFactionName,
+	type RegionWithFactionIndex,
+} from '../helpers/region-names.js';
 import {formatTileset, getTileset} from '../helpers/tileset-helpers.js';
 import {createTooltip} from '../tooltip.js';
 import {renderInternalName, enableInternalNameTooltips} from './internal-name.js';
@@ -130,13 +136,15 @@ function translate(key: string): string {
 	return (window as any).dict?.[key] ?? key;
 }
 
-function getFactionName(node: IRegion): string | undefined {
-	if (!node.faction || node.systemIndex === ZARIMAN_SYSTEM_INDEX) {
+function getFactionName(node: RegionWithFactionIndex): string | undefined {
+	if (node.systemIndex === ZARIMAN_SYSTEM_INDEX) {
 		return undefined;
 	}
 
-	const nameKey = window.ExportFactions?.[node.faction]?.name;
-	return nameKey ? window.toTitleCase(translate(nameKey)) : undefined;
+	const dict = (window as any).dict ?? {};
+	const name = getRegionFactionName(node, window.ExportFactions, dict)
+		?? (node.faction && window.ExportFactions?.[node.faction]?.name);
+	return name ? window.toTitleCase(name) : undefined;
 }
 
 function getLevelText(node: IRegion): string | undefined {
@@ -208,36 +216,38 @@ function enableMissionTooltips(table: Element | undefined): void {
 	createTooltip(table, {selector: `.${DARK_SECTOR_ICON_CLASS}, .${SHORT_HEADER_CLASS}`});
 }
 
-type NodeDetails = {system?: string; faction?: string; factionKey?: string; missionType?: string; tileset?: string};
+type NodeDetails = {region?: string; faction?: string; factionKey?: string; missionType?: string; tileset?: string};
 
 /**
  The text details of a node that have columns of their own (and groups in the aggregate table). Each is left out
- where the location text left it out: the system for the Sanctuary, and the mission type for PvP.
+ where the location text left it out: the region for the Sanctuary, and the mission type for PvP.
  */
-function describeNode(node: IRegion): NodeDetails {
-	const hasSystem = Boolean(node.systemName) && node.systemIndex !== SANCTUARY_SYSTEM_INDEX;
+function describeNode(node: RegionWithFactionIndex): NodeDetails {
+	const regionKey = node.systemIndex === FORNAX_SYSTEM_INDEX ? 'Fornax' : node.systemName;
 	const faction = getFactionName(node);
 	return {
-		system: hasSystem ? translate(node.systemName) : undefined,
+		region: regionKey && node.systemIndex !== SANCTUARY_SYSTEM_INDEX ? translate(regionKey) : undefined,
 		faction,
 		factionKey: faction ? node.faction : undefined,
-		missionType: node.missionType === PVP_MISSION_TYPE ? undefined : window.toTitleCase(translate(node.missionName)),
+		missionType: node.missionType === PVP_MISSION_TYPE || !node.missionName
+			? undefined
+			: window.toTitleCase(translate(node.missionName)),
 		tileset: formatTileset(getTileset(node)) || undefined,
 	};
 }
 
 /**
- The cells of a node's columns that come after the profile's: system, faction, etc.
+ The cells of a node's columns that come after the profile's: region, faction, etc.
  They are empty without a node.
  */
 function createNodeCells(node: IRegion | undefined, details: NodeDetails): HTMLTableCellElement[] {
-	const system = node && details.system
-		? createSortCell(node.systemIndex, details.system)
+	const region = node && details.region
+		? createSortCell(node.systemIndex, details.region)
 		: createSortCell(Number.MAX_SAFE_INTEGER);
 	const level = node ? createNumberCell(node.maxEnemyLevel, getLevelText(node)) : createNumberCell(0);
 	const darkSector = node ? createDarkSectorCell(node) : createSortCell(NO_VALUE_SORT);
 	return [
-		layoutCell(system, {alignment: 'center', hiddenBelow: 'md'}),
+		layoutCell(region, {alignment: 'center', hiddenBelow: 'md'}),
 		layoutCell(createTextCell(details.faction), {alignment: 'center', hiddenBelow: 'lg'}),
 		layoutCell(createTextCell(details.missionType), {alignment: 'center', hiddenBelow: 'md'}),
 		layoutCell(level, {alignment: 'center', hiddenBelow: 'xxl'}),
@@ -262,13 +272,16 @@ function tagRow(
 		tr.dataset.steelPath = 'true';
 	}
 
-	const {system, faction, factionKey, missionType, tileset} = details;
-	if (system) {
-		tr.dataset.system = system;
+	const {region, faction, factionKey, missionType, tileset} = details;
+	if (region) {
+		tr.dataset.system = region;
 	}
 
-	if (faction && factionKey) {
+	if (faction) {
 		tr.dataset.faction = faction;
+	}
+
+	if (factionKey) {
 		tr.dataset.factionKey = factionKey;
 	}
 
@@ -303,15 +316,24 @@ export function augmentMissionRow(
 		? createSortCell(NO_VALUE_SORT)
 		: createSortCell(highScore, highScore.toLocaleString());
 
-	const regions: Record<string, IRegion> = window.ExportRegions ?? {};
+	const regions: Record<string, RegionWithFactionIndex> = window.ExportRegions ?? {};
 	const node = Object.hasOwn(regions, mission.Tag) ? regions[mission.Tag] : undefined;
 	const details = node ? describeNode(node) : {};
 	tr.append(layoutCell(highScoreCell, {alignment: 'end'}), ...createNodeCells(node, details));
 	tagRow(tr, mission, details, node);
 	if (node) {
-		const nodeName = translate(node.name);
+		const hubName = getFornaxHubName(mission.Tag, node.systemIndex, (window as any).dict ?? {});
+		const nodeName = hubName || translate(node.name);
 		nameCell.replaceChildren(nodeName);
 		nameCell.dataset.sort = nodeName;
+		if (hubName && details.missionType) {
+			// Keep hub missions distinguishable when the Mission Type column is hidden.
+			const missionType = document.createElement('span');
+			missionType.className = 'd-block d-md-none text-body-secondary small';
+			missionType.textContent = details.missionType;
+			nameCell.append(missionType);
+		}
+
 		enableMissionTooltips(document.querySelector('#missions') ?? undefined);
 		return;
 	}

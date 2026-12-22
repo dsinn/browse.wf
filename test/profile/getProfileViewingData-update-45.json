@@ -1,0 +1,36 @@
+{
+  "referenceProfiles": [
+    "test/profile/getProfileViewingData.html",
+    "supplemental-data/profile-[DE]Rebecca.json"
+  ],
+  "source": "getProfileViewingData.htm",
+  "newFieldPaths": [
+    "Results[].DailyAffiliationGlaive",
+    "Results[].DailyAffiliationTaufornax",
+    "Results[].OperatorLoadOuts[].OperatorAmp",
+    "Results[].OperatorLoadOuts[].OperatorAmp.$oid",
+    "Stats.DestroyCount",
+    "Stats.FishCount",
+    "Stats.OlliesCrashCourseScore"
+  ],
+  "profileAdditions": {
+    "Results": [
+      {
+        "DailyAffiliationGlaive": 0,
+        "DailyAffiliationTaufornax": 0,
+        "OperatorLoadOuts": [
+          {
+            "OperatorAmp": {
+              "$oid": "000000000000000000000000"
+            }
+          }
+        ]
+      }
+    ],
+    "Stats": {
+      "FishCount": 13379,
+      "DestroyCount": 2476815,
+      "OlliesCrashCourseScore": 9988363
+    }
+  }
+}

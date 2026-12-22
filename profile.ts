@@ -57,12 +57,14 @@ const syndicateTags = [
 	"NecraloidSyndicate",
 	"EntratiLabSyndicate",
 	"HexSyndicate",
+	"TauFornaxSyndicate",
+	"HighMoonSyndicate",
 
-	"KahlSyndicate",
 	"NIGHTWAVE",
 	"LibrarySyndicate",
 	"ConclaveSyndicate",
 	"EventSyndicate",
+	"KahlSyndicate",
 ];
 const vallisRaceNames = [0, "Puffin’ Pastures", "Bomb the Spaceport", "Shaving Nef", "Anyo’s Ointment", "Grinding the Void", "Fortuna’s Folley", "Taxman’s Curve", "Kubrodon Twist", "Mumsie Dadsie", "Catalyst", "Skeggin’ Out", "Deathgrip", "Dog Line", "River Run", "The Hard Way", "Sky-Eye", "Pobber’s Drop", "Lord of the Board", "Breakdown Or Bust", "Frost Merchant", "Roky’s Roll", "Meat and Greet"];
 const platformNames = {
@@ -110,17 +112,32 @@ function makeColourFilter(colour: IColour): string
 	return "url('data:image/svg+xml," + svg + "#a')";
 }
 
-function makeSyndicateLogoElement(syndicate: ISyndicate): HTMLDivElement
+const syndicateFallbackIcons = new Map([
+	["TauFornaxSyndicate", "src/assets/syndicates/fornax-alliance.svg"],
+	["HighMoonSyndicate", "src/assets/syndicates/cleaving-glaive.svg"],
+]);
+
+function makeSyndicateLogoElement(syndicate: ISyndicate, tag: string): HTMLDivElement
 {
 	const div = document.createElement("div");
-	div.style.backgroundColor /* [sic] */ = peColourToHex(syndicate.backgroundColour);
+	div.className = "col-xxl-2 col-lg-3 col-md-4 col-3 rounded-start";
+	const icon = syndicate.icon ? "https://browse.wf" + syndicate.icon : syndicateFallbackIcons.get(tag);
+	if (!icon)
 	{
-		const img = document.createElement("img");
-		img.loading = "lazy";
-		img.src = "https://browse.wf" + syndicate.icon;
-		img.style.filter = makeColourFilter(syndicate.colour);
-		div.appendChild(img);
+		return div;
 	}
+
+	const img = document.createElement("img");
+	img.className = "img-fluid rounded-start";
+	img.alt = "";
+	img.loading = "lazy";
+	img.src = icon;
+	if (syndicate.icon)
+	{
+		div.style.backgroundColor /* [sic] */ = peColourToHex(syndicate.backgroundColour);
+		img.style.filter = makeColourFilter(syndicate.colour);
+	}
+	div.appendChild(img);
 	return div;
 }
 
@@ -310,12 +327,7 @@ function renderProfile(): void
 			{
 				const row = document.createElement("div");
 				row.className = "row g-0";
-				{
-					const logo = makeSyndicateLogoElement(syndicate);
-					logo.className = "col-xxl-2 col-lg-3 col-md-4 col-3 rounded-start";
-					logo.children[0].className = "img-fluid rounded-start";
-					row.appendChild(logo);
-				}
+				row.appendChild(makeSyndicateLogoElement(syndicate, tag));
 				{
 					const body = document.createElement("div");
 					body.className = "col-xxl-10 col-lg-9 col-md-8 col-9";

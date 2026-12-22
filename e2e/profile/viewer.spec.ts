@@ -1,5 +1,7 @@
+import {readFileSync} from 'node:fs';
 import {test, expect} from '@playwright/test';
-import {setupMockRoutes} from '../helpers/api-mocks';
+import {mockExportData, setupMockRoutes} from '../helpers/api-mocks';
+import {showStatsTable} from '../helpers/stats-tables';
 
 /**
  Smoke tests for Profile Viewer (/profile.php)
@@ -90,6 +92,59 @@ test.describe('Profile Page (/profile.php)', () => {
 		expect(locationCell).toBeTruthy();
 		expect(locationCell?.length).toBeGreaterThan(0);
 		expect(completionsCell).toMatch(/\d+/u); // Should contain a number
+	});
+
+	test('renders Tau fallbacks in Missions, Syndicates, and Enemies', async ({page}) => {
+		await mockExportData(page, ['ExportRegions']);
+		await page.route('**/warframe-public-export-plus/ExportSyndicates.json', async route => {
+			const response = await route.fetch();
+			const syndicates = await response.json();
+			delete syndicates.TauFornaxSyndicate;
+			delete syndicates.HighMoonSyndicate;
+			await route.fulfill({json: syndicates});
+		});
+		await page.route('**/warframe-public-export-plus/ExportEnemies.json', async route => route.fulfill({json: {avatars: {}}}));
+
+		const profile = JSON.parse(readFileSync(new URL('../../test/profile/getProfileViewingData-empty.json', import.meta.url), 'utf8'));
+		const {profileAdditions} = JSON.parse(readFileSync(new URL('../../test/profile/getProfileViewingData-update-45.json', import.meta.url), 'utf8'));
+		Object.assign(profile.Results[0], {
+			Missions: [{Tag: 'TauNode104', Completes: 3}, {Tag: 'TauNode155', Completes: 2}],
+			Affiliations: [{Tag: 'HighMoonSyndicate', Title: 3, Standing: 71_125}],
+			DailyAffiliationGlaive: profileAdditions.Results[0].DailyAffiliationGlaive,
+		});
+		profile.Stats.Enemies = [
+			{type: '/Lotus/Types/Enemies/TauHighMoon/HMTauDaxHammerLeap/TauDaxJetpackAvatar', kills: 3},
+		];
+
+		await page.addInitScript(data => {
+			localStorage.setItem('profile.data', JSON.stringify(data));
+			localStorage.setItem('profile.dataFetchedAt', String(Date.now()));
+		}, profile);
+		await page.goto('/profile');
+
+		await page.click('a[data-tab="missions"]');
+		const missions = page.locator('#missions tbody');
+		const cascade = missions.getByRole('row', {name: /Lastbloom Lounge.*Void Cascade/u});
+		const coral = missions.getByRole('row', {name: /Coral.*Sump Dazannah.*Harvest/u});
+		await expect(cascade).toBeVisible();
+		await expect(coral).toBeVisible();
+		await page.getByRole('button', {name: 'Filters', exact: true}).click();
+		const region = page.getByRole('group', {name: 'Region'});
+		await region.getByRole('button', {name: 'All', exact: true}).click();
+		await region.getByRole('button', {name: 'Fornax', exact: true}).click();
+		await expect(cascade).toBeVisible();
+		await expect(coral).toBeHidden();
+
+		await page.click('a[data-tab="syndicates"]');
+		const syndicates = page.locator('#syndicates');
+		const fornax = syndicates.locator('.card', {hasText: 'Fornax Alliance'});
+		await expect(fornax).toContainText('Rank 0');
+		await expect(syndicates.locator('.card', {hasText: 'Cleaving Glaive'})).toContainText('Daily standing left: 0 /');
+
+		await page.click('a[data-tab="stats"]');
+		await showStatsTable(page, 'enemies', profile);
+		const enemy = page.locator('#enemy-stats').getByRole('row', {name: /Sump Marauder/u});
+		await expect(enemy).toHaveAttribute('data-category', 'Sump Dazannah');
 	});
 
 	test('tab navigation works correctly', async ({page}) => {

@@ -1,7 +1,8 @@
 import {isFilterEnabled} from '../card-filters.js';
+import {FACTION_ICON_PATHS} from '../faction-icons.js';
 import {fetchExport} from '../public-export-fetcher.js';
 import {canonicalizeMissionType} from '../helpers/mission-helpers.js';
-import {getRegionFactionName, getRegionLocation} from '../helpers/region-names.js';
+import {getRegionFactionName, getRegionLocation, type RegionWithFactionIndex} from '../helpers/region-names.js';
 import {getTileset, formatTileset} from '../helpers/tileset-helpers.js';
 import {addTooltip, disposeTooltips} from '../tooltip.js';
 import {scheduleAt} from '../timer-registry.js';
@@ -9,6 +10,12 @@ import {scheduleAt} from '../timer-registry.js';
 let renderedFissures: Fissure[] | undefined;
 let cancelExpiryRefresh: (() => void) | undefined;
 const warnedUnknownNodes = new Set<string>();
+
+const ZARIMAN_SYSTEM_INDEX = 21;
+const shortFactionNames = new Map([
+	['Fornax Drowners', 'Drowners'],
+	['Sump Dazannah', 'Sump'],
+]);
 
 // Keep separate filter preferences for these node variants of Mobile Defense and Defense.
 const perNodeMissionFilters = new Map([
@@ -173,16 +180,7 @@ function buildFissureRow(
 
 	tr.append(missionCell);
 
-	// Faction column (only show when systemIndex != 21)
-	{
-		const td = document.createElement('td');
-		if (node && node.systemIndex !== 21) {
-			td.textContent = getRegionFactionName(node, exports.factions, dict) ?? '';
-		}
-
-		tr.append(td);
-	}
-
+	tr.append(buildFactionCell(dict, node, exports.factions));
 	tr.append(buildLocationCell(dict, node, fissure.Node));
 
 	if (fissure.conflict) {
@@ -190,6 +188,47 @@ function buildFissureRow(
 	}
 
 	return tr;
+}
+
+function buildFactionCell(
+	dict: Record<string, string>,
+	node: RegionWithFactionIndex | undefined,
+	factions: Record<string, {name: string}>,
+): HTMLTableCellElement {
+	const td = document.createElement('td');
+	td.classList.add('text-center');
+	if (!node || node.systemIndex === ZARIMAN_SYSTEM_INDEX) {
+		return td;
+	}
+
+	const factionName = getRegionFactionName(node, factions, dict);
+	if (!factionName) {
+		return td;
+	}
+
+	const iconPath = node.faction && FACTION_ICON_PATHS[node.faction];
+	const shortName = shortFactionNames.get(factionName);
+	if (iconPath) {
+		const img = document.createElement('img');
+		img.className = 'fissure-faction-icon';
+		img.alt = factionName;
+		img.width = 16;
+		img.height = 16;
+		img.tabIndex = 0;
+		window.setImageSource(img, iconPath);
+		addTooltip(img, factionName);
+		td.append(img);
+	} else if (shortName) {
+		const abbr = document.createElement('abbr');
+		abbr.textContent = shortName;
+		abbr.tabIndex = 0;
+		addTooltip(abbr, factionName);
+		td.append(abbr);
+	} else {
+		td.textContent = factionName;
+	}
+
+	return td;
 }
 
 function showConflict(tr: HTMLTableRowElement, missionCell: HTMLTableCellElement, {status, message}: FissureConflict) {
@@ -232,11 +271,13 @@ function buildLocationCell(dict: Record<string, string>, node: any, nodeId: stri
 }
 
 export async function updateFissures(shouldForceRender = false) {
-	const [dict, ExportRegions, ExportFactions] = await Promise.all([
+	const [dict, ExportRegions, ExportFactions, exportImages] = await Promise.all([
 		window.getDictPromise(),
 		fetchExport('ExportRegions'),
 		fetchExport('ExportFactions'),
+		fetchExport('ExportImages'),
 	]);
+	window.ExportImages = exportImages;
 
 	const now = Date.now();
 	const {ActiveMissions, VoidStorms} = (window as any).worldState;
@@ -277,16 +318,8 @@ export async function updateFissures(shouldForceRender = false) {
 		}
 	}
 
-	renderedFissures = [...fissures];
-	// Clear conflict markers at expiry without waiting for the usual cleanup grace period.
-	cancelExpiryRefresh?.();
-	const nextRefresh = Math.min(...fissures.map(f => f.hasCompetition ? f.expiry : f.expiry + 60_000));
-	cancelExpiryRefresh = Number.isFinite(nextRefresh)
-		? scheduleAt(nextRefresh, async () => updateFissures(true))
-		: undefined;
-
 	// Sort by tier first, then by expiry within each tier
-	fissures.sort((a, b) => {
+	const sortedFissures = fissures.toSorted((a, b) => {
 		const tierDiff = (a.Modifier.codePointAt(5) ?? 0) - (b.Modifier.codePointAt(5) ?? 0);
 		return tierDiff === 0 ? a.expiry - b.expiry : tierDiff;
 	});
@@ -305,7 +338,7 @@ export async function updateFissures(shouldForceRender = false) {
 
 	const {fissureTiers} = (globalThis as any);
 
-	for (const fissure of fissures) {
+	for (const fissure of sortedFissures) {
 		const row = buildFissureRow(dict, {regions: ExportRegions, factions: ExportFactions, tiers: fissureTiers}, renderedTierHeadings, fissure);
 		if (row) {
 			tbody[fissure.Category].append(row);
@@ -330,6 +363,14 @@ export async function updateFissures(shouldForceRender = false) {
 		disposeTooltips(table);
 		table.replaceChildren(body);
 	}
+
+	renderedFissures = fissures;
+	// Clear conflict markers at expiry without waiting for the usual cleanup grace period.
+	cancelExpiryRefresh?.();
+	const nextRefresh = Math.min(...fissures.map(f => f.hasCompetition ? f.expiry : f.expiry + 60_000));
+	cancelExpiryRefresh = Number.isFinite(nextRefresh)
+		? scheduleAt(nextRefresh, async () => updateFissures(true))
+		: undefined;
 }
 
 window.updateFissures = updateFissures;

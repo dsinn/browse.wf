@@ -1,0 +1,4 @@
+.fissure-faction-icon {
+	/* Render at 24px while keeping the 16px layout size. */
+	transform: scale(1.5);
+}

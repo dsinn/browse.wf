@@ -7,7 +7,7 @@ import {
 	vi,
 } from 'vitest';
 import {loadMock, setupMockFetch} from '@test/helpers/api-mocks';
-import {mockBootstrapTooltip} from '@test/helpers/dom-helpers';
+import {loadCommonJsFunctions, mockBootstrapTooltip} from '@test/helpers/dom-helpers';
 import {loadFixture} from '@test/helpers/fixture-loader';
 import {testCardFilters} from '@test/live/card-filters-factory';
 import {initializeCardFilters} from '../card-filters';
@@ -179,6 +179,8 @@ describe('Void Fissures - updateFissures', () => {
 		});
 		vi.stubGlobal('toTitleCase', (s: string) => s.replaceAll(/\b\w/gu, c => c.toUpperCase()));
 		vi.stubGlobal('createExpiryBadge', () => document.createElement('span'));
+		vi.stubGlobal('setImageSource', vi.fn());
+		vi.stubGlobal('ExportImages', undefined);
 
 		vi.useFakeTimers();
 	});
@@ -195,6 +197,23 @@ describe('Void Fissures - updateFissures', () => {
 			vi.stubGlobal('worldState', loadMock('worldState.json'));
 			// Freeze time to within the mock worldState's fissure active window (Jan 11 2026 06:30 UTC)
 			vi.setSystemTime(1_768_131_600_000);
+		});
+
+		test('waits for image metadata on a cold load before rendering faction icons', async () => {
+			const iconPath = '/Lotus/Interface/Icons/Player/FactionGrineer.png';
+			const images = Promise.withResolvers<Record<string, {contentHash: string}>>();
+			exportCache.set('ExportImages', images.promise);
+			loadCommonJsFunctions(['setImageSource']);
+
+			const rendering = updateFissures(true).catch((error: unknown) => error);
+			await vi.advanceTimersByTimeAsync(0);
+			const table = document.querySelector('#fissures-table')!;
+			expect(table.textContent).toContain('Loading...');
+
+			images.resolve({[iconPath]: {contentHash: 'mock-hash'}});
+			await expect(rendering).resolves.toBeUndefined();
+			const icon = table.querySelector<HTMLImageElement>('img[alt="Grineer"]');
+			expect(icon?.src).toBe(`https://content.warframe.com/PublicExport${iconPath}!mock-hash`);
 		});
 
 		test('renders fissure rows with tier labels into fissures-table', async () => {
@@ -313,10 +332,10 @@ describe('Void Fissures - updateFissures', () => {
 			await updateFissures(true);
 
 			const normal = document.querySelectorAll('#fissures-table td');
-			expect([...normal].slice(1).map(cell => cell.textContent)).toEqual(['Spy', 'Fornax Drowners', 'Fornax, Tau']);
+			expect([...normal].slice(1).map(cell => cell.textContent)).toEqual(['Spy', 'Drowners', 'Fornax, Tau']);
 			expect(normal[3].querySelector('abbr')?.dataset.bsTitle).toBe('Fornax');
 			const steel = document.querySelectorAll('#sp-fissures-table td');
-			expect([...steel].slice(1).map(cell => cell.textContent)).toEqual(['Convoy', 'Sump Dazannah', 'Basalt, Perita']);
+			expect([...steel].slice(1).map(cell => cell.textContent)).toEqual(['Convoy', 'Sump', 'Basalt, Perita']);
 			expect(steel[3].querySelector('abbr')?.dataset.bsTitle).toBe('Perita');
 			expect(warn).not.toHaveBeenCalled();
 			warn.mockRestore();
@@ -381,15 +400,21 @@ describe('Void Fissures - updateFissures', () => {
 			}
 		});
 
-		test('uses published translations without Fornax hubs on other systems and leaves an unresolved faction blank', async () => {
+		test.each(['Translated Faction', ''])('uses published translations for a faction without an icon (%s)', async factionName => {
 			const regions = await fetchExport('ExportRegions');
 			regions.TauNode122 = {
 				missionName: 'mission', name: 'node', systemName: 'planet', systemIndex: 1, faction: 'unpublished',
 			};
-			vi.stubGlobal('getDictPromise', async () => ({mission: 'Translated Spy', node: 'Hub', planet: 'Planet'}));
+			const factions = await fetchExport('ExportFactions');
+			factions.unpublished = {name: 'faction'};
+			vi.stubGlobal('getDictPromise', async () => ({
+				mission: 'Translated Spy', node: 'Hub', planet: 'Planet', faction: factionName,
+			}));
 			await updateFissures(true);
-			const cells = document.querySelectorAll('#fissures-table td');
-			expect([...cells].slice(1).map(cell => cell.textContent)).toEqual(['Translated Spy', '', 'Hub, Planet']);
+			const cells = document.querySelectorAll<HTMLTableCellElement>('#fissures-table td');
+			expect([...cells].slice(1).map(cell => cell.textContent)).toEqual(['Translated Spy', factionName, 'Hub, Planet']);
+			expect(cells[2].childElementCount).toBe(0);
+			expect(Object.hasOwn(cells[2].dataset, 'bsToggle')).toBe(false);
 		});
 	});
 

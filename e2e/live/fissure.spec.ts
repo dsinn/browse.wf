@@ -50,7 +50,7 @@ test.describe('Fissures (/live)', () => {
 	});
 });
 
-test('Perita Harvest shows Sump Dazannah and filters independently of Defense', async ({page}) => {
+test('shows faction tooltips and filters Perita Harvest independently of Defense', async ({page}) => {
 	await setupMockRoutes(page, {
 		frozenTime: FISSURE_ACTIVE_TIMESTAMP,
 		modifyWorldState(worldState) {
@@ -70,11 +70,18 @@ test('Perita Harvest shows Sump Dazannah and filters independently of Defense', 
 	const table = page.locator('#fissures-table');
 	const defense = table.getByText('Defense', {exact: true});
 	const harvest = table.getByRole('row').filter({hasText: 'Coral, Perita'});
+	const steelPath = page.locator('#sp-fissures-table');
 	await expect(defense).toBeVisible();
-	await expect(harvest.getByRole('cell')).toHaveText([/\S/u, 'Harvest', 'Sump Dazannah', 'Coral, Perita']);
-	await expect(page.locator('#sp-fissures-table tbody tr').getByRole('cell')).toHaveText([
-		/\S/u, 'Void Cascade', 'Fornax Drowners', 'Fornax, Tau',
+	await expect(harvest.getByRole('cell')).toHaveText([/\S/u, 'Harvest', 'Sump', 'Coral, Perita']);
+	await expect(steelPath.getByRole('cell')).toHaveText([
+		/\S/u, 'Void Cascade', 'Drowners', 'Fornax, Tau',
 	]);
+	await table.getByRole('img', {name: 'Grineer'}).hover();
+	await expect(page.getByRole('tooltip', {name: 'Grineer', exact: true})).toBeVisible();
+	await harvest.getByText('Sump', {exact: true}).hover();
+	await expect(page.getByRole('tooltip', {name: 'Sump Dazannah', exact: true})).toBeVisible();
+	await steelPath.getByText('Drowners', {exact: true}).hover();
+	await expect(page.getByRole('tooltip', {name: 'Fornax Drowners', exact: true})).toBeVisible();
 
 	await openFilterPanel(page, 'fissures');
 	const filters = page.locator('#fissures-filters');
@@ -164,18 +171,20 @@ test.describe('Void Storms (Railjack Fissures)', () => {
 		await page.waitForSelector('#rj-fissures-table tbody tr', {timeout: 10_000});
 	});
 
-	test('renders an active Void Storm and shows its Steel Path levels on hover', async ({page}) => {
+	test('renders an active Void Storm with faction and Steel Path level tooltips', async ({page}) => {
 		const row = page.locator('#rj-fissures-table').getByRole('row').filter({hasText: 'Ogal Cluster, Earth Proxima'});
 		await expect(row.locator('th')).toHaveText('Lith');
 		await expect(row.getByRole('cell')).toHaveText([
 			/^\d+m \d{2}s$/u,
 			'Skirmish (31-36)',
-			'Grineer',
+			'',
 			'Ogal Cluster, Earth Proxima',
 		]);
 
 		await row.getByText('(31-36)', {exact: true}).hover();
 		await expect(page.getByRole('tooltip')).toHaveText('Steel Path: 81-86');
+		await row.getByRole('img', {name: 'Grineer'}).hover();
+		await expect(page.getByRole('tooltip', {name: 'Grineer', exact: true})).toBeVisible();
 	});
 
 	test('tier filter checkbox hides matching rows', async ({page}) => {

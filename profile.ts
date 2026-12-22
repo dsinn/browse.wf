@@ -478,7 +478,7 @@ function renderProfile(): void
 				if (node.systemName && node.systemIndex != 19)
 				{
 					td.textContent += ", " + (dict[node.systemName] ?? node.systemName);
-					if (node.missionType != "MT_PVP")
+					if (node.missionName && node.missionType != "MT_PVP")
 					{
 						td.textContent += " (" + toTitleCase(dict[node.missionName])
 						if (node.faction && node.systemIndex != 21)

@@ -1,6 +1,7 @@
 import {isFilterEnabled} from '../card-filters.js';
 import {fetchExport} from '../public-export-fetcher.js';
 import {canonicalizeMissionType} from '../helpers/mission-helpers.js';
+import {getRegionFactionName, getRegionLocation} from '../helpers/region-names.js';
 import {getTileset, formatTileset} from '../helpers/tileset-helpers.js';
 import {addTooltip, disposeTooltips} from '../tooltip.js';
 import {scheduleAt} from '../timer-registry.js';
@@ -8,6 +9,12 @@ import {scheduleAt} from '../timer-registry.js';
 let renderedFissures: Fissure[] | undefined;
 let cancelExpiryRefresh: (() => void) | undefined;
 const warnedUnknownNodes = new Set<string>();
+
+// Keep separate filter preferences for these node variants of Mobile Defense and Defense.
+const perNodeMissionFilters = new Map([
+	['TauNode154', 'MT_ENGINEER_DEFENSE'],
+	['TauNode155', 'MT_HARVEST'],
+]);
 
 type FissureConflict = {
 	status: 'overriding' | 'overridden' | 'waiting';
@@ -125,7 +132,8 @@ function buildFissureRow(
 	const cardName = fissure.Category; // "fissures", "sp-fissures", or "rj-fissures"
 	const missionType = getFissureMissionType(node, fissure);
 
-	if (!isFilterEnabled(cardName, tier) || !isFilterEnabled(cardName, canonicalizeMissionType(missionType))) {
+	const missionFilter = perNodeMissionFilters.get(fissure.Node) ?? canonicalizeMissionType(missionType);
+	if (!isFilterEnabled(cardName, tier) || !isFilterEnabled(cardName, missionFilter)) {
 		return undefined;
 	}
 
@@ -168,8 +176,8 @@ function buildFissureRow(
 	// Faction column (only show when systemIndex != 21)
 	{
 		const td = document.createElement('td');
-		if (node?.faction && node.systemIndex !== 21) {
-			td.textContent = dict[exports.factions[node.faction]?.name] ?? '';
+		if (node && node.systemIndex !== 21) {
+			td.textContent = getRegionFactionName(node, exports.factions, dict) ?? '';
 		}
 
 		tr.append(td);
@@ -209,9 +217,7 @@ function showConflict(tr: HTMLTableRowElement, missionCell: HTMLTableCellElement
 
 function buildLocationCell(dict: Record<string, string>, node: any, nodeId: string): HTMLTableCellElement {
 	const td = document.createElement('td');
-	const name = node && dict[node.name];
-	const system = node && dict[node.systemName];
-	const locationText = name && system ? `${name}, ${system}` : nodeId;
+	const locationText = node ? getRegionLocation(node, nodeId, dict) : nodeId;
 	const tileset = node && getTileset(node);
 	if (tileset) {
 		const abbr = document.createElement('abbr');

@@ -14,7 +14,6 @@ export const exportCache = new Map<string, Promise<any>>();
 
 // Oracle still returns a bounty removed in warframe-public-export-plus f3cf3e13.
 // Tau nodes use player-facing mission types (e.g. Harvest arrives as MT_DEFENSE).
-// Perita nodes omit faction until its in-game ID is known.
 function applyFallbacks(name: string, data: Record<string, unknown>) {
 	// Preserve upstream entries and avoid mutating the imported Node.js package.
 	return Object.hasOwn(fallback, name) ? {...fallback[name as keyof typeof fallback], ...data} : data;

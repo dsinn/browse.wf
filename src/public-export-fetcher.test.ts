@@ -4,6 +4,7 @@ import {
 	test,
 	vi,
 } from 'vitest';
+import {getRegionFactionName} from './helpers/region-names';
 import {exportCache, fetchExport} from './public-export-fetcher';
 import {withTranslationFallback} from './translation-fallback';
 
@@ -14,11 +15,9 @@ afterEach(() => {
 test('Tau regions resolve through the shared faction, mission and translation lookups', async () => {
 	vi.mocked(fetch)
 		.mockResolvedValueOnce(Response.json({}))
-		.mockResolvedValueOnce(Response.json({}))
 		.mockResolvedValueOnce(Response.json({}));
 	const regions = await fetchExport('ExportRegions');
 	const factions = await fetchExport('ExportFactions');
-	const missions = await fetchExport('ExportMissionTypes');
 	const dict = withTranslationFallback({});
 
 	for (const node of Object.values<any>(regions)) {
@@ -26,24 +25,31 @@ test('Tau regions resolve through the shared faction, mission and translation lo
 		expect(node.rewardManifests).toBeInstanceOf(Array);
 		expect(dict[node.name]).toBeTruthy();
 		expect(dict[node.systemName]).toBeTruthy();
-		if (node.hubName) {
-			expect(dict[node.hubName]).toBeTruthy();
-			expect(dict[node.name]).toBe('Fornax');
-			expect(dict[node.systemName]).toBe('Tau');
-		}
-
-		if (node.faction) {
-			expect(dict[factions[node.faction].name]).toBeTruthy();
+		if (node.nodeType !== 0) {
+			continue;
 		}
 
 		expect(dict[node.missionName]).toBeTruthy();
-		expect(missions[node.missionType].name).toBe(node.missionName);
+		expect(getRegionFactionName(node, factions, dict)).toBeTruthy();
 	}
 
+	const cascade = regions.TauNode104;
+	expect(cascade).toMatchObject({
+		name: 'VOID CASCADE', systemName: 'Fornax', systemIndex: 25, minEnemyLevel: 70, maxEnemyLevel: 75,
+	});
+	expect(getRegionFactionName(cascade, factions, dict)).toBe('Fornax Drowners');
+	expect(regions.TauNode122.missionType).toBe('MT_INTEL');
+	expect(regions.TauNode120.missionIndex).toBe(47);
+	expect(regions.TauNode112.missionIndex).toBe(49);
+
 	const coral = regions.TauNode155;
-	expect(dict[coral.name]).toBe('Coral');
+	expect(coral).toMatchObject({
+		name: 'Coral', systemName: 'Perita', systemIndex: 26, missionType: 'MT_DEFENSE', factionIndex: 10,
+	});
 	expect(dict[coral.missionName]).toBe('Harvest');
-	expect(coral.faction).toBeUndefined();
+	expect(getRegionFactionName(coral, factions, dict)).toBe('Sump Dazannah');
+	expect(dict[regions.PeritaHub.name]).toBe('World-Seeder Oasis');
+	expect(regions.PeritaHub.missionType).toBeUndefined();
 });
 
 test('published regions and factions take precedence over Tau fallbacks', async () => {

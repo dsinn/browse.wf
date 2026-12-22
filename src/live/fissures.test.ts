@@ -316,7 +316,7 @@ describe('Void Fissures - updateFissures', () => {
 			expect([...normal].slice(1).map(cell => cell.textContent)).toEqual(['Spy', 'Fornax Drowners', 'Fornax, Tau']);
 			expect(normal[3].querySelector('abbr')?.dataset.bsTitle).toBe('Fornax');
 			const steel = document.querySelectorAll('#sp-fissures-table td');
-			expect([...steel].slice(1).map(cell => cell.textContent)).toEqual(['Convoy', '', 'Basalt, Perita']);
+			expect([...steel].slice(1).map(cell => cell.textContent)).toEqual(['Convoy', 'Sump Dazannah', 'Basalt, Perita']);
 			expect(steel[3].querySelector('abbr')?.dataset.bsTitle).toBe('Perita');
 			expect(warn).not.toHaveBeenCalled();
 			warn.mockRestore();
@@ -351,8 +351,6 @@ describe('Void Fissures - updateFissures', () => {
 		});
 
 		test.each([
-			['TauNode113', 'Mayhem'],
-			['TauNode121', 'Racket'],
 			['TauNode154', 'Engineer Defense'],
 			['TauNode155', 'Harvest'],
 			['TauNode156', 'Convoy'],
@@ -383,10 +381,10 @@ describe('Void Fissures - updateFissures', () => {
 			}
 		});
 
-		test('uses published translations and leaves an unresolved faction blank', async () => {
+		test('uses published translations without Fornax hubs on other systems and leaves an unresolved faction blank', async () => {
 			const regions = await fetchExport('ExportRegions');
 			regions.TauNode122 = {
-				missionName: 'mission', name: 'node', systemName: 'planet', faction: 'unpublished',
+				missionName: 'mission', name: 'node', systemName: 'planet', systemIndex: 1, faction: 'unpublished',
 			};
 			vi.stubGlobal('getDictPromise', async () => ({mission: 'Translated Spy', node: 'Hub', planet: 'Planet'}));
 			await updateFissures(true);

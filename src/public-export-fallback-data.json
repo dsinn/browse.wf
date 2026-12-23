@@ -1,0 +1,304 @@
+{
+	"ExportChallenges": {
+		"/Lotus/Types/Challenges/EntratiLab/EntratiLabNearConduitVulnerabilityChallenge": {
+			"name": "/Lotus/Language/EntratiLab/EntratiGeneral/Challenge_EntratiLabNearConduitVulnerabilityChallenge_Name",
+			"description": "/Lotus/Language/EntratiLab/EntratiGeneral/Challenge_EntratiLabNearConduitVulnerabilityChallenge_Desc",
+			"requiredCount": 1
+		}
+	},
+	"ExportFactions": {
+		"FC_TAU_SENTIENT": {
+			"name": "Fornax Drowners"
+		}
+	},
+	"ExportMissionTypes": {
+		"MT_ASSASSINATION": {
+			"name": "/Lotus/Language/Missions/MissionName_Assassination"
+		},
+		"MT_VOID_CASCADE": {
+			"name": "/Lotus/Language/Missions/MissionName_VoidCascade"
+		},
+		"MT_INTEL": {
+			"name": "/Lotus/Language/Missions/MissionName_Spy"
+		},
+		"MT_SURVIVAL": {
+			"name": "/Lotus/Language/Missions/MissionName_Survival"
+		},
+		"MT_EXTERMINATION": {
+			"name": "/Lotus/Language/Missions/MissionName_Exterminate"
+		},
+		"MT_CONVOY_DEFENSE": {
+			"name": "Convoy"
+		}
+	},
+	"ExportSyndicates": {
+		"TauFornaxSyndicate": {
+			"name": "Fornax Alliance",
+			"dailyLimitBin": "STANDING_LIMIT_BIN_TAUFORNAX",
+			"titles": [
+				{"level": 0, "name": "Neutral", "minStanding": 0, "maxStanding": 5000},
+				{"level": 1, "name": "Curiosity", "minStanding": 5000, "maxStanding": 27000},
+				{"level": 2, "name": "Feature", "minStanding": 27000, "maxStanding": 71000},
+				{"level": 3, "name": "Headliner", "minStanding": 71000, "maxStanding": 141000},
+				{"level": 4, "name": "Celebrity", "minStanding": 141000, "maxStanding": 240000},
+				{"level": 5, "name": "Blockbuster", "minStanding": 240000, "maxStanding": 372000}
+			]
+		},
+		"HighMoonSyndicate": {
+			"name": "Cleaving Glaive",
+			"dailyLimitBin": "STANDING_LIMIT_BIN_GLAIVE",
+			"titles": [
+				{"level": 0, "name": "Neutral", "minStanding": 0, "maxStanding": 5000},
+				{"level": 1, "name": "Ancient Foe", "minStanding": 5000, "maxStanding": 27000},
+				{"level": 2, "name": "Distrusted", "minStanding": 27000, "maxStanding": 71000},
+				{"level": 3, "name": "Tolerated", "minStanding": 71000, "maxStanding": 141000},
+				{"level": 4, "name": "Sump-Killer", "minStanding": 141000, "maxStanding": 240000},
+				{"level": 5, "name": "Glaive-Friend", "minStanding": 240000, "maxStanding": 372000}
+			]
+		}
+	},
+	"ExportRegions": {
+		"PeritaHub": {
+			"name": "World-Seeder Oasis",
+			"systemName": "Perita",
+			"systemIndex": 26,
+			"nodeType": 3,
+			"tileset": "Perita",
+			"rewardManifests": []
+		},
+		"TauNode102": {
+			"name": "ASSASSINATION",
+			"systemName": "Fornax",
+			"systemIndex": 25,
+			"nodeType": 0,
+			"missionType": "MT_ASSASSINATION",
+			"missionName": "/Lotus/Language/Missions/MissionName_Assassination",
+			"faction": "FC_TAU_SENTIENT",
+			"minEnemyLevel": 70,
+			"maxEnemyLevel": 75,
+			"tileset": "Fornax",
+			"rewardManifests": []
+		},
+		"TauNode103": {
+			"name": "ASSASSINATION",
+			"systemName": "Fornax",
+			"systemIndex": 25,
+			"nodeType": 0,
+			"missionType": "MT_ASSASSINATION",
+			"missionName": "/Lotus/Language/Missions/MissionName_Assassination",
+			"faction": "FC_TAU_SENTIENT",
+			"minEnemyLevel": 70,
+			"maxEnemyLevel": 75,
+			"tileset": "Fornax",
+			"rewardManifests": []
+		},
+		"TauNode104": {
+			"name": "VOID CASCADE",
+			"systemName": "Fornax",
+			"systemIndex": 25,
+			"nodeType": 0,
+			"missionType": "MT_VOID_CASCADE",
+			"missionName": "/Lotus/Language/Missions/MissionName_VoidCascade",
+			"faction": "FC_TAU_SENTIENT",
+			"minEnemyLevel": 70,
+			"maxEnemyLevel": 75,
+			"tileset": "Fornax",
+			"rewardManifests": []
+		},
+		"TauNode105": {
+			"name": "VOID CASCADE",
+			"systemName": "Fornax",
+			"systemIndex": 25,
+			"nodeType": 0,
+			"missionType": "MT_VOID_CASCADE",
+			"missionName": "/Lotus/Language/Missions/MissionName_VoidCascade",
+			"faction": "FC_TAU_SENTIENT",
+			"minEnemyLevel": 70,
+			"maxEnemyLevel": 75,
+			"tileset": "Fornax",
+			"rewardManifests": []
+		},
+		"TauNode112": {
+			"name": "Mayhem",
+			"systemName": "Fornax",
+			"systemIndex": 25,
+			"nodeType": 0,
+			"missionIndex": 49,
+			"missionName": "Mayhem",
+			"faction": "FC_TAU_SENTIENT",
+			"minEnemyLevel": 70,
+			"maxEnemyLevel": 75,
+			"tileset": "Fornax",
+			"rewardManifests": []
+		},
+		"TauNode113": {
+			"name": "Mayhem",
+			"systemName": "Fornax",
+			"systemIndex": 25,
+			"nodeType": 0,
+			"missionIndex": 49,
+			"missionName": "Mayhem",
+			"faction": "FC_TAU_SENTIENT",
+			"minEnemyLevel": 70,
+			"maxEnemyLevel": 75,
+			"tileset": "Fornax",
+			"rewardManifests": []
+		},
+		"TauNode120": {
+			"name": "Racket",
+			"systemName": "Fornax",
+			"systemIndex": 25,
+			"nodeType": 0,
+			"missionIndex": 47,
+			"missionName": "Racket",
+			"faction": "FC_TAU_SENTIENT",
+			"minEnemyLevel": 70,
+			"maxEnemyLevel": 75,
+			"tileset": "Fornax",
+			"rewardManifests": []
+		},
+		"TauNode121": {
+			"name": "Racket",
+			"systemName": "Fornax",
+			"systemIndex": 25,
+			"nodeType": 0,
+			"missionIndex": 47,
+			"missionName": "Racket",
+			"faction": "FC_TAU_SENTIENT",
+			"minEnemyLevel": 70,
+			"maxEnemyLevel": 75,
+			"tileset": "Fornax",
+			"rewardManifests": []
+		},
+		"TauNode122": {
+			"name": "SPY",
+			"systemName": "Fornax",
+			"systemIndex": 25,
+			"nodeType": 0,
+			"missionType": "MT_INTEL",
+			"missionName": "/Lotus/Language/Missions/MissionName_Spy",
+			"faction": "FC_TAU_SENTIENT",
+			"minEnemyLevel": 70,
+			"maxEnemyLevel": 75,
+			"tileset": "Fornax",
+			"rewardManifests": []
+		},
+		"TauNode123": {
+			"name": "SPY",
+			"systemName": "Fornax",
+			"systemIndex": 25,
+			"nodeType": 0,
+			"missionType": "MT_INTEL",
+			"missionName": "/Lotus/Language/Missions/MissionName_Spy",
+			"faction": "FC_TAU_SENTIENT",
+			"minEnemyLevel": 70,
+			"maxEnemyLevel": 75,
+			"tileset": "Fornax",
+			"rewardManifests": []
+		},
+		"TauNode124": {
+			"name": "SURVIVAL",
+			"systemName": "Fornax",
+			"systemIndex": 25,
+			"nodeType": 0,
+			"missionType": "MT_SURVIVAL",
+			"missionName": "/Lotus/Language/Missions/MissionName_Survival",
+			"faction": "FC_TAU_SENTIENT",
+			"minEnemyLevel": 70,
+			"maxEnemyLevel": 75,
+			"tileset": "Fornax",
+			"rewardManifests": []
+		},
+		"TauNode125": {
+			"name": "SURVIVAL",
+			"systemName": "Fornax",
+			"systemIndex": 25,
+			"nodeType": 0,
+			"missionType": "MT_SURVIVAL",
+			"missionName": "/Lotus/Language/Missions/MissionName_Survival",
+			"faction": "FC_TAU_SENTIENT",
+			"minEnemyLevel": 70,
+			"maxEnemyLevel": 75,
+			"tileset": "Fornax",
+			"rewardManifests": []
+		},
+		"TauNode151": {
+			"name": "Olivine",
+			"systemName": "Perita",
+			"systemIndex": 26,
+			"nodeType": 0,
+			"missionType": "MT_EXTERMINATION",
+			"missionName": "/Lotus/Language/Missions/MissionName_Exterminate",
+			"factionIndex": 10,
+			"minEnemyLevel": 70,
+			"maxEnemyLevel": 75,
+			"tileset": "Perita",
+			"rewardManifests": []
+		},
+		"TauNode152": {
+			"name": "Ooid",
+			"systemName": "Perita",
+			"systemIndex": 26,
+			"nodeType": 0,
+			"missionType": "MT_SURVIVAL",
+			"missionName": "Sandstorm Survival",
+			"factionIndex": 10,
+			"minEnemyLevel": 70,
+			"maxEnemyLevel": 75,
+			"tileset": "Perita",
+			"rewardManifests": []
+		},
+		"TauNode153": {
+			"name": "Garnet",
+			"systemName": "Perita",
+			"systemIndex": 26,
+			"nodeType": 0,
+			"missionType": "MT_ASSASSINATION",
+			"missionName": "/Lotus/Language/Missions/MissionName_Assassination",
+			"factionIndex": 10,
+			"minEnemyLevel": 70,
+			"maxEnemyLevel": 75,
+			"tileset": "Perita",
+			"rewardManifests": []
+		},
+		"TauNode154": {
+			"name": "Silica",
+			"systemName": "Perita",
+			"systemIndex": 26,
+			"nodeType": 0,
+			"missionType": "MT_MOBILE_DEFENSE",
+			"missionName": "Engineer Defense",
+			"factionIndex": 10,
+			"minEnemyLevel": 70,
+			"maxEnemyLevel": 75,
+			"tileset": "Perita",
+			"rewardManifests": []
+		},
+		"TauNode155": {
+			"name": "Coral",
+			"systemName": "Perita",
+			"systemIndex": 26,
+			"nodeType": 0,
+			"missionType": "MT_DEFENSE",
+			"missionName": "Harvest",
+			"factionIndex": 10,
+			"minEnemyLevel": 70,
+			"maxEnemyLevel": 75,
+			"tileset": "Perita",
+			"rewardManifests": []
+		},
+		"TauNode156": {
+			"name": "Basalt",
+			"systemName": "Perita",
+			"systemIndex": 26,
+			"nodeType": 0,
+			"missionType": "MT_CONVOY_DEFENSE",
+			"missionName": "Convoy",
+			"factionIndex": 10,
+			"minEnemyLevel": 70,
+			"maxEnemyLevel": 75,
+			"tileset": "Perita",
+			"rewardManifests": []
+		}
+	}
+}

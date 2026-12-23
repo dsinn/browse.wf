@@ -1,0 +1,78 @@
+import { makeArchwingIcon } from '../archwing-icon.js';
+import { getRegionLocation } from '../helpers/region-names.js';
+import { formatTileset, getTileset } from '../helpers/tileset-helpers.js';
+import { fetchExport } from '../public-export-fetcher.js';
+import { addTooltip } from '../tooltip.js';
+const warnedMissionTypes = new Set();
+function formatIdentifier(id) {
+    return toTitleCase(id.replace(/^(?:MT|FC)_/u, '').replaceAll('_', ' '));
+}
+// New alerts can arrive before their public exports or translations.
+export function resolveAlertStrings({ location, missionType, faction }) {
+    const node = ExportRegions[location];
+    const mission = dict[ExportMissionTypes[missionType]?.name]
+        ?? (node?.missionType === missionType ? dict[node.missionName] : undefined);
+    if (!mission && !warnedMissionTypes.has(missionType)) {
+        warnedMissionTypes.add(missionType);
+        console.warn(`No translation for alert mission type ${missionType} at ${location}. Displaying its identifier as a title.`);
+    }
+    return {
+        mission: mission ? toTitleCase(mission) : formatIdentifier(missionType),
+        faction: dict[ExportFactions[faction]?.name] ?? formatIdentifier(faction),
+        location: node ? getRegionLocation(node, location, dict) : location,
+        tileset: formatTileset(node && getTileset(node)),
+    };
+}
+const NIGHTMARE_ICON_PATH = '/Lotus/Interface/Icons/Episodes/Weekly/NightmareMissions.png';
+/**
+ Joins an alert's reward names into one comma-delimited line.
+ Credits always come last, regardless of how many other rewards there are.
+
+ @param rewardNames - Display names of the non-credit rewards, in display order
+ @param credits - The credit reward
+ */
+export function formatAlertRewards(rewardNames, credits) {
+    return [...rewardNames, `${credits.toLocaleString()} Credits`].join(', ');
+}
+async function makeQuestLockIcon(questRequest) {
+    const title = `Requires quest: ${await window.getItemNamePromise(questRequest)}`;
+    const lock = document.createElement('span');
+    lock.className = 'alert-quest-lock';
+    lock.role = 'img';
+    lock.ariaLabel = title;
+    // U+FE0E (invisible) after the lock requests its monochrome text presentation
+    lock.textContent = '🔒︎';
+    addTooltip(lock, title);
+    return lock;
+}
+function makeNightmareIcon() {
+    const img = document.createElement('img');
+    img.className = 'alert-nightmare-icon';
+    img.alt = 'Nightmare';
+    setImageSource(img, NIGHTMARE_ICON_PATH);
+    addTooltip(img, 'Nightmare');
+    return img;
+}
+/**
+ Creates the icons shown after an alert's location for its mission requirements,
+ each preceded by a space so they can be appended directly.
+
+ @param missionInfo - The alert's mission details from worldState
+ */
+export async function makeAlertMissionIcons(missionInfo) {
+    const isArchwing = Boolean(missionInfo.archwingRequired || missionInfo.isSharkwingMission);
+    if (isArchwing || missionInfo.nightmare) {
+        // The icons' image sources are looked up in ExportImages
+        window.ExportImages = await fetchExport('ExportImages');
+    }
+    const icons = [
+        ...(isArchwing ? [makeArchwingIcon('alert-archwing-icon')] : []),
+        ...(missionInfo.nightmare ? [makeNightmareIcon()] : []),
+        ...(missionInfo.questReq ? [await makeQuestLockIcon(missionInfo.questReq)] : []),
+    ];
+    return icons.flatMap(icon => [' ', icon]);
+}
+window.formatAlertRewards = formatAlertRewards;
+window.makeAlertMissionIcons = makeAlertMissionIcons;
+window.resolveAlertStrings = resolveAlertStrings;
+//# sourceMappingURL=alerts.js.map

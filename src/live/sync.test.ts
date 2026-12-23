@@ -12,6 +12,7 @@ import {
 	afterEach,
 	vi,
 } from 'vitest';
+import {loadFixture} from '@test/helpers/fixture-loader';
 import {MOCK_TIMESTAMP} from '@test/helpers/test-constants';
 import {MILLIS_PER_DAY, MILLIS_PER_WEEK} from '../helpers/time-helpers';
 
@@ -373,6 +374,20 @@ describe('cloud-sync-pulled', () => {
 		// Checked state unchanged (no saved value)
 		const checkbox = document.querySelector<HTMLInputElement>('#filter-news-danger')!;
 		expect(checkbox.checked).toBe(true);
+	});
+
+	test('migrates legacy fissure alerts and keeps hidden missions off', () => {
+		document.body.innerHTML = loadFixture('live');
+		localStorage.setItem('live.filter.fissures.MT_DEFENSE', '0');
+		localStorage.setItem('live.notif.fissureTypes.fissures.MT_DEFENSE', '1');
+		localStorage.setItem('live.notif.fissureTypes.sp-fissures.MT_DEFENSE', '1');
+
+		dispatchPulled();
+
+		expect(localStorage.getItem('live.filter.fissures.MT_DEFENSE')).toBe('0');
+		expect(localStorage.getItem('live.filter.sp-fissures.MT_DEFENSE')).toBe('2');
+		expect(localStorage.getItem('live.notif.fissureTypes.fissures.MT_DEFENSE')).toBeNull();
+		expect(localStorage.getItem('live.notif.fissureTypes.sp-fissures.MT_DEFENSE')).toBeNull();
 	});
 
 	test('calls initializeBountyFilters', () => {

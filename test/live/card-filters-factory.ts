@@ -25,6 +25,8 @@ import {
 	refreshFilterStatus,
 } from '../../src/card-filters';
 
+const checkboxSelector = 'input[type=checkbox][data-filter-type]';
+
 /**
  Test factory function that tests generic card filter functionality for a specific card.
  Call this from a card's test file to verify filter integration.
@@ -185,7 +187,7 @@ export function testCardFilters(cardName: string) {
 		describe('Filter Checkboxes', () => {
 			test('checkboxes with data-filter-type exist', () => {
 				const panel = document.querySelector(`#${cardName}-filters`);
-				const checkboxes = panel?.querySelectorAll('[data-filter-type]');
+				const checkboxes = panel?.querySelectorAll(checkboxSelector);
 
 				expect(checkboxes).toBeTruthy();
 				expect(checkboxes!.length).toBeGreaterThan(0);
@@ -193,7 +195,7 @@ export function testCardFilters(cardName: string) {
 
 			test('checkboxes are checked by default', () => {
 				const panel = document.querySelector(`#${cardName}-filters`);
-				const checkboxes = panel?.querySelectorAll<HTMLInputElement>('[data-filter-type]');
+				const checkboxes = panel?.querySelectorAll<HTMLInputElement>(checkboxSelector);
 
 				if (checkboxes) {
 					for (const checkbox of checkboxes) {
@@ -204,7 +206,7 @@ export function testCardFilters(cardName: string) {
 
 			test('unchecking a checkbox saves to localStorage', () => {
 				const panel = document.querySelector(`#${cardName}-filters`);
-				const checkbox = panel?.querySelector<HTMLInputElement>('[data-filter-type]');
+				const checkbox = panel?.querySelector<HTMLInputElement>(checkboxSelector);
 				const filterType = checkbox?.dataset.filterType;
 
 				expect(checkbox).toBeTruthy();
@@ -219,7 +221,7 @@ export function testCardFilters(cardName: string) {
 
 			test('checking a checkbox saves to localStorage', () => {
 				const panel = document.querySelector(`#${cardName}-filters`);
-				const checkbox = panel?.querySelector<HTMLInputElement>('[data-filter-type]');
+				const checkbox = panel?.querySelector<HTMLInputElement>(checkboxSelector);
 				const filterType = checkbox?.dataset.filterType;
 
 				expect(checkbox).toBeTruthy();
@@ -237,7 +239,7 @@ export function testCardFilters(cardName: string) {
 
 			test('checkbox state persists from localStorage', () => {
 				const panel = document.querySelector(`#${cardName}-filters`);
-				const firstCheckbox = panel?.querySelector<HTMLInputElement>('[data-filter-type]');
+				const firstCheckbox = panel?.querySelector<HTMLInputElement>(checkboxSelector);
 				const filterType = firstCheckbox?.dataset.filterType;
 
 				expect(filterType).toBeTruthy();
@@ -249,7 +251,7 @@ export function testCardFilters(cardName: string) {
 				initializeFilterToggles();
 				initializeCardFilters(cardName, vi.fn<() => void>());
 
-				const checkbox = panel?.querySelector<HTMLInputElement>('[data-filter-type]');
+				const checkbox = panel?.querySelector<HTMLInputElement>(checkboxSelector);
 				expect(checkbox?.checked).toBe(false);
 			});
 		});

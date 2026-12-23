@@ -45,7 +45,7 @@
 	overflow: hidden;
 }
 
-/* Vertical grid layout for filter checkboxes (flows top-to-bottom, then left-to-right) */
+/* Vertical columns for filters (flows top-to-bottom, then left-to-right) */
 .filter-grid-vertical {
 	columns: 12rem 3;
 	column-gap: 1rem;
@@ -76,22 +76,3 @@
 	}
 }
 
-/* Vertical grid for mission type checkboxes (5 items - Railjack) */
-.filter-grid-vertical-missions {
-	display: grid;
-	grid-auto-flow: column;
-	gap: 0.25rem 1rem;
-	grid-template-rows: repeat(5, auto); /* Mobile: 1 column, 5 rows */
-}
-
-@media (min-width: 576px) {
-	.filter-grid-vertical-missions {
-		grid-template-rows: repeat(3, auto); /* Small: 2 columns, 3 rows (5 items) */
-	}
-}
-
-@media (min-width: 768px) {
-	.filter-grid-vertical-missions {
-		grid-template-rows: repeat(2, auto); /* Medium+: 3 columns, 2 rows (5 items) */
-	}
-}

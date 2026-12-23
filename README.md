@@ -26,7 +26,7 @@ This is a fork of Sainan-senpai's [calamity-inc/browse.wf](https://github.com/ca
   - News: Filters for community events and regular events
   - Bounties: Filter by tier for each syndicate; checkboxes to track completion with a badge showing the count; ally shown as icon with tooltip
   - Steel Path incursions: Filter by mission type, with tileset tooltips on mission type icons
-  - Void fissures: Filter by tier/era and mission type
+  - Void Fissures: Display filters and (experimental) notifications by relic tier and mission type.
   - Weekly missions: Filter by Archon Hunt, Ayatan Hunt, Elite Archimedia, and Netracells
   - Invasions: Filter by reward item
 - **Checkbox linking**: Checking/unchecking a Netracell or Narmer bounty box propagates to adjacent boxes; checking an Archimedea box auto-checks two Netracell boxes

@@ -133,6 +133,7 @@ interface Window {
 	profile?: any;
 	refreshCollapseStatus?: (elm: HTMLElement) => void;
 	refreshNotifStatus?: (elm: HTMLElement) => void;
+	renderFissures?: () => Promise<void>;
 	renderProfile?: () => void;
 	saveSettings?: () => void;
 	sendNotification?: (message: string) => void;
@@ -148,6 +149,9 @@ interface Window {
 	updateLog?: () => void;
 
 	// ── Fork-exposed globals (src/ modules) ─────────────────────────────────────
+
+	// src/live/fissure-filters.ts
+	initializeFissureMissionFilters?: (onFilterChange: () => void) => void;
 
 	// src/arbys/settings.ts
 	initializeSettingsButtons?: () => void;

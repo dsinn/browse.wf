@@ -10,15 +10,36 @@ import {loadMock, setupMockFetch} from '@test/helpers/api-mocks';
 import {loadCommonJsFunctions, mockBootstrapTooltip} from '@test/helpers/dom-helpers';
 import {loadFixture} from '@test/helpers/fixture-loader';
 import {testCardFilters} from '@test/live/card-filters-factory';
-import {initializeCardFilters} from '../card-filters';
 import {resetTimerRegistry} from '../timer-registry';
 import {exportCache, fetchExport} from '../public-export-fetcher';
 import {withTranslationFallback} from '../translation-fallback';
+import {initializeFissureMissionFilters} from './fissure-filters';
 import {updateFissures} from './fissures';
 
 // Test generic card filter integration for Fissures card
 // This verifies: gear icon, accordion, checkboxes, localStorage persistence, auto-expand
 testCardFilters('fissures');
+
+describe('Fissure notification controls', () => {
+	afterEach(() => {
+		vi.useRealTimers();
+		vi.unstubAllGlobals();
+		localStorage.clear();
+	});
+
+	test('requests browser permission when enabling a bell', () => {
+		vi.useFakeTimers();
+		const requestPermission = vi.fn(async () => 'denied');
+		vi.stubGlobal('Notification', {permission: 'default', requestPermission});
+		initializeFissureMissionFilters(vi.fn<() => void>());
+
+		const bell = document.querySelector<HTMLButtonElement>('#notify-fissures-MT_DEFENSE')!;
+		expect(bell.title).toBe('Enable notifications');
+		bell.click();
+		expect(requestPermission).toHaveBeenCalledOnce();
+		expect(bell.title).toBe('Disable notifications');
+	});
+});
 
 describe('Void Fissures Card', () => {
 	test('renders fissure data from worldState', () => {
@@ -355,7 +376,7 @@ describe('Void Fissures - updateFissures', () => {
 			const mission = {...missions[0], Hard: card === 'sp-fissures', MissionType: 'MT_SURVIVAL'};
 			missions.splice(0, missions.length, {...mission, Node: 'TauNode124'}, {...mission, Node: 'TauNode152'});
 			localStorage.setItem(`live.filter.${card}.MT_SANDSTORM_SURVIVAL`, '0');
-			initializeCardFilters(card);
+			initializeFissureMissionFilters(vi.fn<() => void>());
 			await updateFissures(true);
 
 			const panel = document.querySelector(`#${card}-filters`)!;
@@ -364,7 +385,8 @@ describe('Void Fissures - updateFissures', () => {
 			const names = [...table.querySelectorAll('td:nth-child(3)')].map(cell => cell.textContent);
 			expect(names).toEqual(['Survival', 'Sandstorm Survival']);
 
-			panel.querySelector<HTMLInputElement>('[data-filter-type="MT_SURVIVAL"]')!.click();
+			const button = panel.querySelector<HTMLButtonElement>('button[data-filter-type="MT_SURVIVAL"]')!;
+			button.click();
 			await updateFissures(true);
 			expect(table.textContent).toContain('No missions to display');
 		});
@@ -373,7 +395,7 @@ describe('Void Fissures - updateFissures', () => {
 			['TauNode154', 'Engineer Defense'],
 			['TauNode155', 'Harvest'],
 			['TauNode156', 'Convoy'],
-		])('filters %s by its own %s checkbox on each card', async (nodeId, label) => {
+		])('filters %s by its own %s button on each card', async (nodeId, label) => {
 			document.body.innerHTML = loadFixture('live');
 			const missions = (window as any).worldState.ActiveMissions;
 			for (const mission of missions) {
@@ -384,17 +406,17 @@ describe('Void Fissures - updateFissures', () => {
 			const cards = ['fissures', 'sp-fissures'];
 			for (const card of cards) {
 				localStorage.setItem(`live.filter.${card}.MT_DEFENSE`, '0');
-				initializeCardFilters(card);
 			}
+
+			initializeFissureMissionFilters(vi.fn<() => void>());
 
 			await updateFissures(true);
 			for (const card of cards) {
 				const table = document.querySelector(`#${card}-table`)!;
 				expect(table.textContent).toContain(label);
-				const labels = document.querySelectorAll<HTMLLabelElement>(`#${card}-filters label`);
-				const checkbox = [...labels].find(element => element.textContent?.trim() === label)?.control;
-				expect(checkbox).toBeTruthy();
-				checkbox!.click();
+				const buttons = document.querySelectorAll<HTMLButtonElement>(`#${card}-filters button`);
+				const button = [...buttons].find(element => element.getAttribute('aria-label') === `Display ${label}`)!;
+				button.click();
 				await updateFissures(true);
 				expect(table.textContent).toContain('No missions to display');
 			}

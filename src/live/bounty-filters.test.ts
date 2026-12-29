@@ -7,7 +7,7 @@
  - getMinimumTier function
 
  Note: Gear icon behavior is tested in card-filters tests.
- Content filtering behavior (updateBountyCycleLocalised) is tested via E2E tests.
+ Row filtering is covered in bounties.test.ts; Playwright covers the browser integration.
  */
 import {
 	describe,
@@ -36,6 +36,17 @@ describe('Bounty Filters', () => {
 	});
 
 	describe('Dropdown Initialization', () => {
+		test.each([
+			['ZarimanSyndicate', 5],
+			['EntratiLabSyndicate', 5],
+			['HexSyndicate', 7],
+		] as const)('%s offers each tier and a hide option', (tag, maxTier) => {
+			const select = document.querySelector<HTMLSelectElement>(`#bounty-filter-${tag}`)!;
+			expect([...select.options].map(option => option.value)).toEqual([
+				...Array.from({length: maxTier}, (_, i) => String(i + 1)), '-1',
+			]);
+		});
+
 		test('dropdowns default to Min Tier 1 (show all)', () => {
 			const holdfast = document.querySelector<HTMLSelectElement>('#bounty-filter-ZarimanSyndicate');
 			const cavia = document.querySelector<HTMLSelectElement>('#bounty-filter-EntratiLabSyndicate');

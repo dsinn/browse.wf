@@ -1,8 +1,8 @@
 /**
  Tests for bounty-checkboxes.ts
 
- Verifies that daily completion checkboxes are appended to the Cavia and
- The Hex bounty headings, and that the OID changes after a daily reset.
+ Verifies that daily completion checkboxes are appended to the appropriate
+ syndicate bounty headings, and that the OID changes after a daily reset.
  */
 import {
 	describe,
@@ -33,7 +33,7 @@ describe('Bounty Checkboxes', () => {
 		delete (globalThis as any).createCompletionToggle;
 	});
 
-	test('calls createCompletionToggle twice (once per heading)', () => {
+	test('calls createCompletionToggle once per heading', () => {
 		expect((globalThis as any).createCompletionToggle).toHaveBeenCalledTimes(2);
 	});
 
@@ -48,9 +48,18 @@ describe('Bounty Checkboxes', () => {
 		expect(oidAfter).not.toBe(oidBefore);
 	});
 
-	test('Cavia and Hex have different OIDs from each other', () => {
-		const [oid1, oid2] = (globalThis as any).createCompletionToggle.mock.calls.map((c: any) => c[0]);
-		expect(oid1).not.toBe(oid2);
+	test('each eligible heading has its own completion OID', () => {
+		const oids = (globalThis as any).createCompletionToggle.mock.calls.map((c: any) => c[0]);
+		expect(new Set(oids).size).toBe(2);
+		for (const tag of ['EntratiLabSyndicate', 'HexSyndicate']) {
+			expect(document.querySelector(`#${tag}-name #${tag}-check`)).not.toBeNull();
+			expect(oids.some((oid: string) => oid.startsWith(`${tag}-check-`))).toBe(true);
+		}
+	});
+
+	test('only the Cavia heading has a data warning', () => {
+		expect(document.querySelectorAll('#bounties-card .data-warning')).toHaveLength(1);
+		expect(document.querySelector<HTMLElement>('#EntratiLabSyndicate-name .data-warning')!.dataset.bsTitle).toBe('Bounty objectives may be incorrect.');
 	});
 
 	test('re-running updateBountyCheckboxes does not duplicate the checkbox span', () => {

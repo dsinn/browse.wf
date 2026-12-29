@@ -125,6 +125,17 @@ describe('bounties', () => {
 			expect(mockIsBountyMissionTypeEnabled).toHaveBeenCalledWith('HexSyndicate', 'MT_DEFENSE');
 		});
 
+		test('filters every occurrence of a mission type and restores them when enabled', () => {
+			mockIsBountyMissionTypeEnabled.mockImplementation((_, mt) => mt !== 'MT_SURVIVAL');
+			const rows = makeRows(['MT_EXTERMINATION', 'MT_SURVIVAL', 'MT_DEFENSE', 'MT_ASSASSINATION', 'MT_ENDLESS_CAPTURE', 'MT_SURVIVAL', 'MT_SURVIVAL']);
+			applyBountyFilters('HexSyndicate', rows);
+			expect([...rows].map(row => row.classList.contains('d-none'))).toEqual([false, true, false, false, false, true, true]);
+
+			mockIsBountyMissionTypeEnabled.mockReturnValue(true);
+			applyBountyFilters('HexSyndicate', rows);
+			expect([...rows].every(row => !row.classList.contains('d-none'))).toBe(true);
+		});
+
 		test('row with no data-mission-type is always shown', () => {
 			const rows = makeRows(['']);
 			applyBountyFilters('ZarimanSyndicate', rows);

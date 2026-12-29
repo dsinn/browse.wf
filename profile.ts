@@ -113,15 +113,16 @@ function makeColourFilter(colour: IColour): string
 }
 
 const syndicateFallbackIcons = new Map([
-	["TauFornaxSyndicate", "src/assets/syndicates/fornax-alliance.svg"],
-	["HighMoonSyndicate", "src/assets/syndicates/cleaving-glaive.svg"],
+	["TauFornaxSyndicate", {icon: "src/assets/syndicates/fornax-alliance.svg", background: "#1c1c1c"}],
+	["HighMoonSyndicate", {icon: "src/assets/syndicates/cleaving-glaive.svg", background: "#e3b03b"}],
 ]);
 
 function makeSyndicateLogoElement(syndicate: ISyndicate, tag: string): HTMLDivElement
 {
 	const div = document.createElement("div");
 	div.className = "col-xxl-2 col-lg-3 col-md-4 col-3 rounded-start";
-	const icon = syndicate.icon ? "https://browse.wf" + syndicate.icon : syndicateFallbackIcons.get(tag);
+	const fallback = syndicateFallbackIcons.get(tag);
+	const icon = syndicate.icon ? "https://browse.wf" + syndicate.icon : fallback?.icon;
 	if (!icon)
 	{
 		return div;
@@ -136,6 +137,10 @@ function makeSyndicateLogoElement(syndicate: ISyndicate, tag: string): HTMLDivEl
 	{
 		div.style.backgroundColor /* [sic] */ = peColourToHex(syndicate.backgroundColour);
 		img.style.filter = makeColourFilter(syndicate.colour);
+	}
+	else if (fallback)
+	{
+		div.style.backgroundColor = fallback.background;
 	}
 	div.appendChild(img);
 	return div;

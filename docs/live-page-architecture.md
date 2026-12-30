@@ -1,6 +1,6 @@
 # /live Page Architecture
 
-**Date:** 2026-03-28
+**Updated:** 2026-12-30
 
 The `/live` page displays real-time Warframe world state data: fissures, invasions, bounties, weekly missions, etc. It is the primary motivation for this fork's existence. This document covers the fork's module delegation strategy, how scripts are loaded and communicate, and how cards manage their own update lifecycles.
 
@@ -30,7 +30,7 @@ fork modules in src/live/ render specific cards using worldState
 timers schedule re-renders at each item's expiry time
 ```
 
-The world state is fetched by `live.ts` and stored on `globalThis.worldState`. Fork modules treat this as a read-only input. It is re-fetched every minute while the tab is visible, and again whenever the tab becomes visible. Each fetch dispatches a `worldstate-updated` event.
+The world state is fetched by `live.ts` and stored on `globalThis.worldState`. Fork modules treat this as a read-only input. It is re-fetched every minute, including while the tab is hidden so notifications can detect new content, and again whenever the tab becomes visible. Both paths use the front proxy's one-minute cache. Each fetch dispatches a `worldstate-updated` event.
 
 ## Script Loading
 
@@ -38,9 +38,9 @@ The fork's TypeScript modules are compiled by esbuild into a single bundle: `typ
 
 Upstream scripts (`live.js`, `common.js`) are loaded without `type="module"`, so they cannot use ES6 `import` or `export`. Instead:
 
-- Fork modules put a function on `window` at module load time only when a non-module script such as `live.ts` calls it
+- Fork modules put entry points on `window` at module load time so non-module scripts such as `live.ts` can call them
 - `live.ts` calls those functions by name; no existence checks are needed because the bundle always loads first
-- Fork modules call each other through ES `import`, never through `window`, so `window` holds only what the non-module scripts need
+- Fork modules use ES `import` to call each other, but some existing modules also use `window` for shared helpers and rendering functions
 
 ## Expiry-Triggered Re-renders
 
@@ -51,10 +51,10 @@ The fork deliberately inverts this: each card schedules its own re-renders. `src
 - **Each card shapes its own scheduling state.** Each upstream global holds one timestamp, so code with several expiries keeps the earliest by hand (`setFissuresExpiry()`, `setWorldStateExpiry()`), and a slot must be cleared or moved forward after it fires, or the loop calls the update function again on every check. In the fork, `fissures.ts` keeps one cancel function for the next refresh and `invasions.ts` keeps a `Map` of cancel functions.
 - **Cards don't share a schedule.** Upstream's sorties, Archon Hunt, Darvo's deal, Baro, alerts and Archimedea all fold their expiries into the one `refresh_world_state_at` slot through `setWorldStateExpiry()`, and when it fires, `updateWorldState()` re-fetches and re-renders all of them. A fork card's schedule belongs to that card alone.
 - **Callbacks can be cancelled one at a time.** `scheduleAt` returns a cancel function; upstream can only clear a whole slot.
-- **New cards don't touch `live.ts`.** Upstream needs a new `Window` property and a new branch in the shared loop, both on upstream lines (see [Module Delegation](#module-delegation), reason 2).
+- **New timers don't need a central branch.** Upstream needs a new `Window` property and a new branch in the shared loop, both on upstream lines (see [Module Delegation](#module-delegation), reason 2). A card's initial entry point may still need to be called from `live.ts`.
 - **Unit-testable.** The upstream loop can only be exercised by Playwright. `timer-registry.ts` has its own unit tests, and card modules test their scheduling with Vitest's fake timers.
 
-Several cards need to re-render when their content expires, without waiting for the next world state fetch (which occurs every minute while the tab is visible). The pattern is:
+Several cards need to re-render when their content expires, without waiting for the next world state fetch (which occurs every minute). The pattern is:
 
 1. After rendering, compute the expiry time of each active item
 2. Register a callback with `scheduleAt(expiry, ...)`
@@ -64,8 +64,8 @@ Several cards need to re-render when their content expires, without waiting for 
 
 **Deduplication** is important: the update function may be called multiple times before an item expires (e.g. on filter changes with `shouldForceRender = true`). Each module handles this differently. For example:
 
-- `fissures.ts` cancels the previous callback on each render and schedules only the earliest refresh across all three cards. [Conflicting fissures](fissure-conflicts.md) trigger a refresh at expiry so another fissure can become playable immediately. Ordinary expiries allow 60 seconds for the expired badge to remain visible. A routine poll skips the rebuild if ordinary expiries are the only change.
-- `weekly.ts`: bare `scheduleAt`; only one weekly timer exists at a time by design
+- `fissures.ts` cancels the previous callback when its data changes or a forced update runs, and schedules only the earliest refresh across all three cards. Presentation-only redraws do not reschedule. [Conflicting fissures](fissure-conflicts.md) trigger a refresh at expiry so another fissure can become playable immediately. Ordinary expiries allow 60 seconds for the expired badge to remain visible. A routine poll skips the rebuild if ordinary expiries are the only change.
+- `weekly.ts`: bare `scheduleAt`; repeated updates, including language redraws, can register multiple callbacks. Notifications require a changed weekly expiry, so same-week redraws stay silent.
 - `bounty-checkboxes.ts`: `dailyResetTimer ||= scheduleAt(...)` — memoized via `||=`
 - `calendar-seasons.ts`: bare `scheduleAt`; only one active season at a time
 
@@ -73,11 +73,11 @@ Several cards need to re-render when their content expires, without waiting for 
 
 ### Render Skipping
 
-Each module tracks the data it's concerned about from the last render. If the world state hasn't meaningfully changed since the last render, the re-render is skipped. The `shouldForceRender` parameter bypasses this; it exists primarily for card filters, so that when the user updates their display settings the card re-renders immediately rather than waiting for the next significant world state change.
+Some modules track the data they're concerned about from the last render. If the world state hasn't meaningfully changed since the last render, the re-render is skipped. The `shouldForceRender` parameter bypasses this; it exists primarily for card filters, so that when the user updates their display settings the card re-renders immediately rather than waiting for the next significant world state change. Fissure filters and language changes instead call `renderFissures()` directly, redrawing existing data without running notification detection. Other cards, such as invasions and Archimedea, do not skip unchanged renders.
 
 ## Filter Integration Points
 
-`live.ts` calls filter functions by name inline during its render loops; the fork registers its implementations on `globalThis` before `live.ts` runs, so they are transparently picked up. The integration points are intentionally minimal — typically a single guard clause or a mutation loop on the items array — to keep the diff against upstream small. See CLAUDE.md for the rationale and examples.
+`live.ts` and fork card renderers call filter functions during rendering; the fork registers shared helpers on `globalThis` before `live.ts` runs, so they are transparently picked up. The integration points are intentionally minimal — typically a single guard clause or a mutation loop on the items array — to keep the diff against upstream small.
 
 ## Globals from Upstream
 

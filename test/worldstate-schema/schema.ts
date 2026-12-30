@@ -171,11 +171,13 @@ export const worldStateSchema: Rule = object({
 				'exclusiveWeapon',
 				'extraEnemySpec',
 				'forceAllyFaction',
+				'gameRules',
 				// Sic: DE's spelling
 				'invasionAllyFactio',
 				'leadersAlwaysAllowed',
 				'levelOverride',
 				'seed',
+				'transmissionOverrides',
 				'vipAgent',
 			],
 		}),

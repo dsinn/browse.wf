@@ -5,7 +5,7 @@ import {
 	test,
 	vi,
 } from 'vitest';
-import {normalizePageUrl} from './page-urls';
+import {normalizePageUrl} from './page-setup';
 
 afterEach(() => {
 	vi.restoreAllMocks();

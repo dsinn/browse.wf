@@ -31,7 +31,7 @@ export default defineConfig({
 		// Keep test dependencies separate from dev. Playwright manages the server
 		// lifetime, so a lock left by an earlier run shouldn't block a new one.
 		env: {VITE_CACHE_DIR: path.join(process.env.VITE_CACHE_DIR || 'node_modules/.vite', 'playwright')},
-		command: `vite --config vitest.config.ts --port ${port} --strictPort --bypass-lock`,
+		command: `vite --port ${port} --strictPort --bypass-lock`,
 		wait: {stdout: /Local:\s+(?<PLAYWRIGHT_TEST_BASE_URL>http:\/\/localhost:\d+\/)/u},
 		timeout: 42_069,
 	},

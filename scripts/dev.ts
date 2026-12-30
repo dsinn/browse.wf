@@ -7,7 +7,7 @@ const {result} = concurrently([
 	{command: 'node esbuild.config.js --watch', name: 'esbuild'},
 	{command: 'node scripts/render-pages.ts --watch', name: 'render'},
 	{
-		command: 'vite --config vitest.config.ts --clearScreen false --open',
+		command: 'vite --clearScreen false --open',
 		name: 'vite',
 		env: {DEV_STARTED_AT: String(Date.now())},
 	},

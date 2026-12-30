@@ -171,8 +171,9 @@ Before running this application locally, ensure you have the following installed
 
 - TypeScript source files (`.ts`) are compiled to JavaScript in the `typestripped/` directory
 - PHP files are rendered to static HTML in `public/` and served by Vite
+- `vite.config.ts` configures the dev server and page routing; `vitest.config.ts` extends it with test settings
 - The dev server watches for changes to `.php`, `.ts`, and `.css` files and auto-reloads the browser
-- Changes to test files, config files, and documentation do not trigger reloads
+- Changes to test files, test configuration, and documentation do not trigger reloads
 - The app uses Bootstrap's dark theme by default
 - The server runs on a fixed port (60969) to preserve localStorage data across restarts
 - localStorage is used to store user inventory, notification preferences, and language settings
@@ -325,7 +326,7 @@ This fork can be deployed to GitHub Pages using the included workflow.
    ```bash
    npm run build
    ```
-   This compiles TypeScript, renders all PHP files to HTML, and prepares assets in the `dist/` directory.
+   This runs `scripts/build-gh-pages.ts` to compile TypeScript, render all PHP files to HTML, and prepare assets in the `dist/` directory.
 
 2. The build script automatically:
    - Compiles TypeScript to JavaScript (`typestripped/`)

@@ -17,7 +17,7 @@
     "test:api-validation": "API_VALIDATION=1 vitest run test/api-validation.test.ts",
     "typecheck": "tsc && tsc -p tsconfig.lint.json",
     "compile": "npm run typecheck && node esbuild.config.js",
-    "build": "node build-gh-pages.ts",
+    "build": "node scripts/build-gh-pages.ts",
     "weekly-forecast:post": "tsc && node --env-file-if-exists=.env typestripped/scripts/post-weekly-forecast.js"
   },
   "dependencies": {

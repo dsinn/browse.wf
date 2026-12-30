@@ -20,12 +20,11 @@ import {
 	stopPhpServer,
 	fetchHtml,
 	transformPhpLinks,
-} from './scripts/render-pages-lib.ts';
+} from './render-pages-lib.ts';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-const BUILD_DIR = path.join(__dirname, 'dist');
+const BUILD_DIR = path.join(rootDir, 'dist');
 const PHP_SERVER_PORT = await findFreePort();
 const CACHE_BUSTER = process.env.GITHUB_SHA?.slice(0, 8) ?? Date.now().toString();
 
@@ -126,7 +125,7 @@ async function build() {
 		// Compile TypeScript
 		console.log('📦 Compiling TypeScript...');
 		try {
-			execSync('npx tsc', {stdio: 'inherit', cwd: __dirname});
+			execSync('npx tsc', {stdio: 'inherit', cwd: rootDir});
 			console.log('✓ TypeScript compiled\n');
 		} catch {
 			// TypeScript still emits files even with type errors
@@ -136,7 +135,7 @@ async function build() {
 
 		// Bundle fork modules
 		console.log('📦 Bundling fork modules...');
-		execSync('node esbuild.config.js', {stdio: 'inherit', cwd: __dirname});
+		execSync('node esbuild.config.js', {stdio: 'inherit', cwd: rootDir});
 		console.log('✓ Fork bundle built\n');
 
 		// Generate env-config.js for GitHub Pages
@@ -156,7 +155,7 @@ async function build() {
 		console.log('🚀 Starting PHP server...');
 		phpServer = await startPhpServer({
 			port: PHP_SERVER_PORT,
-			cwd: __dirname,
+			cwd: rootDir,
 			startupDelay: 1500,
 		});
 		console.log('✓ PHP server started\n');
@@ -177,7 +176,7 @@ async function build() {
 
 		// Copy compiled JavaScript
 		console.log('📋 Copying assets...');
-		const typestrippedSrc = path.join(__dirname, 'typestripped');
+		const typestrippedSrc = path.join(rootDir, 'typestripped');
 		const typestrippedDest = path.join(BUILD_DIR, 'typestripped');
 		if (fs.existsSync(typestrippedSrc)) {
 			copyDirectory(typestrippedSrc, typestrippedDest);
@@ -185,14 +184,14 @@ async function build() {
 		}
 
 		// Copy common.js
-		const commonJsSrc = path.join(__dirname, 'common.js');
+		const commonJsSrc = path.join(rootDir, 'common.js');
 		if (fs.existsSync(commonJsSrc)) {
 			fs.copyFileSync(commonJsSrc, path.join(BUILD_DIR, 'common.js'));
 			console.log('  ✓ Copied common.js');
 		}
 
 		// Copy supplemental-data
-		const suppDataSrc = path.join(__dirname, 'supplemental-data');
+		const suppDataSrc = path.join(rootDir, 'supplemental-data');
 		const suppDataDest = path.join(BUILD_DIR, 'supplemental-data');
 		if (fs.existsSync(suppDataSrc)) {
 			copyDirectory(suppDataSrc, suppDataDest);
@@ -200,7 +199,7 @@ async function build() {
 		}
 
 		// Copy src directory (for CSS and other assets)
-		const srcDataSrc = path.join(__dirname, 'src');
+		const srcDataSrc = path.join(rootDir, 'src');
 		const srcDataDest = path.join(BUILD_DIR, 'src');
 		if (fs.existsSync(srcDataSrc)) {
 			copyDirectory(srcDataSrc, srcDataDest);
@@ -210,7 +209,7 @@ async function build() {
 		// Copy warframe-public-export-plus data
 		// This package contains game data files that the app fetches at runtime.
 		// Requires npm ci to have been run first to populate node_modules/.
-		const wfExportSrc = path.join(__dirname, 'node_modules/warframe-public-export-plus');
+		const wfExportSrc = path.join(rootDir, 'node_modules/warframe-public-export-plus');
 		if (!fs.existsSync(wfExportSrc)) {
 			throw new Error('warframe-public-export-plus not found in node_modules/. '
 				+ 'Run "npm ci" before building.');
@@ -223,7 +222,7 @@ async function build() {
 		// Copy static text files
 		const staticFiles = ['arbys.txt', 'sp-incursions.txt', 'arbys-old.txt'];
 		for (const file of staticFiles) {
-			const srcPath = path.join(__dirname, file);
+			const srcPath = path.join(rootDir, file);
 			if (!fs.existsSync(srcPath)) {
 				continue;
 			}

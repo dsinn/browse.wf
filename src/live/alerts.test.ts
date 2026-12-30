@@ -6,7 +6,7 @@ import {
 	vi,
 } from 'vitest';
 import {mockBootstrapTooltip} from '@test/helpers/dom-helpers';
-import {formatAlertRewards, makeAlertMissionIcons} from './alerts';
+import {formatAlertRewards, makeAlertMissionIcons, makeAlertMissionType} from './alerts';
 
 vi.mock('../public-export-fetcher.js', () => ({
 	fetchExport: async () => ({}),
@@ -38,6 +38,27 @@ describe('formatAlertRewards', () => {
 
 	test('registers itself on window for live.ts', () => {
 		expect((window as any).formatAlertRewards).toBe(formatAlertRewards);
+	});
+});
+
+describe('makeAlertMissionType', () => {
+	beforeEach(() => {
+		mockBootstrapTooltip();
+	});
+
+	test('Defense with a wave count has a waves tooltip', () => {
+		const mission = makeAlertMissionType('Defense', {missionType: 'MT_DEFENSE', maxWaveNum: 6}) as HTMLElement;
+		expect(mission.textContent).toBe('Defense');
+		expect(mission.dataset.bsToggle).toBe('tooltip');
+		expect(mission.dataset.bsTitle).toBe('Waves: 6');
+	});
+
+	test.each([
+		['Defense', {missionType: 'MT_DEFENSE'}],
+		['Exterminate', {missionType: 'MT_EXTERMINATION', maxWaveNum: 227}],
+		['Survival', {missionType: 'MT_SURVIVAL', maxWaveNum: 6}],
+	])('%s without a Defense wave count is plain text', (name, missionInfo) => {
+		expect(makeAlertMissionType(name, missionInfo)).toBe(name);
 	});
 });
 

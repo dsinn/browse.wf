@@ -241,6 +241,7 @@ interface Window {
 		mission: string; faction: string; location: string; tileset: string;
 	};
 	makeAlertMissionIcons?: (missionInfo: any) => Promise<Array<string | Node>>;
+	makeAlertMissionType?: (name: string, missionInfo: {missionType: string; maxWaveNum?: number}) => string | HTMLElement;
 
 	// src/live/bounties.ts
 	applyBountyFilters?: (syndicateTag: string, rows: NodeListOf<Element>) => void;

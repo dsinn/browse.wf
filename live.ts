@@ -758,10 +758,10 @@ async function updateAlerts(shouldForceRender = false)
 					span.className = "d-block";
 					{
 						const b = document.createElement("b");
-						b.textContent = `${alertStrings.mission} - ${alertStrings.faction}`;
+						b.append(window.makeAlertMissionType!(alertStrings.mission, alert.MissionInfo), ` - ${alertStrings.faction}`);
 						span.appendChild(b);
 					}
-					span.innerHTML += ` (${alert.MissionInfo.minEnemyLevel}-${alert.MissionInfo.maxEnemyLevel}) `;
+					span.append(` (${alert.MissionInfo.minEnemyLevel}-${alert.MissionInfo.maxEnemyLevel}) `);
 					const locationElement = document.createElement("span");
 					locationElement.className = "text-nowrap";
 					locationElement.appendChild(document.createTextNode("@ "));

@@ -44,6 +44,20 @@ export function resolveAlertStrings({location, missionType, faction}: {location:
 const NIGHTMARE_ICON_PATH = '/Lotus/Interface/Icons/Episodes/Weekly/NightmareMissions.png';
 
 /**
+ Creates a mission type label, with a waves tooltip for Defense alerts that specify a wave count.
+ */
+export function makeAlertMissionType(name: string, missionInfo: {missionType: string; maxWaveNum?: number}): string | HTMLElement {
+	if (missionInfo.missionType !== 'MT_DEFENSE' || missionInfo.maxWaveNum === undefined) {
+		return name;
+	}
+
+	const mission = document.createElement('abbr');
+	mission.textContent = name;
+	addTooltip(mission, `Waves: ${missionInfo.maxWaveNum}`);
+	return mission;
+}
+
+/**
  Joins an alert's reward names into one comma-delimited line.
  Credits always come last, regardless of how many other rewards there are.
 
@@ -102,4 +116,5 @@ export async function makeAlertMissionIcons(missionInfo: any): Promise<Array<str
 
 (window as any).formatAlertRewards = formatAlertRewards;
 window.makeAlertMissionIcons = makeAlertMissionIcons;
+window.makeAlertMissionType = makeAlertMissionType;
 window.resolveAlertStrings = resolveAlertStrings;

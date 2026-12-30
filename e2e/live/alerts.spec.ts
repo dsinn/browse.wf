@@ -66,6 +66,24 @@ test('unknown alert overrides on a known node use the alert identifiers and warn
 	expect(warnings).toContainEqual(expect.stringContaining('MT_NEW_MISSION'));
 });
 
+test('Defense alert with maxWaveNum displays a waves tooltip on hover', async ({page}) => {
+	await setupMockRoutes(page, {
+		worldStateFile: 'worldState-alerts.json',
+		freezeTime: false,
+		modifyWorldState(worldState) {
+			Object.assign(worldState.Alerts[0].MissionInfo, {missionType: 'MT_DEFENSE', maxWaveNum: 6});
+		},
+	});
+	await page.clock.setFixedTime(ALERTS_FROZEN_TIMESTAMP);
+	await page.goto('/live');
+	const mission = page.locator('#alerts-body .card-block b abbr').filter({hasText: 'Defense'});
+	await expect(mission).toHaveCount(1);
+	await expect(mission).toHaveText('Defense');
+	await expect(mission).toHaveAttribute('data-bs-title', 'Waves: 6');
+	await mission.hover();
+	await expect(page.locator('.tooltip').filter({hasText: 'Waves: 6'})).toBeVisible();
+});
+
 test.describe('Live Page - Alerts Card', () => {
 	test.beforeEach(async ({page}) => {
 		await setupMockRoutes(page, {worldStateFile: 'worldState-alerts.json', frozenTime: ALERTS_FROZEN_TIMESTAMP});

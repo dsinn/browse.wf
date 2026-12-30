@@ -151,6 +151,7 @@ export const worldStateSchema: Rule = object({
 			location: string(),
 			minEnemyLevel: integer(),
 			maxEnemyLevel: integer(),
+			maxWaveNum: optional(integer({usedBy: 'src/live/alerts.ts (Defense waves tooltip)'})),
 			missionReward: object({
 				credits: integer(),
 				items: optional(array(string())),
@@ -174,7 +175,6 @@ export const worldStateSchema: Rule = object({
 				'invasionAllyFactio',
 				'leadersAlwaysAllowed',
 				'levelOverride',
-				'maxWaveNum',
 				'seed',
 				'vipAgent',
 			],

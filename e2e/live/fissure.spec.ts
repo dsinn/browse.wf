@@ -50,6 +50,39 @@ test.describe('Fissures (/live)', () => {
 	});
 });
 
+test('polls while hidden and notifies for newly available fissures', async ({page}) => {
+	let nextSnapshot = '';
+	await page.addInitScript(() => {
+		Object.defineProperty(document, 'hidden', {get: () => true});
+		localStorage.setItem('live.filter.fissures.MT_DEFENSE', '2');
+	});
+	await setupMockRoutes(page, {
+		frozenTime: FISSURE_ACTIVE_TIMESTAMP,
+		modifyWorldState(worldState) {
+			worldState.ActiveMissions = [worldState.ActiveMissions.find((mission: {Node: string}) => mission.Node === 'SolNode122')];
+			worldState.VoidStorms = [];
+			nextSnapshot = JSON.stringify({
+				...worldState,
+				ActiveMissions: [{...worldState.ActiveMissions[0], _id: {$oid: 'new-defense'}}],
+			});
+		},
+	});
+	await page.goto('/live');
+	await expect(page.locator('#fissures-table')).toContainText('Defense');
+	await expect(page.locator('.toast-body').filter({hasText: 'fissure available'})).toHaveCount(0);
+
+	let polls = 0;
+	await page.route('**/worldState', async route => {
+		polls++;
+		await route.fulfill({contentType: 'application/json', body: nextSnapshot});
+	});
+
+	await page.clock.fastForward(60_000);
+
+	await expect(page.locator('.toast-body')).toContainText(/Defense fissure available .* \(Normal\)/u);
+	expect(polls).toBe(1);
+});
+
 test('shows faction tooltips and filters Perita Harvest independently of Defense', async ({page}) => {
 	await setupMockRoutes(page, {
 		frozenTime: FISSURE_ACTIVE_TIMESTAMP,

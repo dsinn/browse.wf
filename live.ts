@@ -1079,13 +1079,10 @@ dicts_promise.then(([dict, osdict]) =>
 // Initial worldState fetch: initialize all expiry-based card lifecycles once data is available
 fetchWorldState().then(initWorldStateCards);
 
-// Active-tab polling: fetch worldState every minute and update poll-driven cards
+// Fetch worldState often; warframe-api-front-proxy has a one-minute cache
 setInterval(function()
 {
-	if (!document.hidden)
-	{
-		fetchWorldState();
-	}
+	fetchWorldState();
 }, 60_000);
 
 // Eager re-fetch on tab becoming visible

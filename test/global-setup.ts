@@ -24,7 +24,7 @@ function regenerateFixtures() {
 		isRegenerating = true;
 		console.log('\n🔄 Regenerating PHP fixtures...');
 
-		execSync('node scripts/render-pages.js', {
+		execSync('node scripts/render-pages.ts', {
 			cwd: process.cwd(),
 			stdio: 'inherit',
 		});

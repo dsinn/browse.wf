@@ -1,14 +1,14 @@
 /**
- Helpers for rendering PHP pages to static HTML. Used by render-pages.js (the CLI) and build-gh-pages.js.
+ Helpers for rendering PHP pages to static HTML. Used by render-pages.ts (the CLI) and build-gh-pages.ts.
 
  Exports: generateEnvConfig, discoverPhpPages, renderPhpFiles,
  transformPhpLinks, findFreePort, startPhpServer, stopPhpServer, fetchHtml
  */
 
-import {spawn} from 'node:child_process';
+import {spawn, type ChildProcess} from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
-import net from 'node:net';
+import net, {type AddressInfo} from 'node:net';
 import path from 'node:path';
 import process from 'node:process';
 import {fileURLToPath} from 'node:url';
@@ -22,45 +22,63 @@ const EXCLUDED_PHP_FILES = new Set([
 	'404.php', // Error handler, not a browseable page
 ]);
 
+type PhpServerOptions = {
+	port: number;
+	cwd?: string;
+	startupDelay?: number;
+};
+
+type RenderPhpFilesOptions = {
+	files: string[];
+	outputDir: string;
+	port: number;
+	transform?: (html: string) => string;
+	keepServerRunning?: boolean;
+};
+
 /**
  Ask the OS for a port that is free right now
- @returns {Promise<number>} A port nothing is listening on yet
+ @returns A port nothing is listening on yet
  */
-export function findFreePort() {
-	return new Promise((resolve, reject) => {
+export async function findFreePort() {
+	return new Promise<number>((resolve, reject) => {
 		const probe = net.createServer();
 		probe.once('error', reject);
 		probe.listen(0, 'localhost', () => {
-			const {port} = probe.address();
-			probe.close(() => resolve(port));
+			const {port} = probe.address() as AddressInfo;
+			probe.close(() => {
+				resolve(port);
+			});
 		});
 	});
 }
 
 const PHP_MESSAGE = /PHP (?:Fatal error|Parse error|Warning|Notice|Deprecated):/u;
 
-function checkPortInUse(port) {
-	return new Promise(resolve => {
+async function isPortInUse(port: number) {
+	return new Promise<boolean>(resolve => {
 		const socket = net.connect({port, host: 'localhost'});
 		socket.once('connect', () => {
 			socket.destroy();
 			resolve(true);
 		});
-		socket.once('error', () => resolve(false));
+		socket.once('error', () => {
+			resolve(false);
+		});
 	});
 }
 
 /**
  Start PHP built-in server. Fails if the port is taken, rather than leaving the pages to be rendered by whatever
  already listens there, such as another worktree's server.
- @param {{port: number, cwd?: string, startupDelay?: number}} options - Port to listen on, working directory,
+ @param options - Port to listen on, working directory,
  and milliseconds to wait for the server to start
- @returns {Promise<import('node:child_process').ChildProcess>} The server process, for stopPhpServer
+ @returns The server process, for stopPhpServer
  */
-export async function startPhpServer(options) {
+export async function startPhpServer(options: PhpServerOptions) {
 	const {port, cwd, startupDelay = 1000} = options;
 
-	if (await checkPortInUse(port)) {
+	if (await isPortInUse(port)) {
 		throw new Error(`Port ${port} is already in use. If PHP_RENDER_PORT set it, pick another port or leave the `
 			+ 'variable unset to use any free port.');
 	}
@@ -74,25 +92,28 @@ export async function startPhpServer(options) {
 	let stderr = '';
 	let partialLine = '';
 	// The listener also keeps the pipe drained, since the server logs every request to stderr
-	server.stderr.on('data', chunk => {
+	server.stderr.setEncoding('utf8');
+	server.stderr.on('data', (chunk: string) => {
 		if (stderr.length < 4096) {
 			stderr += chunk;
 		}
 
 		// A chunk can end partway through a line, which is kept for the next one
 		const lines = (partialLine + chunk).split('\n');
-		partialLine = lines.pop();
+		partialLine = lines.pop() ?? '';
 		for (const line of lines) {
 			if (PHP_MESSAGE.test(line)) {
 				console.error(line);
 			}
 		}
 	});
-	process.on('exit', () => server.kill());
+	process.on('exit', () => {
+		server.kill();
+	});
 
-	await new Promise((resolve, reject) => {
+	await new Promise<void>((resolve, reject) => {
 		const timer = setTimeout(resolve, startupDelay);
-		server.once('error', error => {
+		server.once('error', (error: NodeJS.ErrnoException) => {
 			clearTimeout(timer);
 			reject(error.code === 'ENOENT'
 				? new Error('PHP was not found. Install PHP and make sure php --version works in this terminal.')
@@ -110,27 +131,29 @@ export async function startPhpServer(options) {
 
 /**
  Stop a PHP server started by startPhpServer. Only that process is killed, not whatever else holds its port.
- @param {import('node:child_process').ChildProcess | undefined} server - The server process
+ @param server - The server process
  */
-export function stopPhpServer(server) {
+export function stopPhpServer(server: ChildProcess | undefined) {
 	server?.kill();
 }
 
 /**
  Fetch HTML from PHP server
- @param {string} url - Root-relative URL path to fetch
- @param {number} port - Port the server is listening on
+ @param url - Root-relative URL path to fetch
+ @param port - Port the server is listening on
  */
-export function fetchHtml(url, port) {
-	return new Promise((resolve, reject) => {
+export async function fetchHtml(url: string, port: number) {
+	return new Promise<string>((resolve, reject) => {
 		http.get(`http://localhost:${port}${url}`, response => {
 			let data = '';
-			response.on('data', chunk => {
+			response.setEncoding('utf8');
+			response.on('data', (chunk: string) => {
 				data += chunk;
 			});
 			response.on('end', () => {
 				// A fatal PHP error is a 500 (see startPhpServer), which mustn't be written out as the page
-				if (response.statusCode >= 200 && response.statusCode < 300) {
+				const statusCode = response.statusCode!;
+				if (statusCode >= 200 && statusCode < 300) {
 					resolve(data);
 				} else {
 					const body = data.trim().slice(0, 500);
@@ -150,11 +173,10 @@ export function discoverPhpPages() {
 
 /**
  Render PHP files to static HTML
- @param {{files: string[], outputDir: string, port: number, transform?: (html: string) => string,
- keepServerRunning?: boolean}} options - PHP files to render, where to write the HTML, the server port,
+ @param options - PHP files to render, where to write the HTML, the server port,
  an optional HTML transform, and whether to leave an already-running server alone
  */
-export async function renderPhpFiles(options) {
+export async function renderPhpFiles(options: RenderPhpFilesOptions) {
 	const {files, outputDir, port, transform, keepServerRunning = false} = options;
 
 	if (!fs.existsSync(outputDir)) {
@@ -186,9 +208,9 @@ export async function renderPhpFiles(options) {
 /**
  Transform PHP links to HTML links in rendered output.
  Applied universally so all environments (dev, test, GitHub Pages) serve .html URLs.
- @param {string} html - Rendered page HTML
+ @param html - Rendered page HTML
  */
-export function transformPhpLinks(html) {
+export function transformPhpLinks(html: string) {
 	return html.replaceAll(/href="\/(?<page>[^"]+)\.php"/gu, 'href="/$<page>.html"');
 }
 

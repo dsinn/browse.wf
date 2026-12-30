@@ -3,8 +3,8 @@
  Renders PHP pages to static HTML in public/ for the Vite dev server and tests.
 
  Usage:
- node scripts/render-pages.js           # Render once
- node scripts/render-pages.js --watch   # Watch PHP files and re-render on change
+ node scripts/render-pages.ts           # Render once
+ node scripts/render-pages.ts --watch   # Watch PHP files and re-render on change
  */
 
 import fs from 'node:fs';
@@ -20,7 +20,7 @@ import {
 	startPhpServer,
 	stopPhpServer,
 	transformPhpLinks,
-} from './render-pages-lib.js';
+} from './render-pages-lib.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.join(__dirname, '..');
@@ -92,17 +92,14 @@ async function watchMode() {
 		ignoreInitial: true,
 	});
 
-	let renderTimer;
-	const scheduleRender = filePath => {
+	let renderTimer: ReturnType<typeof setTimeout> | undefined;
+	const scheduleRender = (filePath: string) => {
 		console.log(`Changed: ${filePath}`);
 		clearTimeout(renderTimer);
-		renderTimer = setTimeout(async () => {
-			try {
-				await renderOnce(true);
+		renderTimer = setTimeout(() => {
+			void renderOnce(true).then(() => {
 				console.log('Watching for changes...\n');
-			} catch (error) {
-				reportFailure(error);
-			}
+			}).catch(reportFailure);
 		}, 300);
 	};
 
@@ -114,8 +111,8 @@ async function watchMode() {
 		ignoreInitial: true,
 	});
 
-	let envTimer;
-	const scheduleEnvRegen = filePath => {
+	let envTimer: ReturnType<typeof setTimeout> | undefined;
+	const scheduleEnvRegen = (filePath: string) => {
 		console.log(`Changed: ${filePath}`);
 		clearTimeout(envTimer);
 		envTimer = setTimeout(() => {
@@ -129,8 +126,8 @@ async function watchMode() {
 	envWatcher.on('add', scheduleEnvRegen);
 }
 
-function reportFailure(error) {
-	console.error('PHP render failed:', error.message);
+function reportFailure(error: unknown): never {
+	console.error('PHP render failed:', error instanceof Error ? error.message : String(error));
 	process.exit(1);
 }
 

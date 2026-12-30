@@ -5,7 +5,7 @@ import {concurrently} from 'concurrently';
 const {result} = concurrently([
 	{command: 'tsc --watch --preserveWatchOutput', name: 'tsc'},
 	{command: 'node esbuild.config.js --watch', name: 'esbuild'},
-	{command: 'node scripts/render-pages.js --watch', name: 'render'},
+	{command: 'node scripts/render-pages.ts --watch', name: 'render'},
 	{
 		command: 'vite --config vitest.config.ts --clearScreen false --open',
 		name: 'vite',

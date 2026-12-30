@@ -200,7 +200,7 @@ await page.route('**/oracle.browse.wf/new-endpoint', route => {
 
 ### `helpers/fixture-loader.ts`
 - `loadFixture(name)` - Load pre-rendered PHP HTML from `public/` for tests
-- Fixtures are rendered by `scripts/render-pages.js` (external dev script, not a test helper)
+- Fixtures are rendered by `scripts/render-pages.ts` (external dev script, not a test helper)
 - Auto-regenerates before each test run via `global-setup.ts`; `npm run dev` keeps them fresh in watch mode
 
 ### `helpers/dom-helpers.ts`

@@ -20,7 +20,7 @@ import {
 	stopPhpServer,
 	fetchHtml,
 	transformPhpLinks,
-} from './scripts/render-pages-lib.js';
+} from './scripts/render-pages-lib.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -32,9 +32,9 @@ const CACHE_BUSTER = process.env.GITHUB_SHA?.slice(0, 8) ?? Date.now().toString(
 /**
  Fix paths for GitHub Pages base path
  Converts root-relative paths to work with /browse.wf/ base
- @param {string} html - Rendered page HTML
+ @param html - Rendered page HTML
  */
-function fixPathsForGitHubPages(html) {
+function fixPathsForGitHubPages(html: string) {
 	const BASE_PATH = '/browse.wf';
 
 	return transformPhpLinks(html)
@@ -51,9 +51,9 @@ function fixPathsForGitHubPages(html) {
 
 /**
  Render PHP file to HTML
- @param {string} phpFile - PHP file name, relative to the project root
+ @param phpFile - PHP file name, relative to the project root
  */
-async function renderPhpFile(phpFile) {
+async function renderPhpFile(phpFile: string) {
 	const url = `/${phpFile}`;
 	const htmlFile = phpFile.replace('.php', '.html');
 	const outputPath = path.join(BUILD_DIR, htmlFile);
@@ -78,17 +78,17 @@ ${html}`;
 
 		fs.writeFileSync(outputPath, buildContent);
 	} catch (error) {
-		console.error(`  ✗ Failed to render ${phpFile}: ${error.message}`);
+		console.error(`  ✗ Failed to render ${phpFile}: ${error instanceof Error ? error.message : String(error)}`);
 		throw error;
 	}
 }
 
 /**
  Copy directory recursively
- @param {string} src - Directory to copy from
- @param {string} dest - Directory to copy to
+ @param src - Directory to copy from
+ @param dest - Directory to copy to
  */
-function copyDirectory(src, dest) {
+function copyDirectory(src: string, dest: string) {
 	if (!fs.existsSync(dest)) {
 		fs.mkdirSync(dest, {recursive: true});
 	}
@@ -113,7 +113,7 @@ function copyDirectory(src, dest) {
 async function build() {
 	console.log('🔨 Building for GitHub Pages...\n');
 
-	let phpServer;
+	let phpServer: Awaited<ReturnType<typeof startPhpServer>> | undefined;
 	try {
 		// Clean and create build directory
 		console.log('📁 Preparing build directory...');
@@ -236,12 +236,11 @@ async function build() {
 		console.log('\n✅ Build complete! Output: dist/');
 		console.log('\nFiles ready for deployment to gh-pages branch.');
 	} catch (error) {
-		console.error('\n❌ Build failed:', error.message);
+		console.error('\n❌ Build failed:', error instanceof Error ? error.message : String(error));
 		stopPhpServer(phpServer);
 		process.exit(1);
 	}
 }
 
 // Run build
-// eslint-disable-next-line unicorn/prefer-top-level-await
-build();
+await build();

@@ -160,7 +160,7 @@ Before running this application locally, ensure you have the following installed
    This runs four processes concurrently:
    - **TypeScript compiler** (`tsc --watch`): Compiles `.ts` files to `typestripped/`
    - **esbuild** (`esbuild.config.js --watch`): Bundles fork modules into a single IIFE in `typestripped/`
-   - **PHP renderer** (`scripts/render-pages.js --watch`): Renders PHP pages to static HTML in `public/`, re-renders when `.php` files change
+   - **PHP renderer** (`scripts/render-pages.ts --watch`): Renders PHP pages to static HTML in `public/`, re-renders when `.php` files change
    - **Vite dev server**: Serves the site with hot reload for PHP, TypeScript, and CSS changes
 
 2. Check your browser for a tab on <http://localhost:60969>. (To skip this, run `BROWSER=none npm run dev`.)

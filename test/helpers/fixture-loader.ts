@@ -23,7 +23,7 @@ export function loadFixture(name: string): string {
 	const fixturePath = path.join(FIXTURES_DIR, `${name}.html`);
 
 	if (!fs.existsSync(fixturePath)) {
-		throw new Error(`Fixture "${name}" not found at ${fixturePath}\n\nRun: node scripts/render-pages.js`);
+		throw new Error(`Fixture "${name}" not found at ${fixturePath}\n\nRun: node scripts/render-pages.ts`);
 	}
 
 	return fs.readFileSync(fixturePath, 'utf8');

@@ -30,7 +30,8 @@ async function initializeAuth() {
 
 	// Clean up OAuth-related hashes from URL after redirect
 	const {hash} = globalThis.location;
-	if (!hash || (hash !== '#' && !hash.includes('access_token') && !hash.includes('refresh_token'))) {
+	const hasEmptyHash = /^[^#]+#$/u.test(globalThis.location.href);
+	if (!hasEmptyHash && (!hash || (hash !== '#' && !hash.includes('access_token') && !hash.includes('refresh_token')))) {
 		return;
 	}
 
@@ -39,8 +40,8 @@ async function initializeAuth() {
 	sessionStorage.removeItem('pre_auth_hash');
 
 	// Restore the original hash, or clean URL if there wasn't one
-	const cleanUrl = globalThis.location.pathname + globalThis.location.search + (savedHash || '');
-	history.replaceState(null, '', cleanUrl);
+	const cleanUrl = globalThis.location.pathname + globalThis.location.search + (savedHash === '#' ? '' : savedHash || '');
+	history.replaceState(history.state, '', cleanUrl);
 }
 
 // Call immediately or wait for DOMContentLoaded (module scripts are deferred, so DOM is usually already loaded)

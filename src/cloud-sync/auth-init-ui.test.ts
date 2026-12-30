@@ -315,15 +315,13 @@ describe('registerSyncHandler wiring', () => {
 });
 
 describe('OAuth hash cleanup', () => {
-	function mockLocation(hash: string, pathname = '/live', search = '') {
-		Object.defineProperty(globalThis, 'location', {
-			value: {hash, pathname, search},
-			configurable: true,
-			writable: true,
-		});
-	}
+	let originalUrl: string;
+	let originalState: unknown;
 
 	beforeEach(() => {
+		originalUrl = globalThis.location.href;
+		originalState = history.state;
+		history.replaceState(null, '', '/live');
 		vi.clearAllMocks();
 		mockIsDatabaseConfigured.mockReturnValue(true);
 		mockIsAuthenticated.mockReturnValue(false);
@@ -333,54 +331,61 @@ describe('OAuth hash cleanup', () => {
 
 	afterEach(() => {
 		sessionStorage.clear();
-		vi.restoreAllMocks();
+		history.replaceState(originalState, '', originalUrl);
 	});
 
 	test('removes access_token hash after OAuth redirect', async () => {
-		mockLocation('#access_token=abc123&type=bearer');
-		const replaced: string[] = [];
-		vi.spyOn(history, 'replaceState').mockImplementation((_s, _t, url) => {
-			replaced.push(url as string);
-		});
+		history.replaceState(null, '', '/live#access_token=abc123&type=bearer');
 
 		await importAuthInit();
 
-		expect(replaced[0]).not.toContain('access_token');
+		expect(globalThis.location.href).toBe(`${globalThis.location.origin}/live`);
 	});
 
-	test('restores pre-auth hash after OAuth redirect', async () => {
-		mockLocation('#access_token=abc123');
-		sessionStorage.setItem('pre_auth_hash', '#section-1');
-		const replaced: string[] = [];
-		vi.spyOn(history, 'replaceState').mockImplementation((_s, _t, url) => {
-			replaced.push(url as string);
-		});
+	test.each([
+		[undefined, ''],
+		['#', ''],
+		['#equipment', '#equipment'],
+	])('removes a bare hash left by the OAuth client with saved hash %s', async (savedHash, expectedHash) => {
+		history.replaceState({source: 'discord'}, '', '/live?foo=bar#');
+		const historyLength = history.length;
+		expect(globalThis.location.hash).toBe('');
+		expect(globalThis.location.href).toBe(`${globalThis.location.origin}/live?foo=bar#`);
+		if (savedHash) {
+			sessionStorage.setItem('pre_auth_hash', savedHash);
+		}
 
 		await importAuthInit();
-
-		expect(replaced[0]).toContain('#section-1');
+		expect(globalThis.location.href).toBe(`${globalThis.location.origin}/live?foo=bar${expectedHash}`);
+		expect(history.state).toEqual({source: 'discord'});
+		expect(history.length).toBe(historyLength);
 		expect(sessionStorage.getItem('pre_auth_hash')).toBeNull();
 	});
 
-	test('does not call replaceState when there is no OAuth hash', async () => {
-		mockLocation('');
-		const replaceState = vi.spyOn(history, 'replaceState');
+	test('restores pre-auth hash after OAuth redirect', async () => {
+		history.replaceState(null, '', '/live#access_token=abc123');
+		sessionStorage.setItem('pre_auth_hash', '#section-1');
 
 		await importAuthInit();
 
-		expect(replaceState).not.toHaveBeenCalled();
+		expect(globalThis.location.href).toBe(`${globalThis.location.origin}/live#section-1`);
+		expect(sessionStorage.getItem('pre_auth_hash')).toBeNull();
+	});
+
+	test.each(['', '#section', '#section#', '##'])('preserves URL with non-OAuth hash %s', async hash => {
+		history.replaceState(null, '', `/live${hash}`);
+
+		await importAuthInit();
+
+		expect(globalThis.location.href).toBe(`${globalThis.location.origin}/live${hash}`);
 	});
 
 	test('cleans URL when hash is bare #', async () => {
-		mockLocation('#');
-		const replaced: string[] = [];
-		vi.spyOn(history, 'replaceState').mockImplementation((_s, _t, url) => {
-			replaced.push(url as string);
-		});
+		history.replaceState(null, '', '/live#');
 
 		await importAuthInit();
 
-		expect(replaced[0]).not.toContain('#');
+		expect(globalThis.location.href).toBe(`${globalThis.location.origin}/live`);
 	});
 });
 

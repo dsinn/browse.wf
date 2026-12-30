@@ -3,7 +3,9 @@
  */
 import type {IRegion} from 'warframe-public-export-plus';
 import {makeArchwingIcon} from '../archwing-icon.js';
+import {lastPathSegment} from '../helpers/path-helpers.js';
 import {getRegionLocation} from '../helpers/region-names.js';
+import {pascalToTitleCase} from '../helpers/string-helpers.js';
 import {formatTileset, getTileset} from '../helpers/tileset-helpers.js';
 import {fetchExport} from '../public-export-fetcher.js';
 import {addTooltip} from '../tooltip.js';
@@ -53,7 +55,11 @@ export function formatAlertRewards(rewardNames: string[], credits: number): stri
 }
 
 async function makeQuestLockIcon(questRequest: string): Promise<HTMLElement> {
-	const title = `Requires quest: ${await window.getItemNamePromise!(questRequest)}`;
+	const questName = await window.getItemNamePromise!(questRequest);
+	const displayName = questName === questRequest
+		? pascalToTitleCase(lastPathSegment(questRequest).replace(/QuestKeyChain$/u, ''))
+		: questName;
+	const title = `Requires quest: ${displayName}`;
 	const lock = document.createElement('span');
 	lock.className = 'alert-quest-lock';
 	lock.role = 'img';

@@ -56,12 +56,16 @@ describe('makeAlertMissionIcons', () => {
 		expect(await makeAlertMissionIcons({})).toEqual([]);
 	});
 
-	test('adds a lock with the required quest name as its tooltip', async () => {
-		const [space, lock] = await makeAlertMissionIcons({questReq: '/Lotus/Types/Keys/JadeShadows/JadeShadowQuestKeyChain'});
+	test.each([
+		['/Lotus/Types/Keys/JadeShadows/JadeShadowQuestKeyChain', 'Jade Shadows'],
+		['/Lotus/Types/Keys/TauFornaxQuestKeyChain', 'Tau Fornax'],
+	])('adds a lock with the required quest name for %s', async (questRequest, questName) => {
+		const [space, lock] = await makeAlertMissionIcons({questReq: questRequest});
 		expect(space).toBe(' ');
 		expect(lock).toBeInstanceOf(HTMLElement);
 		expect((lock as HTMLElement).textContent).toBe('🔒\u{FE0E}');
-		expect((lock as HTMLElement).dataset.bsTitle).toBe('Requires quest: Jade Shadows');
+		expect((lock as HTMLElement).dataset.bsTitle).toBe(`Requires quest: ${questName}`);
+		expect((lock as HTMLElement).ariaLabel).toBe(`Requires quest: ${questName}`);
 	});
 
 	test.each(['archwingRequired', 'isSharkwingMission'])('adds the Archwing icon when %s is set', async flag => {

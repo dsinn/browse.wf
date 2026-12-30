@@ -38,10 +38,9 @@ function fixPathsForGitHubPages(html: string) {
 	const BASE_PATH = '/browse.wf';
 
 	return transformPhpLinks(html)
-	// Fix .html links to include base path (e.g., href="/live.html" → href="/browse.wf/live.html")
-		.replaceAll(/href="\/(?<page>[^"]+\.html)"/gu, (_match, page) => `href="${BASE_PATH}/${page}"`)
-	// Fix root path (e.g., href="/" → href="/browse.wf/")
-		.replaceAll(/href="\/"(?=[^/])/gu, () => `href="${BASE_PATH}/"`)
+	// Include the base path in local links, including extensionless pages and the homepage.
+		.replaceAll(/href=(?<quote>["'])\/(?!\/)(?<page>[^"']*)\k<quote>/gu,
+			(_match, quote, page) => `href=${quote}${BASE_PATH}/${page}${quote}`)
 	// Fix script sources (e.g., src="/common.js" → src="/browse.wf/common.js")
 		.replaceAll(/src="\/(?<script>[^"]+\.js)"/gu, (_match, script) => `src="${BASE_PATH}/${script}"`)
 	// GitHub Pages caches assets for 10 minutes; append cache-buster to all local assets

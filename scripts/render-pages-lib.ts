@@ -206,12 +206,12 @@ export async function renderPhpFiles(options: RenderPhpFilesOptions) {
 }
 
 /**
- Transform PHP links to HTML links in rendered output.
- Applied universally so all environments (dev, test, GitHub Pages) serve .html URLs.
+ Transform root-relative PHP and HTML page links to extensionless URLs in rendered output.
+ Generated files keep their .html extensions; GitHub Pages maps extensionless paths to those files.
  @param html - Rendered page HTML
  */
 export function transformPhpLinks(html: string) {
-	return html.replaceAll(/href="\/(?<page>[^"]+)\.php"/gu, 'href="/$<page>.html"');
+	return html.replaceAll(/href="\/(?!\/)(?<page>[^"#?]+)\.(?:php|html)(?=["#?])/gu, 'href="/$<page>');
 }
 
 /**

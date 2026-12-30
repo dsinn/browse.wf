@@ -449,12 +449,12 @@ function addTooltip(elm: HTMLElement, title: string): any
 
 const updatePrimeLegends = window.initPrimeLegends!(dict_promise);
 
-function updateWorldStateLocalised()
+function updateWorldStateLocalised(isNewSnapshot = false)
 {
+	void (isNewSnapshot ? window.updateFissures!() : window.renderFissures!());
 	void (window as any).updateNewsTicker();
 	updateAlerts();
 	updateGoals();
-	void (window as any).updateFissures();
 	void updatePrimeLegends();
 	updateInvasions();
 }
@@ -464,7 +464,7 @@ function fetchWorldState(): Promise<void>
 	return (window as any).WarframeApiFrontProxyClient.fetchWorldState().then((worldState: any) =>
 	{
 		window.worldState = worldState;
-		updateWorldStateLocalised();
+		updateWorldStateLocalised(true);
 	});
 }
 
@@ -1152,9 +1152,16 @@ function sendNotification(text: string): void
 	toast.appendChild(div);
 	new window.bootstrap.Toast(document.querySelector(".toast-container").appendChild(toast)).show();
 
-	if (Notification.permission == "granted")
+	if (window.Notification?.permission == "granted")
 	{
-		new Notification(text);
+		try
+		{
+			new Notification(text);
+		}
+		catch
+		{
+			// Some browsers only support system notifications from a service worker.
+		}
 	}
 }
 
@@ -1199,9 +1206,10 @@ document.querySelectorAll<HTMLAnchorElement>("[data-notif-toggle]").forEach(elm 
 initializeFilterToggles();
 initializeCardFilters('news', () => void (window as any).updateNewsTicker(true));
 initializeCardFilters('incursions', () => void (window as any).updateIncursionsLocalised());
-initializeCardFilters('fissures', () => void (window as any).updateFissures(true));
-initializeCardFilters('sp-fissures', () => void (window as any).updateFissures(true));
-initializeCardFilters('rj-fissures', () => void (window as any).updateFissures(true));
+window.initializeFissureMissionFilters!(() => void window.renderFissures!());
+initializeCardFilters('fissures', () => void window.renderFissures!());
+initializeCardFilters('sp-fissures', () => void window.renderFissures!());
+initializeCardFilters('rj-fissures', () => void window.renderFissures!());
 initializeCardFilters('weekly-missions', () => (window as any).filterWeeklyMissions());
 initializeCardFilters('invasions', () => { void updateInvasions(); });
 initializeCardFilters('calendar-season');
@@ -1222,6 +1230,7 @@ document.querySelectorAll<HTMLElement>(".vq-abbr").forEach(elm => addTooltip(elm
 (window as any).isOidMarkedAsCompleted = isOidMarkedAsCompleted;
 (window as any).refreshCollapseStatus = refreshCollapseStatus;
 (window as any).refreshNotifStatus = refreshNotifStatus;
+window.sendNotification = sendNotification;
 (window as any).setDatum = setDatum;
 (window as any).toggleOidCompletion = toggleOidCompletion;
 (window as any).toTitleCase = toTitleCase;

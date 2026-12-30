@@ -11,6 +11,7 @@
 import {refreshFilterStatus} from '../card-filters.js';
 import {initializeBountyFilters} from './bounty-filters.js';
 import {refreshAllCompletionToggles} from './completion-toggles.js';
+import {fissureCards, refreshFissureMissionFilters, type FissureCard} from './fissure-filters.js';
 import {updateIncursionsLocalised} from './incursions.js';
 import {pruneStaleNewsRead} from './news-mark-read.js';
 import {updateNewsTicker} from './news.js';
@@ -46,20 +47,27 @@ export function initLiveSync() {
 		}
 
 		// Refresh filter checkboxes
-		for (const checkbox of document.querySelectorAll<HTMLInputElement>('[data-filter-type]')) {
+		for (const checkbox of document.querySelectorAll<HTMLInputElement>('input[type=checkbox][data-filter-type]')) {
 			const {filterType} = checkbox.dataset;
-			if (!filterType) {
+			const prefix = 'filter-';
+			const suffix = `-${filterType}`;
+			if (!filterType || !checkbox.id.startsWith(prefix) || !checkbox.id.endsWith(suffix)) {
 				continue;
 			}
 
-			// Extract card name from checkbox ID (e.g., "filter-news-danger" -> "news", "filter-bounty-cycle-credits" -> "bounty")
-			const cardName = checkbox.id.replace(/^filter-/u, '').split('-', 1)[0];
+			const cardName = checkbox.id.slice(prefix.length, -suffix.length);
 			const storageKey = `live.filter.${cardName}.${filterType}`;
 			const savedState = localStorage.getItem(storageKey);
-			if (savedState !== null) {
-				checkbox.checked = savedState === '1';
+			if (savedState !== null || fissureCards.includes(cardName as FissureCard)) {
+				checkbox.checked = savedState === null ? checkbox.defaultChecked : savedState === '1';
 			}
 		}
+
+		for (const card of fissureCards) {
+			refreshFissureMissionFilters(card);
+		}
+
+		void window.renderFissures?.();
 
 		// Refresh bounty filter dropdowns
 		initializeBountyFilters();

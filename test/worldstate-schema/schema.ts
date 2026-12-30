@@ -152,6 +152,7 @@ export const worldStateSchema: Rule = object({
 			minEnemyLevel: integer(),
 			maxEnemyLevel: integer(),
 			maxWaveNum: optional(integer({usedBy: 'src/live/alerts.ts (Defense waves tooltip)'})),
+			descText: optional(string({usedBy: 'src/live/alerts.ts (description icon and tooltip)'})),
 			missionReward: object({
 				credits: integer(),
 				items: optional(array(string())),
@@ -165,7 +166,6 @@ export const worldStateSchema: Rule = object({
 			unusedFields: [
 				'advancedSpawners',
 				'customAdvancedSpawners',
-				'descText',
 				'difficulty',
 				'enemySpec',
 				'exclusiveWeapon',

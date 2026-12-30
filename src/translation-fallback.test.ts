@@ -1,6 +1,6 @@
 import {describe, test, expect} from 'vitest';
 import fallback from './translation-fallback-data.json' with {type: 'json'};
-import {getItemDataFallback, withTranslationFallback} from './translation-fallback';
+import {getItemDataFallback, resolveTranslation, withTranslationFallback} from './translation-fallback';
 
 const MOONFLESH_KEY = '/Lotus/Types/Gameplay/Events/RoadToTauEvent/RoadToTauEventResource';
 
@@ -44,6 +44,15 @@ describe('translation-fallback', () => {
 
 		test('registers itself on window for common.js', () => {
 			expect((window as any).withTranslationFallback).toBe(withTranslationFallback);
+		});
+	});
+
+	describe('resolveTranslation', () => {
+		test.each([0, 1])('prefers the original translation in dictionary %i over injected fallbacks', index => {
+			const key = Object.keys(fallback)[0];
+			const dictionaries = [withTranslationFallback({}), withTranslationFallback({})];
+			dictionaries[index] = withTranslationFallback({[key]: 'A localized description'});
+			expect(resolveTranslation(key, ...dictionaries)).toBe('A localized description');
 		});
 	});
 

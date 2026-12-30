@@ -721,7 +721,7 @@ async function updateAlerts(shouldForceRender = false)
 			return a.Activation.$date.$numberLong - b.Activation.$date.$numberLong;
 		});
 
-		const promises = [dict_promise, ExportMissionTypes_promise, ExportFactions_promise, ExportRegions_promise];
+		const promises = [dicts_promise, ExportMissionTypes_promise, ExportFactions_promise, ExportRegions_promise];
 		for (const alert of sortedAlerts)
 		{
 			if (alert.MissionInfo.missionReward.items)

@@ -9,10 +9,12 @@ import {pascalToTitleCase} from '../helpers/string-helpers.js';
 import {formatTileset, getTileset} from '../helpers/tileset-helpers.js';
 import {fetchExport} from '../public-export-fetcher.js';
 import {addTooltip} from '../tooltip.js';
+import {resolveTranslation} from '../translation-fallback.js';
 
 // `common.js`
 declare function setImageSource(img: HTMLImageElement, icon: string): void;
 declare const dict: Record<string, string>;
+declare const osdict: Record<string, string>;
 declare const ExportRegions: Record<string, IRegion>;
 declare const ExportMissionTypes: Record<string, {name: string}>;
 declare const ExportFactions: Record<string, {name: string}>;
@@ -42,6 +44,35 @@ export function resolveAlertStrings({location, missionType, faction}: {location:
 }
 
 const NIGHTMARE_ICON_PATH = '/Lotus/Interface/Icons/Episodes/Weekly/NightmareMissions.png';
+const DESCRIPTION_ICONS: Record<string, string> = {
+	'/Lotus/Language/Alerts/LotusGiftDesc': '🎁',
+	'/Lotus/Language/Alerts/WaterFightAlertMissionDesc': '🔫',
+};
+
+function formatAlertDescription(path: string): string {
+	const eventSuffix = '/EventAlertTitle';
+	return path.endsWith(eventSuffix)
+		? `${pascalToTitleCase(lastPathSegment(path.slice(0, -eventSuffix.length)))} Event`
+		: pascalToTitleCase(lastPathSegment(path).replace(/(?:AlertMissionDesc|Alert|Desc|(?<=Event)AlertTitle)$/u, ''));
+}
+
+/**
+ Creates an alert description icon, with its translated description or a readable path fallback as a tooltip.
+ */
+export function makeAlertDescriptionIcon(descText?: string): HTMLElement | undefined {
+	if (!descText) {
+		return undefined;
+	}
+
+	const title = resolveTranslation(descText, dict, osdict) ?? formatAlertDescription(descText);
+	const icon = document.createElement('span');
+	icon.className = 'alert-description-icon';
+	icon.role = 'img';
+	icon.ariaLabel = title;
+	icon.textContent = DESCRIPTION_ICONS[descText] ?? 'ℹ️';
+	addTooltip(icon, title);
+	return icon;
+}
 
 /**
  Creates a mission type label, with a waves tooltip for Defense alerts that specify a wave count.
@@ -94,8 +125,8 @@ function makeNightmareIcon(): HTMLImageElement {
 }
 
 /**
- Creates the icons shown after an alert's location for its mission requirements,
- each preceded by a space so they can be appended directly.
+ Creates the icons shown after an alert's location for its description and mission requirements,
+ preceded by spaces so they can be appended directly. The quest lock sits directly against the description icon.
 
  @param missionInfo - The alert's mission details from worldState
  */
@@ -106,12 +137,14 @@ export async function makeAlertMissionIcons(missionInfo: any): Promise<Array<str
 		window.ExportImages = await fetchExport('ExportImages');
 	}
 
+	const description = makeAlertDescriptionIcon(missionInfo.descText);
 	const icons = [
 		...(isArchwing ? [makeArchwingIcon('alert-archwing-icon')] : []),
 		...(missionInfo.nightmare ? [makeNightmareIcon()] : []),
+		...(description ? [description] : []),
 		...(missionInfo.questReq ? [await makeQuestLockIcon(missionInfo.questReq)] : []),
 	];
-	return icons.flatMap(icon => [' ', icon]);
+	return icons.flatMap((icon, index) => description && icons[index - 1] === description ? [icon] : [' ', icon]);
 }
 
 (window as any).formatAlertRewards = formatAlertRewards;

@@ -1,5 +1,6 @@
 import {test, expect} from '@playwright/test';
 import {setupMockRoutes} from '../helpers/api-mocks';
+import dictionary from '../../test/__mocks__/dicts/en.json' with {type: 'json'};
 
 // Matches worldState-alerts.json's "Time" field (2026-01-11 13:40:00 UTC).
 // Alerts expire at +5s (Alpha), +100s (Beta), +200s (Gamma) relative to this timestamp.
@@ -82,6 +83,29 @@ test('Defense alert with maxWaveNum displays a waves tooltip on hover', async ({
 	await expect(mission).toHaveAttribute('data-bs-title', 'Waves: 6');
 	await mission.hover();
 	await expect(page.locator('.tooltip').filter({hasText: 'Waves: 6'})).toBeVisible();
+});
+
+test('Gift of the Lotus icon appears after the node, before the quest lock, with a translated tooltip', async ({page}) => {
+	const descText = '/Lotus/Language/Alerts/LotusGiftDesc';
+	const translation = 'A translated gift description';
+	await setupMockRoutes(page, {
+		worldStateFile: 'worldState-alerts.json',
+		freezeTime: false,
+		modifyWorldState(worldState) {
+			worldState.Alerts[0].MissionInfo.descText = descText;
+			worldState.Alerts[0].MissionInfo.questReq = '/Lotus/Types/Keys/JadeShadows/JadeShadowQuestKeyChain';
+		},
+	});
+	await page.route('**/oracle.browse.wf/dicts/en.json*', route => {
+		void route.fulfill({json: {...dictionary, [descText]: translation}});
+	});
+	await page.clock.setFixedTime(ALERTS_FROZEN_TIMESTAMP);
+	await page.goto('/live');
+	const gift = page.locator('#alerts-body .text-nowrap .alert-description-icon');
+	await expect(gift).toHaveText('🎁');
+	await expect(page.locator('#alerts-body .alert-description-icon + .alert-quest-lock')).toBeVisible();
+	await gift.hover();
+	await expect(page.locator('.tooltip').filter({hasText: translation})).toBeVisible();
 });
 
 test.describe('Live Page - Alerts Card', () => {

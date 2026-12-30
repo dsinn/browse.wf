@@ -42,7 +42,7 @@ export function updateWeekly(): void {
 			return;
 		}
 
-		if (weeklyExpiry) {
+		if (weeklyExpiry && newWeeklyExpiry !== weeklyExpiry) {
 			const subscribed = [
 				['litesortie', 'Archon Hunt'],
 				['teshin', 'Vendors'],

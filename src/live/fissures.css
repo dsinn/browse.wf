@@ -1,0 +1,64 @@
+.fissure-faction-icon {
+	/* Render at 24px while keeping the 16px layout size. */
+	transform: scale(1.5);
+}
+
+.fissure-mission-filter {
+	display: flex;
+	align-items: center;
+	break-inside: avoid;
+}
+
+.fissure-mission-filter > span {
+	margin-inline-start: 0.25rem;
+}
+
+.fissure-mission-toggle {
+	display: inline-grid;
+	flex: 0 0 1.5rem;
+	place-items: center;
+	width: 1.5rem;
+	height: 1.5rem;
+	padding: 0;
+	border: 0;
+	border-radius: 0.25rem;
+	background: transparent;
+	color: inherit;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.fissure-mission-toggle:hover {
+	background: var(--bs-tertiary-bg);
+}
+
+.fissure-mission-toggle:focus-visible {
+	outline: 2px solid var(--bs-primary-text-emphasis);
+	outline-offset: -1px;
+}
+
+.fissure-mission-toggle-icon {
+	width: 1.125em;
+	height: 1.125em;
+}
+
+.fissure-mission-toggle-icon text {
+	fill: currentColor;
+	font: 16px 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+}
+
+.fissure-mission-toggle-icon use {
+	display: none;
+}
+
+.fissure-mission-toggle[data-filter-type][aria-pressed='true'] .fissure-mission-toggle-icon text {
+	filter: sepia(0.35) hue-rotate(200deg) saturate(1.8);
+}
+
+.fissure-mission-toggle[aria-pressed='false'] .fissure-mission-toggle-icon text {
+	filter: grayscale(1);
+}
+
+.fissure-mission-toggle[aria-pressed='false'] .fissure-mission-toggle-icon use {
+	display: block;
+}

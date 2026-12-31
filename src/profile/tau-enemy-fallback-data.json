@@ -1,0 +1,242 @@
+{
+	"/Lotus/Types/Enemies/Tau/Twin/SentientTwinAvatar": {
+		"faction": "Fornax Drowners",
+		"name": "Jeldrin & Zoff"
+	},
+	"/Lotus/Types/Enemies/Tau/Twin/SentientTwinBottomAvatar": {
+		"faction": "Fornax Drowners",
+		"name": "Jeldrin & Zoff"
+	},
+	"/Lotus/Types/Enemies/Tau/Twin/SentientTwinTopAvatar": {
+		"faction": "Fornax Drowners",
+		"name": "Jeldrin & Zoff"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscAerolyst/TscAerolystAvatarA": {
+		"faction": "Fornax Drowners",
+		"name": "Drowner Aerofolis"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscAerolyst/TscAerolystAvatarB": {
+		"faction": "Fornax Drowners",
+		"name": "Drowner Aeroglabe"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscAerolyst/TscAerolystAvatarC": {
+		"faction": "Fornax Drowners",
+		"name": "Drowner Aerospira"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscAerolyst/TscAerolystLeaderAvatarA": {
+		"faction": "Fornax Drowners",
+		"name": "Drowner Aerofolis"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscAerolyst/TscAerolystLeaderAvatarB": {
+		"faction": "Fornax Drowners",
+		"name": "Drowner Aeroglabe"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscAerolyst/TscAerolystLeaderAvatarC": {
+		"faction": "Fornax Drowners",
+		"name": "Drowner Aerospira"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscAlkonost/TscAlkonostAvatar": {
+		"faction": "Fornax Drowners",
+		"name": "Drowner Alkonost"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscAlkonost/TscAlkonostLeaderAvatar": {
+		"faction": "Fornax Drowners",
+		"name": "Drowner Alkonost"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscBrachiolyst/TscBrachiolystAvatar": {
+		"faction": "Fornax Drowners",
+		"name": "Drowner Brachiolyst"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscClotholyst/TscClotholystAvatar": {
+		"faction": "Fornax Drowners",
+		"name": "Drowner Clotholyst"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscClotholyst/TscClotholystLeaderAvatar": {
+		"faction": "Fornax Drowners",
+		"name": "Drowner Clotholyst"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscDropship/SentientLimoDropshipAvatar": {
+		"faction": "Fornax Drowners",
+		"name": "Drowner Dowager"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscEsoptrolyst/TscEsoptrolystAvatarA": {
+		"faction": "Fornax Drowners",
+		"name": "Hokra-Zef"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscEsoptrolyst/TscEsoptrolystAvatarB": {
+		"faction": "Fornax Drowners",
+		"name": "Hokra-Sten"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscEsoptrolyst/TscEsoptrolystAvatarBQuest": {
+		"faction": "Fornax Drowners",
+		"name": "Hokra-Sten (Quest)"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscEsoptrolyst/TscEsoptrolystAvatarC": {
+		"faction": "Fornax Drowners",
+		"name": "Hokra-Skoth"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscEsoptrolyst/TscEsoptrolystAvatarD": {
+		"faction": "Fornax Drowners",
+		"name": "Hokra-Ruuv"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscEsoptrolyst/TscEsoptrolystAvatarE": {
+		"faction": "Fornax Drowners",
+		"name": "Hokra-Vekk"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscEsoptrolyst/TscEsoptrolystDroneAvatar": {
+		"faction": "Fornax Drowners",
+		"name": "Hokra-Zef's Drone"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscLobalyst/TscLobalystAvatar": {
+		"faction": "Fornax Drowners",
+		"name": "Drowner Stevidact"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscLobalyst/TscLobalystLeaderAvatar": {
+		"faction": "Fornax Drowners",
+		"name": "Drowner Stevidact"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscRaknolyst/TscRaknolystAvatar": {
+		"faction": "Fornax Drowners",
+		"name": "Drowner Raknolyst"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscRaknolyst/TscRaknolystLeaderAvatar": {
+		"faction": "Fornax Drowners",
+		"name": "Drowner Raknolyst"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscRaspos/TscRasposAvatar": {
+		"faction": "Fornax Drowners",
+		"name": "Raspos"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscSoldato/TscSoldatoAvatar": {
+		"faction": "Fornax Drowners",
+		"name": "Drowner Soldato"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscSoldato/TscSoldatoLeaderAvatar": {
+		"faction": "Fornax Drowners",
+		"name": "Drowner Soldato"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscSummulyst/TscSummulystAvatar": {
+		"faction": "Fornax Drowners",
+		"name": "Drowner Summulyst"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscSummulyst/TscSummulystLeaderAvatar": {
+		"faction": "Fornax Drowners",
+		"name": "Drowner Summulyst"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscVomalyst/TscVomalystAvatar": {
+		"faction": "Fornax Drowners",
+		"name": "Drowner Vomvalyst"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscVulchie/TscSuperVulchieAvatar": {
+		"faction": "Fornax Drowners",
+		"name": "Fornax Vulchie"
+	},
+	"/Lotus/Types/Enemies/TauFornax/Sentients/TscVulchie/TscVulchieAvatar": {
+		"faction": "Fornax Drowners",
+		"name": "Fornax Vulchie"
+	},
+	"/Lotus/Types/Enemies/TauHighMoon/Abductor/HMAbductorAvatar": {
+		"faction": "Sump Dazannah",
+		"name": "Sump Captor"
+	},
+	"/Lotus/Types/Enemies/TauHighMoon/HMTauDaxArcher/HMTauDaxArcherAvatar": {
+		"faction": "Sump Dazannah",
+		"name": "Sump Fusilier"
+	},
+	"/Lotus/Types/Enemies/TauHighMoon/HMTauDaxArcher/HMTauDaxArcherAvatarLeader": {
+		"faction": "Sump Dazannah",
+		"name": "Sump Fusilier"
+	},
+	"/Lotus/Types/Enemies/TauHighMoon/HMTauDaxArcherLustratus/HMTauDaxArcherLustratusAvatar": {
+		"faction": "Sump Dazannah",
+		"name": "Sump Arcus"
+	},
+	"/Lotus/Types/Enemies/TauHighMoon/HMTauDaxArcherLustratus/HMTauDaxArcherLustratusAvatarLeader": {
+		"faction": "Sump Dazannah",
+		"name": "Sump Arcus"
+	},
+	"/Lotus/Types/Enemies/TauHighMoon/HMTauDaxDrone/HMTauDaxSupportAvatar": {
+		"faction": "Sump Dazannah",
+		"name": "Support Drone"
+	},
+	"/Lotus/Types/Enemies/TauHighMoon/HMTauDaxHammerLeap/TauDaxJetpackAvatar": {
+		"faction": "Sump Dazannah",
+		"name": "Sump Marauder"
+	},
+	"/Lotus/Types/Enemies/TauHighMoon/HMTauDaxHammerLeap/TauDaxJetpackAvatarLeader": {
+		"faction": "Sump Dazannah",
+		"name": "Sump Marauder"
+	},
+	"/Lotus/Types/Enemies/TauHighMoon/HMTauDaxHeavyArchgun/HMTauDaxHeavyArchAvatar": {
+		"faction": "Sump Dazannah",
+		"name": "Sump Breachgunner"
+	},
+	"/Lotus/Types/Enemies/TauHighMoon/HMTauDaxHeavyArchgun/HMTauDaxHeavyArchAvatarLeader": {
+		"faction": "Sump Dazannah",
+		"name": "Sump Breachgunner"
+	},
+	"/Lotus/Types/Enemies/TauHighMoon/HMTauDaxMedic/HMTauDaxMedicAvatar": {
+		"faction": "Sump Dazannah",
+		"name": "Sump Feldsher"
+	},
+	"/Lotus/Types/Enemies/TauHighMoon/HMTauDaxMedic/HMTauDaxMedicAvatarLeader": {
+		"faction": "Sump Dazannah",
+		"name": "Sump Feldsher"
+	},
+	"/Lotus/Types/Enemies/TauHighMoon/HMTauDaxNinja/HMTauDaxNinjaAvatar": {
+		"faction": "Sump Dazannah",
+		"name": "Sump Sandstalker"
+	},
+	"/Lotus/Types/Enemies/TauHighMoon/HMTauDaxNinja/HMTauDaxNinjaAvatarLeader": {
+		"faction": "Sump Dazannah",
+		"name": "Sump Sandstalker"
+	},
+	"/Lotus/Types/Enemies/TauHighMoon/HMTauDaxSwordsman/HMTauDaxSwordsmanAvatar": {
+		"faction": "Sump Dazannah",
+		"name": "Sump Bushi"
+	},
+	"/Lotus/Types/Enemies/TauHighMoon/HMTauDaxSwordsman/HMTauDaxSwordsmanAvatarLeader": {
+		"faction": "Sump Dazannah",
+		"name": "Sump Bushi"
+	},
+	"/Lotus/Types/Enemies/TauHighMoon/HMTauDaxSwordsmanFemale/HMTauDaxSwordsmanFemaleAvatar": {
+		"faction": "Sump Dazannah",
+		"name": "Sump Bloodeye"
+	},
+	"/Lotus/Types/Enemies/TauHighMoon/HMTauDaxSwordsmanFemale/HMTauDaxSwordsmanFemaleAvatarLeader": {
+		"faction": "Sump Dazannah",
+		"name": "Sump Bloodeye"
+	},
+	"/Lotus/Types/Enemies/TauHighMoon/HMTauInterdictor/HMTauInterdictorAvatar": {
+		"faction": "Sump Dazannah",
+		"name": "Sump Interdictor"
+	},
+	"/Lotus/Types/Enemies/TauHighMoon/HMTauDropship/HMTauDropshipAvatar": {
+		"faction": "Sump Dazannah",
+		"name": "Salvaged Bolkor"
+	},
+	"/Lotus/Types/Enemies/TauHighMoon/HMTauMountedUnits/HMTauDaxMountedKnockB/HMTauDaxMountedKnockbackCommanderAvatar": {
+		"faction": "Sump Dazannah",
+		"name": "Sump Cataphract (Commander)"
+	},
+	"/Lotus/Types/Enemies/TauHighMoon/HMTauMountedUnits/HMTauDaxMountedKnockB/HMTauDaxMountedKnockbackCommanderSurvivalAvatar": {
+		"faction": "Sump Dazannah",
+		"name": "Sump Cataphract (Commander, Survival)"
+	},
+	"/Lotus/Types/Enemies/TauHighMoon/HMTauMountedUnits/HMTauDaxMountedRangedAvatar": {
+		"faction": "Sump Dazannah",
+		"name": "Sump Yabusame"
+	},
+	"/Lotus/Types/Enemies/TauHighMoon/HMTauMountedUnits/HMTauMountedBomber/HMTauDaxMountedBomberAvatar": {
+		"faction": "Sump Dazannah",
+		"name": "Sump Grenadier"
+	},
+	"/Lotus/Types/Enemies/TauHighMoon/HMTauMountedUnits/HMTauMountedBomber/HMTauDaxMountedBomberCommanderAvatar": {
+		"faction": "Sump Dazannah",
+		"name": "Sump Grenadier (Commander)"
+	},
+	"/Lotus/Types/Enemies/TauHighMoon/PrimeThumperBoss/HMPrimeThumperBossAvatar": {
+		"faction": "Sump Dazannah",
+		"name": "Ancient Thumper"
+	}
+}

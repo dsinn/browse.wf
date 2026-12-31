@@ -459,15 +459,6 @@ function updateWorldStateLocalised(isNewSnapshot = false)
 	updateInvasions();
 }
 
-function fetchWorldState(): Promise<void>
-{
-	return (window as any).WarframeApiFrontProxyClient.fetchWorldState().then((worldState: any) =>
-	{
-		window.worldState = worldState;
-		updateWorldStateLocalised(true);
-	});
-}
-
 function initWorldStateCards(): void
 {
 	updateDayNightCycle();
@@ -1076,23 +1067,7 @@ dicts_promise.then(([dict, osdict]) =>
 	});
 });
 
-// Initial worldState fetch: initialize all expiry-based card lifecycles once data is available
-fetchWorldState().then(initWorldStateCards);
-
-// Fetch worldState often; warframe-api-front-proxy has a one-minute cache
-setInterval(function()
-{
-	fetchWorldState();
-}, 60_000);
-
-// Eager re-fetch on tab becoming visible
-document.addEventListener("visibilitychange", function()
-{
-	if (!document.hidden)
-	{
-		fetchWorldState();
-	}
-});
+window.startWorldStatePolling!(() => updateWorldStateLocalised(true), initWorldStateCards);
 
 function refreshCollapseStatus(elm: HTMLElement): void
 {

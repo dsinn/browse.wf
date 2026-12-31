@@ -1,6 +1,6 @@
 # /live Page Architecture
 
-**Updated:** 2026-12-30
+**Updated:** 2026-12-31
 
 The `/live` page displays real-time Warframe world state data: fissures, invasions, bounties, weekly missions, etc. It is the primary motivation for this fork's existence. This document covers the fork's module delegation strategy, how scripts are loaded and communicate, and how cards manage their own update lifecycles.
 
@@ -21,7 +21,7 @@ The fork's modifications to the live page are kept in dedicated files under `src
 ```text
 live.php loads
     ↓
-live.ts: fetchWorldState() → worldState global
+live.ts starts polling via src/live/world-state.ts → worldState global
     ↓
 live.ts calls update functions (e.g. updateFissures(), updateWeekly())
     ↓
@@ -30,7 +30,7 @@ fork modules in src/live/ render specific cards using worldState
 timers schedule re-renders at each item's expiry time
 ```
 
-The world state is fetched by `live.ts` and stored on `globalThis.worldState`. Fork modules treat this as a read-only input. It is re-fetched every minute, including while the tab is hidden so notifications can detect new content, and again whenever the tab becomes visible. Both paths use the front proxy's one-minute cache. Each fetch dispatches a `worldstate-updated` event.
+`src/live/world-state.ts` fetches the world state and stores it on `globalThis.worldState` before calling the update functions supplied by `live.ts`. Fork modules treat the snapshot as a read-only input. A fixed one-minute poll also runs while the tab is hidden so notifications can detect new content. A separate timer checks the wall clock every second and triggers a fetch after a gap of at least 15 seconds so the page can update promptly after system sleep. Requests use the front proxy's one-minute cache. Each fetch dispatches a `worldstate-updated` event.
 
 ## Script Loading
 

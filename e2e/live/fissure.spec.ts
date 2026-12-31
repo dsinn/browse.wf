@@ -77,7 +77,7 @@ test('polls while hidden and notifies for newly available fissures', async ({pag
 		await route.fulfill({contentType: 'application/json', body: nextSnapshot});
 	});
 
-	await page.clock.fastForward(60_000);
+	await page.clock.runFor(61_000);
 
 	await expect(page.locator('.toast-body')).toContainText(/Defense fissure available .* \(Normal\)/u);
 	expect(polls).toBe(1);

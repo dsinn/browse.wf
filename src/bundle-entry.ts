@@ -47,6 +47,7 @@ import './live/prune-stale-data.js';
 import './live/sortie.js';
 import './live/sync.js';
 import './live/weekly.js';
+import './live/world-state.js';
 import './page-setup.js';
 import './profile/daily-standing.js';
 import './profile/deferred-render.js';

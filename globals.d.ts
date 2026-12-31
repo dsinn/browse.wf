@@ -138,6 +138,7 @@ interface Window {
 	saveSettings?: () => void;
 	sendNotification?: (message: string) => void;
 	scheduleAt?: (timestampMs: number, callback: () => unknown) => () => void;
+	startWorldStatePolling?: (onSnapshot: () => void, onInitialSnapshot: () => void) => void;
 	setDatum?: (name: string, value: string, expiry?: number) => void;
 	setImageSource?: (img: HTMLImageElement, icon: string) => void;
 	toggleOidCompletion?: (oid: string) => void;
